@@ -48,13 +48,19 @@ with `E(ε) = {0, 1, …, |S|}` — before anything is emitted, the span may beg
 
 `CopySpan` maintains `E` incrementally: accepting a token filters `E` to those offsets where the token's string actually matched, and advances them by its length. This is `O(|E|)` per step, with `|E|` shrinking rapidly — typically to 1 within a few characters.
 
-### 2.2 Why character-level rather than token-level
+The explicit offset set is the naive representation of this state. The principled one is a **suffix automaton** over `S`, which encodes the same information in a single state with `O(1)` transitions and is what `guidance.substring()` uses (§3.4). The offset set is retained here because it is transparent and because `|E|` collapses almost immediately in practice (§4.2), but it is the weaker structure and a production implementation should prefer the automaton.
+
+### 2.2 Why not a token-level trie
 
 The natural implementation is a trie over the *tokens* of the source document. It does not work, for a reason that is easy to miss and fatal in practice: **subword tokenization is context-dependent**.
 
 The same surface string is segmented differently depending on what precedes it. `Kowalski` after a space, after a quotation mark, and at the start of a line may be three different token sequences. Byte-level BPE additionally splits non-ASCII characters — `ś`, `ü`, `ż` — across multiple tokens, and the split depends on surrounding bytes. A trie built from one tokenization of the source will therefore reject continuations that are perfectly valid under another, causing the constraint to dead-end mid-field on text that demonstrably exists in the document.
 
 CopyGuard sidesteps this entirely by matching on **decoded strings**. Each token id is mapped to the literal text it emits (via `tokenizer.decode`, which resolves byte-level BPE artifacts such as the `Ġ`/`Ċ` markers into real characters), and those strings populate a character trie. Matching walks the trie against the *raw source text*, so token boundaries never enter the comparison. Tokenization becomes an implementation detail of the model rather than a constraint on the method.
+
+This resolution is not total, and the residue is worth stating precisely. A token carrying only *part* of a multi-byte UTF-8 character has no valid standalone decoding, and `decode` renders it as the replacement character U+FFFD. Such tokens are unreachable under the constraint, because U+FFFD does not occur in real source text. On Qwen2.5 this affects 1,457 of 151,643 ids (0.96%) and is harmless for Latin-script documents — the vocabulary carries precomposed single tokens for `ś`, `ń`, `ą`, `ü`, `ö`, so diacritic spans traverse normally (verified on every name in §4's corpus). It is a completeness gap rather than a soundness one, and §5 states where it could bind.
+
+**Character-level is not the endpoint of this design.** The choice is three-way — token, character, byte — and the third option is strictly better than the one taken here. XGrammar (§3.1) adopts a *byte*-level automaton for precisely the reason just described — in the authors' words, to support "tokens containing sub-UTF8 characters." Operating on bytes rather than decoded characters makes byte-fragment tokens ordinary rather than unreachable, and dissolves the 0.96% gap entirely. The contribution of §2.2 is therefore the negative result about *token*-level tries, which stands; the positive choice of character-level over byte-level is an artifact of implementing against Python `str` and should be read as a limitation, not a design argument. Porting the trie to bytes is straightforward and is the first thing a production implementation should do.
 
 The cost is one full vocabulary decode per model — a few seconds, cached to disk — and a trie build measured in milliseconds (§4).
 
@@ -74,21 +80,102 @@ By leaving the stop token always reachable, the empty span becomes expressible a
 
 ## 3. Related work
 
-> **This section is deliberately unwritten.** The citations have not yet been verified against primary sources, and unverified citations in a research proposal are worse than an acknowledged gap. What follows is the survey plan, not the survey. It must be completed before this document is circulated as a proposal.
+> This section has now been written against primary sources. Every citation below was verified by retrieving the paper, its LaTeX source, or the library source code; claims that could not be verified are listed in §3.6 rather than asserted.
 
-The novelty claim of this work depends entirely on this section, and it should be approached skeptically. **The most likely honest outcome is that the *mechanism* is not novel and the *application* is the contribution.** Specifically, building an index over the decoded vocabulary to mask logits is plausibly standard practice in existing structured-generation libraries; if so, that must be stated plainly rather than glossed over.
+**The survey returns the outcome the plan named as most likely, and then goes further. The mechanism is not novel, and neither is the constraint.** Indexing a decoded vocabulary to compute per-step token masks is standard practice in structured-generation libraries. Constraining generation to contiguous substrings of a per-request source document, with the exit token always reachable, is published (Menick et al., 2022) and has shipped in a widely used library since 2023. This is recorded plainly below, because the alternative is a novelty claim that any reviewer familiar with this literature would falsify in minutes.
 
-Three bodies of work need to be surveyed and positioned against:
+### 3.1 Vocabulary alignment in constrained decoding
 
-**3.1 Grammar- and schema-constrained decoding.** Outlines (Willard & Louf), Microsoft Guidance, llama.cpp GBNF grammars, XGrammar, SynCode. The critical question: **how do these align a character-level automaton with a subword vocabulary?** Outlines in particular is understood to precompute an index mapping automaton states to allowed token ids. If that mechanism is materially the same as the trie described in §2.2, then §2.2 is a re-derivation of known technique, and the report must say so. This is the single most important thing to check.
+The mechanism of §2.2 — decode every token id to its literal string, index those strings, walk the index to obtain the allowed set — is established practice.
 
-**3.2 Constrained semantic decoding.** PICARD (Scholak et al., EMNLP 2021) for incremental parsing during SQL decoding, and Synchromesh (Poesia et al., ICLR 2022). These established the general pattern of rejecting tokens during decoding to enforce a target-language property; the relationship to enforcing a *substring-of-input* property needs articulating.
+**Outlines** (Willard & Louf, arXiv:2307.09702; preprint, no peer-reviewed venue located) precomputes an index `σ: Q → P(V)` from automaton states to vocabulary subsets: *"we pre-process the vocabulary using the regular expression's FSM and build an index. The important part is that we consider starting in every viable FSM state."* Its Algorithm 4 walks each vocabulary string through the FSM from every state that can read its first character. One correction to the survey plan's guess: the paper's *trie* is over PDA **stack values**, not over the vocabulary — so Outlines is prior art for vocabulary *indexing*, not for a vocabulary trie.
 
-**3.3 Copy mechanisms.** Pointer networks (Vinyals et al.), CopyNet (Gu et al.), pointer-generator networks (See et al.). These are the closest *conceptual* ancestor and the contrast is likely the sharpest framing available: copy mechanisms give the model an *architectural bias* toward copying, learned at training time and still probabilistic. The present method imposes copying as a *decoding-time constraint* on an unmodified, off-the-shelf model — no retraining, and a hard guarantee rather than a bias. If that contrast holds up, it is the strongest honest positioning.
+**XGrammar** (Dong et al., MLSys 2025, arXiv:2411.15100) does build the trie. Its implementation carries `decoded_vocab_`, `sorted_decoded_vocab_` and `trie_subtree_nodes_range_` — a compact trie over decoded vocabulary strings — and splits the vocabulary into context-independent tokens (precomputed into an adaptive token mask cache) and context-dependent ones (under 1% for Llama-3.1 on JSON). It operates on **bytes** rather than characters, deliberately, to support *"tokens containing sub-UTF8 characters"* — the choice discussed in §2.2.
 
-**3.4 The direct-hit search.** Prior work specifically on constraining generation to verbatim spans of a source document for hallucination prevention in extraction. This must be searched hard and in good faith — terms such as "verbatim constrained decoding", "extractive constrained decoding", "substring-constrained generation", "grounded decoding for faithfulness". If this exists, it is direct prior art and the contribution reduces to the evaluation (§6) rather than the method.
+**SynCode** (Ugare et al., TMLR 2025, arXiv:2403.01632) precomputes a DFA mask store `M: Q × Γ → {0,1}^|V|` by traversing the DFA for `len(t)` steps per token, offline, at roughly ten minutes per grammar–tokenizer pair.
 
-**Provisional positioning, to be confirmed or retracted.** The likely defensible claim is *not* "a new constrained-decoding mechanism" but "the application of established constrained-decoding machinery to the verbatim-copy property, with abstention as a first-class design element (§2.4), evaluated as a faithfulness intervention for small models (§6, Q2)." The novelty should be claimed at that altitude until §3.1 and §3.4 are settled.
+**llama.cpp** GBNF grammars use no index at all: `llama_grammar_apply_impl` decodes each candidate id to its piece and rescans every step. It is the naive baseline that indexing exists to avoid.
+
+**llguidance** (the Guidance backend) is the closest prior art, and the resemblance is architectural rather than incidental. Its `TokTrie` is a prefix tree over bytes, and `TokTrie::from(info, words)` takes only tokenizer information plus the raw vocabulary byte strings — the trie is **grammar-independent**. The constraint enters separately as a pluggable `Recognizer`, and `add_bias` walks the trie pruning on `byte_allowed`. That is precisely CopyGuard's architecture with the recognizer factored out, at roughly 50µs per mask for a 128k vocabulary.
+
+*Assessment.* `VocabTrie` is a character-level rediscovery of llguidance's byte-level `TokTrie`. The one design property that appeared distinctive — supporting a constraint that changes every request, rather than a grammar amortized across requests — is already dissolved by llguidance, whose trie is scoped to the tokenizer and not to the constraint.
+
+### 3.2 Constrained semantic decoding
+
+**PICARD** (Scholak et al., EMNLP 2021, pp. 9895–9901, arXiv:2109.05093) rejects tokens per step, assigning −∞ to those failing incremental parse checks while *"accepted tokens keep their original score."* Two details matter for honest citation: its parser runs on **detokenized surface text** while masking acts on tokens, and it claims **no guarantee** — checks are applied only to the top-k, so validity is not enforced over the full vocabulary. It should not be cited as precedent for a hard guarantee.
+
+**Synchromesh** (Poesia et al., ICLR 2022, arXiv:2201.11227) is the more consequential citation. Its Constrained Semantic Decoding enforces validity *"by construction (as opposed to repairing after-the-fact)"* on a frozen model — it *"needs neither re-training nor fine-tuning"*, and was applied to GPT-3 through *"the public OpenAI HTTP API, which allowed us to apply constraints by adding a bias to logits."* Token/constraint misalignment, which it names explicitly (*"token boundaries between the two can be arbitrarily misaligned"*), is resolved by deciding prefix-closure membership via Brzozowski derivatives. Its completion-engine axiom A1 makes the **stop token** the completion of any valid complete program — the same "termination must stay reachable" design as §2.4.
+
+*Consequence for positioning.* "A hard decoding-time guarantee on an unmodified, off-the-shelf model with no retraining" is a **description of Synchromesh**, not a contrast with it. Further, "the output must remain a substring of document `D`" is a completion engine over a regular language, which makes CopyGuard arguably an *instance* of CSD with a particularly simple target language.
+
+### 3.3 Copy mechanisms
+
+**Pointer Networks** (Vinyals et al., NIPS 2015, arXiv:1506.03134) replace the output softmax with attention over input positions. **CopyNet** (Gu et al., ACL 2016, pp. 1631–1640, arXiv:1603.06393 — note the paper's title is *Incorporating Copying Mechanism in Sequence-to-Sequence Learning*; "CopyNet" is the model) mixes generate- and copy-modes under a shared normalizer. **Pointer-generator networks** (See et al., ACL 2017, pp. 1073–1083, arXiv:1704.04368) interpolate the two with a learned soft switch `p_gen = σ(·)`.
+
+Also in this family: **Gulcehre et al.** (*Pointing the Unknown Words*, ACL 2016, pp. 140–149, arXiv:1603.08148), **Nallapati et al.** (CoNLL 2016, pp. 280–290, arXiv:1602.06023), and **Miao & Blunsom** (*Language as a Latent Variable*, EMNLP 2016, pp. 319–328, arXiv:1609.07317), whose "forced-attention" FSC model is a training strategy inside that paper rather than a separate publication, and is a soft mixture despite the name.
+
+The tempting contrast — *architectural bias versus hard constraint* — must be stated carefully, because the obvious version is falsifiable. Nallapati et al. take a **hard argmax** over the copy/generate switch at inference (*"We simply use the arg max of the posterior probability of generation or pointing"*), so "copy mechanisms are still probabilistic" is not true as a blanket claim. The claim that survives is narrower and stronger: **the copy/generate decision is learned, and the generate branch is unconstrained — so no copy architecture guarantees verbatim output.**
+
+| Class | Representatives | Can emit text absent from the source? |
+|---|---|---|
+| Soft gate — nonzero generative mass every step | CopyNet; See et al.; Gulcehre et al.; Miao & Blunsom (FSC) | **Yes, provably** — the gate is a sigmoid and never attains its limit |
+| Hard argmax gate, unconstrained generate branch | Nallapati et al. | **Yes** — whenever the argmax selects "generate" |
+| No generate branch; softmax over input positions only | Vinyals (Ptr-Net); Miao & Blunsom (ASC) | **No** |
+
+*The third row is a genuine concession.* A pure pointer network places its entire output distribution over input positions, so every emitted element comes from the input by construction. Two things nonetheless separate it from a decoding-time constraint. It is a bespoke architecture trained from scratch — inapplicable to an unmodified pretrained LLM, and in Vinyals et al. not a text model at all, its tasks being convex hull, Delaunay triangulation and TSP over planar point sets. And it constrains **membership, not contiguity**.
+
+*Granularity is the contrast that holds across all three rows.* Ptr-Net emits index sequences and permits arbitrary permutations — its flagship task is TSP. Miao & Blunsom's ASC makes the point vividly: an extractive compression is a *deletion subsequence*, drawn from the source at every token yet nowhere a contiguous span of it. CopyNet's contiguity is an explicitly learned tendency, the design *"can facilitate some particular location-based addressing"* and *"lets the model figure out the details from the training data."* And See et al. measure their model copying *"whole article sentences 35% of the time,"* composing the remainder *"by stitching together fragments."* Copying individual source tokens is not reproducing a contiguous verbatim span, and it is the latter that §2.1 constrains.
+
+### 3.4 Direct prior art
+
+The search the plan demanded returns hits.
+
+**GopherCite** (Menick et al., DeepMind, arXiv:2203.11147) is the mechanism. Appendix J, *Constrained sampling details*:
+
+> "The approach taken in our constrained sampling implementation is to mask out logits in the model's output layer – online, during sampling – which would result sampling tokens that do not occur as a contiguous subsequence within the documents in the model's context."
+
+The constraint set is the per-request context documents, and the quote-mode state always admits the token that ends the quote alongside those that continue it. That is CopyGuard's guarantee, its per-request constraint set, and its always-reachable exit, published in 2022. The residual differences are thin: the paper does not state the matcher's data structure or whether it matches characters or tokens, and its application is evidence quoting for QA attribution rather than schema-driven field extraction.
+
+**`guidance.substring()`** is the same constraint as a general-purpose library primitive, and it is more thoroughly built than this prototype. Committed 2023-10-15 and re-implemented on a **suffix automaton** on 2023-11-07, its signature — `substring(target_string, *, chunk="word"|"character", ...)` — takes the source as a runtime argument and offers character-level granularity as an option. Its unit tests confirm that a target sharing no substring yields the **empty string**, making abstention the built-in failure mode, as in §2.4. It was ported into **llguidance** in v0.6.16 (2025-02-06) as a documented grammar primitive: `%regex { "substring_chunks": lst }` *"will match `lst[n:m].join("")` for some `n <= m <= len(lst)`"* — which is the formal statement of §2.1's guarantee — with `substring_chars` for character granularity. llguidance is a production structured-output backend in both vLLM and SGLang.
+
+The application is demonstrated as well. Guidance's own RAG notebook contains a function named `extract_quotes` that maps retrieved snippets to `substring()` constraints so the model *"can pick (1) which snippets it's going to quote, and then (2) a substring of that snippet"* — per-request substring-constrained verbatim quoting, in the vendor's tutorial.
+
+**Attribute First, then Generate** (Slobodkin et al., ACL 2024, arXiv:2403.17104) applies a logits processor so that *"the model is restricted from generating n-grams absent from the source documents,"* in its content-selection and sentence-planning stages; final sentence generation is deliberately left unconstrained. One genuine mechanical distinction is available here: an n-gram filter is an **approximation** that does not guarantee contiguity, whereas the offset-set formulation of §2.1 is exact. That distinction holds against this paper — but not against llguidance, whose suffix automaton is exact.
+
+Near misses, cited for lineage rather than as prior art:
+
+- **GENRE** (De Cao et al., ICLR 2021, arXiv:2010.00904) established trie-constrained decoding, but over BPE **tokens** and, in its main setting, a static entity catalogue. Its end-to-end entity-linking variant does constrain against the per-request input and computes the trie dynamically, but forces in-order transduction of the whole input rather than free selection of an arbitrary span.
+- **CoG / Copy Is All You Need** (Lan et al., ICLR 2023, arXiv:2307.06962) is architectural — retrieval over an indexed phrase collection replacing the vocabulary softmax — and operates over a corpus, not a per-request document.
+- **Schmidt & Cimiano** (Frontiers in AI, 2025, DOI 10.3389/frai.2024.1406857) apply grammar-constrained decoding to clinical-trial extraction and state exactly this report's desideratum — *"an important constraint is that the elements of the slots actually come from the original text"* — but pursue it through pointer generators and training rather than through the constraint. The motivation is named in the literature; the mechanism is not connected to it.
+- **Lexically-constrained decoding** (Hokamp & Liu, ACL 2017; Post & Vilar, NAACL 2018) is the dual polarity: it forces supplied phrases *into* an otherwise unrestricted output, where this method restricts the entire output and forces nothing.
+- HuggingFace `transformers`' `PrefixConstrainedLogitsProcessor` — contributed by GENRE's author — is the standard substrate on which this constraint would be implemented outside MLX.
+
+Searched and not found: a substring-of-a-given-string primitive in Outlines, XGrammar, or LMQL. Notably, the curated *Awesome-LLM-Constrained-Decoding* survey list contains no copy/verbatim/extractive category at all, its taxonomy covering format, syntax and logic constraints — weak evidence that the category is under-named even though the mechanism is well known.
+
+### 3.5 Position
+
+The novelty claim is retracted at two of three levels.
+
+1. **Not the mechanism.** §2.2's trie is a character-level rediscovery of llguidance's byte-level `TokTrie`, and byte-level is the better choice (§2.2).
+2. **Not the constraint.** "Contiguous substring of a per-request source document, with the exit token always reachable" is GopherCite Appendix J and `guidance.substring()`.
+3. **Not even, entirely, the application.** Guidance's `extract_quotes` notebook already demonstrates per-request substring-constrained quoting over retrieved snippets, and GopherCite evaluates the same idea for QA attribution. What is *not* claimed is the narrower framing: the constraint applied per-field under an extraction schema, with abstention treated as a first-class design element for absent fields (§2.4) rather than as an incidental empty-match behaviour.
+4. **What genuinely remains is the evaluation.** No published evaluation of substring-constrained decoding as a faithfulness intervention for structured extraction was found. GopherCite measures quoting for QA attribution; the library primitives ship as utilities without evaluation at scale; Attribute First constrains only intermediate stages, and approximately; and Schmidt & Cimiano state the desideratum for clinical-trial extraction while addressing it by training instead. The open question of §6 — whether the constraint helps or hurts end-to-end field accuracy, and whether its value is inversely related to model size (Q1, Q2) — appears genuinely unanswered.
+
+**And that contribution is currently unrealized.** §4.3 states that no end-to-end experiment has been run. On present evidence this report contributes a correct, tight, and cheap reimplementation of a known constraint, an honest survey placing it, and a research plan (§6). The evaluation is the contribution, and it does not exist yet. Claiming more would not survive review — a reviewer familiar with Guidance would find `_substring.py` in minutes.
+
+### 3.6 Unverified
+
+Recorded rather than asserted, in keeping with the standard this section was held to:
+
+- **Li et al., *Mathematics* 11(7):1624, 2023** (DOI 10.3390/math11071624), on extractive QA with constrained decoding. Metadata confirmed, but the publisher returned 403 on every full-text route and the abstract does not mention constrained decoding despite the title. If its constraint is contiguous-span-of-passage, it is a fourth direct hit and the earliest for the extraction framing specifically. **Highest-priority open item.**
+- **GopherCite's matcher internals.** Appendix J states the masking rule but not the data structure or matching granularity. Any claim that CopyGuard's character trie differs structurally from GopherCite's implementation is unsupportable in either direction on current evidence.
+- **Hokamp & Liu (P17-1141) and Post & Vilar (N18-1119)** are cited from Anthology listings and secondary corroboration; the primary PDFs were not retrieved.
+- **WebIE** (Whitehouse et al., ACL 2023, arXiv:2305.14293) — venue and authorship verified, constrained-decoding details not read from full text; secondary sources suggest a GENRE-style trie over a fixed catalogue, which would place it above rather than among the direct hits.
+- **Absence claims** for Outlines, XGrammar and LMQL are "searched and not found," established from documentation and search rather than exhaustive source inspection. TensorRT-LLM was not examined.
+- Whether llguidance's substring syntax is reachable through **vLLM's** or SGLang's public structured-output API was not confirmed end-to-end; both were verified to carry llguidance as a backend, but no request was executed.
+- **SEMQA** (Schuster et al., 2023), surfaced via Attribute First's related work and described there as a semi-extractive dataset with verbatim copied spans, was not independently verified.
+- **Cheng & Lapata (2016)** and **Ling et al. (2016)**, both named in the copy-mechanism literature as pointer/softmax hybrids, were not retrieved.
+- When quoting **Gulcehre et al.**, cite the `d_t` sigmoid-scalar sentences rather than the `z_t` "binary variable" phrasing; the latter describes the latent variable being modelled, not the inference-time computation, and reads as a hard switch when it is not.
 
 ## 4. Evaluation
 
@@ -109,6 +196,8 @@ Additionally, every accepted token is checked against the core invariant — tha
 | Divergences from reference | **0** |
 | Invariant violations (text escaped source) | **0** |
 
+**What this test does not cover.** Both implementations consume the *same* decoded-vocabulary map, so the test validates the incremental offset logic — where the subtle bugs live — but not the vocabulary mapping itself. A token whose decoded string misrepresents what the model actually emits is invisible here, because the reference inherits the identical misrepresentation (§2.2, §5).
+
 ### 4.2 Selectivity and cost
 
 Selectivity is the measurement that carries the research claim. A constraint that admitted a large fraction of the vocabulary would bind only nominally, and the guarantee would be weak in practice.
@@ -117,26 +206,84 @@ Selectivity is the measurement that carries the research claim. A constraint tha
 |---|---|---|
 | Allowed tokens, span start (may begin anywhere) | 154 | 0.10% |
 | Allowed tokens, span anchored (steps 1+) | **2.1** mean, 2 median, 23 max | **0.001%** |
-| `allowed()` latency | 0.004 ms mean, 0.025 ms p95 | — |
-| Trie build (one-off, amortized over all requests) | 101 ms | — |
+| `allowed()` latency | 0.005 ms mean, 0.028 ms p95 | — |
+| Trie build (one-off, amortized over all requests) | 109 ms | — |
 
 Once a span is anchored, roughly **two tokens in the entire 151k vocabulary** remain legal. The constraint is not a soft preference; it collapses the decision space almost completely, and what remains is precisely the set of genuine continuations of the source.
 
-Masking costs ~4µs per step against a forward pass measured in milliseconds — three orders of magnitude smaller, i.e. free in any practical sense. The one-off trie build is amortized across every request for that model.
+Masking costs ~5µs per step against a forward pass measured in milliseconds — three orders of magnitude smaller, i.e. free in any practical sense. The one-off trie build is amortized across every request for that model.
 
-### 4.3 What is not evaluated
+### 4.3 End-to-end extraction accuracy
 
-No end-to-end extraction experiment with a live model has been run. **No accuracy, F1, or hallucination-rate reduction is claimed** in this report. The results above establish that the constraint is correct, tight, and cheap — they say nothing about whether a constrained model selects the *right* span, which is the central open empirical question (§6).
+**Setup.** 30 semi-structured documents (10 English, 10 German, 10 Polish) across invoices, contracts, clinical notes, lab reports, shipping manifests, banking and HR records; 177 field extractions, of which 147 have a gold span and 30 are deliberately absent so that abstention is measurable. 69 present fields carry explicit *distractors* — spans that genuinely occur in the document but are the wrong answer for that field (two NIP numbers, a credit note and the invoice it references, a sender and a recipient) — so that misselection is separable from invention rather than being scored as success. Every gold span was verified reachable under the constraint before running, so no failure below is the constraint being unable to express the right answer.
 
-This gap is stated plainly because it determines what the next phase of work must be.
+Three arms, identical greedy decoding (temp 0), differing only in the intervention. Arms 2 and 3 share a prompt, so `naive→prompted` isolates what prompting buys and `prompted→constrained` isolates what the constraint buys *on top of* prompting. Model: Qwen2.5-0.5B-Instruct. Reproduce with `python benchmarks/bench_extraction.py`.
+
+**Present fields (n = 147).**
+
+| Arm | Exact | Misselected | Hallucinated |
+|---|---|---|---|
+| naive | 40.1% | 26.5% | 33.3% |
+| prompted | 50.3% | 25.2% | 24.5% |
+| **constrained** | **55.8%** | **44.2%** | **0.0%** |
+
+**Absent fields (n = 30) — the correct answer is an empty span.**
+
+| Arm | Correct abstention | Spurious, grounded | Spurious, invented |
+|---|---|---|---|
+| naive | 0.0% | 46.7% | 53.3% |
+| prompted | 0.0% | 53.3% | 46.7% |
+| **constrained** | **0.0%** | **100.0%** | **0.0%** |
+
+**The constraint strictly dominates prompting.** The arms are paired on identical trials, so the comparison is McNemar's test on discordant pairs: `prompted→constrained` **fixes 8 and breaks 0** (p = 0.0078); `naive→constrained` fixes 24 and breaks 1 (p < 0.0001). Constraining never converted a correct answer into a wrong one.
+
+**But it converts far more errors than it fixes.** The full transition, prompted → constrained:
+
+| From | To | n |
+|---|---|---|
+| exact | exact | 74 |
+| misselected | misselected | 37 |
+| hallucinated | **misselected** | **28** |
+| hallucinated | **exact** | **8** |
+
+Of 36 hallucinations under prompting, 8 became correct and **28 became grounded-but-wrong**. This is §2.4's prediction, now measured rather than argued: the constraint does not remove those errors, it *relocates* them into a class that passes verbatim validation. The same effect is starker on absent fields, where every spurious answer became a real span of the document — before the constraint, roughly half were inventions that a downstream substring check would have caught; after it, none are.
+
+**The benefit tracks task difficulty.** Exact match by language, which here is a proxy for how hard the copy is (Polish carries the most diacritics and the longest multi-word entities):
+
+| | naive | prompted | constrained | Δ over prompted |
+|---|---|---|---|---|
+| English | 65.2% | 67.4% | 69.6% | +2.2 |
+| German | 38.8% | 59.2% | 61.2% | +2.0 |
+| **Polish** | 19.2% | 26.9% | **38.5%** | **+11.6** |
+
+The constraint helps most exactly where the model is weakest. That is the *shape* of the §6 Q2 hypothesis — value inversely proportional to model reliability — observed along the difficulty axis rather than the model-size axis.
+
+### 4.4 The binding was broken, and only a live model could show it
+
+The first live run failed the guarantee outright: the constrained arm produced non-verbatim output. The constraint logic was not at fault. `mlx_lm` passes a logits processor `[last prompt token] + generated-so-far`, **not** the full prompt, while `CopyGuard` computed its replay offset from `len(prompt)`. The condition `tokens.size > _seen` was therefore never true, the span never advanced, and every step returned the *empty-span* allowed set. The guarantee silently degraded from "the output is a contiguous substring" to "the output is a **concatenation** of substrings" — producing outputs such as `$17,020.00, $1,404.15, $18,442.05`, in which every piece occurs in the document and the whole does not.
+
+This is worth recording because of what did *not* catch it. The differential test of §4.1 exercises `CopySpan` and never touches the binding. The eight decoder unit tests fed the processor `[prompt…, generated…]` — the same wrong contract the implementation assumed — so they were self-consistent with the bug and passed. A guarantee that holds in the method can be lost in the fifty lines that connect it to a decoder, and neither a correctness proof over the algorithm nor unit tests written from the implementation's own assumptions will reveal it. `CopyGuard` now measures its baseline from the first call rather than trusting a caller-supplied prompt length, and the regression test asserts the property that actually failed: once a span is anchored, a token that begins a substring *elsewhere* in the document must be masked.
+
+### 4.5 What is still not evaluated
+
+The numbers above are a **first-pass result on one small model and a synthetic corpus**, and should be read as such:
+
+- **One model.** Q2 asks how the benefit scales with model size; the ladder (1.5B, 3B, 7B) has not been run. The language gradient is suggestive, not a substitute.
+- **Synthetic documents.** The corpus was authored for this benchmark. Its record-like shape limits the coupling risk — fields are lifted, not paraphrased — but does not eliminate it. Replication on a human-annotated set (CORD, FUNSD, SROIE, or a clinical corpus) is required before these numbers carry weight.
+- **Underpowered for small effects.** 147 present trials detects the effects reported above; it would not reliably detect a 2–3 point difference.
+- **One prompt per arm.** No sensitivity analysis over instruction phrasing, and the prompted arm is a single reasonable phrasing rather than a tuned one.
 
 ## 5. Limitations
 
-**Substring, not span-identity.** The guarantee is that the output occurs *somewhere* in the source. It does not guarantee the model copied the *contextually correct* occurrence. A document naming two people permits either name; a document with several dates permits any of them. The constraint eliminates *invention*, not *misselection* — and misselection remains a real error mode that this method does not address.
+**Substring, not span-identity — and this is now the dominant error mode.** The guarantee is that the output occurs *somewhere* in the source. It does not guarantee the model copied the *contextually correct* occurrence. A document naming two people permits either name; a document with several dates permits any of them. The constraint eliminates *invention*, not *misselection*.
+
+§4.3 measures the cost of that gap. Under the constraint, misselection rises from 25.2% to **44.2%** of present fields, because 28 of 36 hallucinations are converted into grounded-but-wrong spans rather than corrected. On absent fields **every** spurious answer becomes a real span of the document. The practical consequence is sharper than the theoretical statement: before the constraint, a downstream substring check against the source would catch roughly half of the spurious answers; after it, that check catches none, because passing it is precisely what the constraint guarantees. **The constraint removes the errors a verifier could have caught and leaves the ones it cannot.** Anything deployed on this basis needs a span-identity signal (§6, Q5), not just verbatimness.
 
 **No normalisation.** Fields that legitimately require reformatting — dates to ISO 8601, currency strings to decimals, name reordering — are by construction impossible under a verbatim constraint. These must be handled as a separate post-processing stage over the extracted verbatim span. The method therefore applies to *extraction*, not to *transformation*.
 
-**Single field per span.** Structured multi-field output (a JSON record with several verbatim fields) requires composing this constraint with a schema/grammar constraint, so that the decoder is simultaneously restricted to well-formed JSON and to verbatim field values. This composition is not yet implemented and its interaction is non-trivial: the two constraint sets must intersect, and an empty intersection would stall the decoder.
+**Single field per span.** Structured multi-field output (a JSON record with several verbatim fields) requires composing this constraint with a schema/grammar constraint, so that the decoder is simultaneously restricted to well-formed JSON and to verbatim field values. This composition is not implemented here, and its interaction is non-trivial: the two constraint sets must intersect, and an empty intersection would stall the decoder. Note that llguidance already addresses this by construction — its substring primitive is a `%regex` term usable inside a Lark grammar (§3.4), so "well-formed JSON whose field values are substrings of the source" is expressible there today. This is a gap in the prototype, not an open problem in the field.
+
+**Byte-fragment tokens are unreachable.** Tokens holding a fragment of a multi-byte UTF-8 character decode to U+FFFD in isolation (§2.2) and are therefore permanently masked, since that character never appears in a source document. The verbatim guarantee is unaffected — this removes legal routes, it does not admit illegal ones — so it is a completeness rather than a soundness gap. It is inert for Latin-script text on Qwen2.5, where precomposed tokens exist for the relevant characters. It could bind for scripts that lean harder on byte fallback (CJK, emoji, rare Unicode), where the only route to a character may be a multi-token byte sequence; there a span could dead-end on text that genuinely occurs in the source. Quantifying this across tokenizers and scripts is open work, and note that the §4.1 differential test cannot detect it by construction.
 
 **Adversarial and degenerate sources.** A source containing near-arbitrary character sequences (base64 blobs, long digit strings) weakens the constraint, because a large fraction of plausible strings genuinely *are* substrings. Selectivity is a function of source entropy; the 0.001% figure holds for natural documents, not universally.
 
@@ -144,24 +291,28 @@ This gap is stated plainly because it determines what the next phase of work mus
 
 ## 6. Research directions
 
-The prototype establishes feasibility. The open questions are empirical and are what a thesis would address.
+The prototype establishes feasibility, and §3 establishes that feasibility was never in doubt — the mechanism is known and shipped. What §3 could not find is any published evaluation of this constraint as a faithfulness intervention for structured extraction. The open questions are therefore empirical, and they are the contribution a thesis would make.
 
-**Q1 — Does constraint help or hurt accuracy?** The central question. Masking guarantees verbatimness but *changes the distribution the model samples from*. It is not obvious that this improves end-to-end field accuracy: constraint may rescue a model from corruption, or it may force a confused model into a confidently wrong real substring. Requires a benchmark with gold spans (CORD, FUNSD, SROIE, or a clinical set) comparing unconstrained, prompted, and constrained decoding on exact-match accuracy, hallucination rate, and abstention correctness.
+**Q1 — Does constraint help or hurt accuracy? Preliminary answer: it helps, and it never hurts, but it fixes less than it relocates.** §4.3 finds the constraint strictly dominant over prompting on exact match (8 fixes, 0 breaks, p = 0.0078) — the interesting half of the original worry, that constraining might force a confused model into a confidently wrong real substring, is *confirmed but not at the expense of correct answers*: of 36 hallucinations, 8 were rescued and 28 became misselections. Open: whether this holds on human-annotated corpora, at larger model sizes, and under prompt variation (§4.5).
 
-**Q2 — How does the benefit scale with model size?** Hypothesis: constraint is most valuable for *small* models, which corrupt verbatim copying most often, and asymptotically less valuable as models grow reliable. If true, this is a strong practical argument — it makes small local models viable for high-stakes extraction, which is a meaningful deployment claim.
+**Q2 — How does the benefit scale with model size?** Hypothesis unchanged: constraint is most valuable for *small* models, which corrupt verbatim copying most often, and asymptotically less valuable as models grow reliable. §4.3 supplies indirect support along the difficulty axis — the gain over prompting is +2.2 points on English and +11.6 on Polish, i.e. largest exactly where the model is least reliable. The direct test is the size ladder (1.5B, 3B, 7B), which the harness supports via `--models` and which has not been run. If it holds, it makes small local models viable for high-stakes extraction, which is the deployment claim worth having.
 
-**Q3 — Does the constraint improve or degrade abstention?** Does an always-available stop token make models more willing to correctly return empty on absent fields, or does the collapsed decision space make spurious copying *more* likely by removing the fluent alternatives?
+**Q3 — Does the constraint improve or degrade abstention? Preliminary answer: neither, because the model never abstains at all.** Correct abstention was **0% in all three arms** across 30 absent fields — the always-available stop token was never taken. Worse, the constraint moved every spurious answer from invented to grounded, so the errors that remain are exactly the ones a verbatim check cannot detect (§5). On this evidence the abstention design of §2.4 is *sound but inert*: it makes the empty span expressible without making it reachable in practice. Whether that is a property of 0.5B models, of the prompt, or of the constraint's collapsed decision space is the open question, and it is now the most practically urgent one — a field-extraction system that cannot say "absent" is not deployable regardless of its accuracy on present fields.
 
-**Q4 — Composition with schema constraints.** Extending to whole structured records requires intersecting verbatim and grammar constraints (§5). This is the most substantial engineering contribution available and is where the method would become practically deployable.
+**Q4 — Composition with schema constraints.** Extending to whole structured records requires intersecting verbatim and grammar constraints (§5). This is where the method becomes practically deployable — but it is no longer an open engineering problem: llguidance composes a substring primitive inside a Lark grammar today (§3.4). The useful version of Q4 is therefore empirical rather than architectural — whether a decoder under *both* constraints simultaneously degrades, and how often the intersection empties and stalls it — and the sensible path is to build on that stack rather than reimplement it.
 
 **Q5 — From substring to span-identity.** Addressing the misselection limitation: constrain not merely to *a* substring but to a contextually licensed one, e.g. by conditioning on attention over source positions or by restricting candidate offsets using a retrieval or tagging prior.
 
 ## 7. Reproducibility
 
 ```bash
-pip install -e ".[dev,bench]"
-python -m pytest                        # 15 tests
-python benchmarks/bench_constraint.py   # regenerates every number in §4
+pip install -e ".[dev,bench,mlx]"
+python -m pytest                         # 19 tests
+python benchmarks/validate_fixture.py    # gold-span invariants (§4.3 corpus)
+python benchmarks/bench_constraint.py    # regenerates §4.1 and §4.2
+python benchmarks/bench_extraction.py    # regenerates §4.3 (downloads ~1GB of weights)
 ```
 
-The core constraint (`copyguard/constraint.py`) has zero dependencies and is pure Python over strings, so it ports to any inference stack exposing a logits hook. Only `copyguard/decoder.py` is MLX-specific. All §4 results are produced by the benchmark script under a fixed seed.
+The core constraint (`copyguard/constraint.py`) has zero dependencies and is pure Python over strings, so it ports to any inference stack exposing a logits hook. Only `copyguard/decoder.py` is MLX-specific — and §4.4 is the argument for testing that layer against real weights rather than trusting it.
+
+§4.1 and §4.2 are produced under a fixed seed. §4.3 is greedy decoding at temperature 0, so it is deterministic given the same model revision; the gold corpus and its invariants are committed under `benchmarks/fixtures/`. Note that the constraint's guarantee is a property of the *inference stack integration*, not only of the method: the API-hosted models most teams reach for expose no logits hook at all, so this method presupposes local or self-hosted weights.

@@ -29,12 +29,12 @@ Measured against the full 151,643-token Qwen2.5 vocabulary, on semi-structured d
 | Correctness vs. brute-force reference | **0 mismatches / 658 decode steps** |
 | Vocabulary surviving the mask (anchored span) | **2.1 tokens — 0.001%** of vocabulary |
 | Vocabulary surviving at span start | 154 tokens — 0.10% |
-| Masking latency per decode step | **0.004 ms** mean, 0.025 ms p95 |
-| Trie build (one-off, amortized) | 101 ms |
+| Masking latency per decode step | **0.005 ms** mean, 0.028 ms p95 |
+| Trie build (one-off, amortized) | 109 ms |
 
 The correctness figure is a *differential test*: `CopySpan` tracks candidate source offsets incrementally, and is checked at every step against a deliberately naive reference that rescans the source and tests all 151k tokens by direct string comparison. The selectivity figure is the one that carries the research claim — once a span is anchored, roughly two tokens in the entire vocabulary remain legal, so the constraint binds hard rather than nominally.
 
-Masking cost is ~4µs against a forward pass measured in milliseconds, i.e. the constraint is effectively free relative to inference.
+Masking cost is ~5µs against a forward pass measured in milliseconds, i.e. the constraint is effectively free relative to inference.
 
 ## Start here
 
@@ -104,15 +104,18 @@ copyguard/
   constraint.py   VocabTrie + CopySpan — the method, dependency-free
   decoder.py      MLX logits-processor binding
 tests/
-  test_constraint.py   7 tests — trie matching, span state, abstention
-  test_decoder.py      8 tests — masking, token replay, stop-token handling
+  test_constraint.py   8 tests  — trie matching, span state, abstention
+  test_decoder.py      11 tests — masking, token replay, stop-token handling
 benchmarks/
   bench_constraint.py  differential correctness + selectivity/latency
+  bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained
+  validate_fixture.py  gold-span invariants; run before trusting any number
+  fixtures/            30 annotated documents, 177 field extractions
 notebooks/
   01_how_it_works.ipynb  the mechanism, on a toy vocabulary
   02_at_scale.ipynb      the same at 151k vocabulary scale
-REPORT.md         technical report: method, evaluation, limitations, research plan
-                  (related-work section pending citation verification)
+REPORT.md         technical report: method, evaluation, related work, limitations,
+                  research plan
 requirements.txt  pinned floors for tests, benchmarks and notebooks
 ```
 
@@ -122,14 +125,24 @@ Run the tests:
 python -m pytest              # or: python tests/test_constraint.py
 ```
 
+## Prior work
+
+**This mechanism is not novel, and the report says so** ([`REPORT.md` §3](REPORT.md), written against primary sources).
+
+Masking logits to the tokens that keep generation a contiguous substring of a per-request source document was published by DeepMind in 2022 — [GopherCite](https://arxiv.org/abs/2203.11147), Appendix J — and ships today as `guidance.substring()` and llguidance's `substring_chars`. The vocabulary-indexing machinery is standard: [Outlines](https://arxiv.org/abs/2307.09702) precomputes automaton-state→token-set indices, and [XGrammar](https://arxiv.org/abs/2411.15100) and llguidance both build tries over decoded vocabulary strings. llguidance's byte-level `TokTrie` plus pluggable recognizer is architecturally what `constraint.py` implements at character level — and byte-level is the better choice.
+
+What is left is the application and the evaluation: the constraint applied per-field under an extraction schema, abstention as a first-class design element for absent fields, and the hypothesis that the benefit is inversely related to model size. **That evaluation has not been run**, so this repository is best read as a correct, tight, cheap implementation of a known constraint plus a research plan.
+
 ## Status and limitations
 
 This is a **research prototype**. What is and is not established:
 
 - **Verified:** the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above).
-- **Not yet evaluated:** end-to-end extraction accuracy with a live model. No model weights were run in producing the results above, and no accuracy or F1 numbers are claimed.
-- **Known limitation — substring, not span-identity.** The constraint guarantees the output occurs *somewhere* in the source; it does not guarantee the model copied the *contextually correct* occurrence. If a document contains two names, the constraint permits either.
+- **Measured end-to-end** on Qwen2.5-0.5B over 177 field extractions: constraining beats prompting on exact match (50.3% → 55.8%, 8 fixes / 0 breaks, p = 0.0078) and drives hallucination to 0%. First-pass result, one small model, synthetic corpus — see [`REPORT.md` §4.3](REPORT.md).
+- **Known limitation — substring, not span-identity, and it dominates.** The constraint guarantees the output occurs *somewhere* in the source, not that it is the *right* occurrence. Measured: 28 of 36 hallucinations become grounded-but-wrong spans rather than being fixed, pushing misselection from 25.2% to 44.2%. On absent fields every spurious answer becomes a real span — so a downstream substring check, which used to catch about half of them, now catches none.
+- **Known limitation — the model never abstains.** Correct abstention was 0% in all three arms. The stop token is always reachable by design (§2.4), and was never taken.
 - **Known limitation — no normalisation.** Fields that legitimately require reformatting (dates to ISO, currency parsing) cannot be produced under a verbatim constraint and must be handled as a separate post-processing stage.
+- **Known limitation — byte-fragment tokens are unreachable.** Tokens holding part of a multi-byte UTF-8 character decode to U+FFFD in isolation and are permanently masked (0.96% of the Qwen2.5 vocabulary). This costs legal routes, never admitting illegal ones, so the guarantee holds. Inert for Latin-script text; may bind for scripts relying on byte fallback.
 - **Known limitation — single field per span.** Structured multi-field output requires composing CopyGuard with a schema constraint; the interaction is not yet implemented.
 - The MLX binding assumes the 1-D token array that `mlx_lm.generate_step` passes to logits processors. Batched decoding would need the replay logic revisited.
 
