@@ -1,14 +1,11 @@
 """Significance testing and per-model breakdown over bench_extraction results.
 
-The headline claim of REPORT.md §4.3 -- that constraining strictly dominates
-prompting -- rests on a paired test, not on the raw rate difference. The arms run on
-identical trials, so the correct comparison is McNemar's on discordant pairs: how
-often does constraining FIX a trial the other arm got wrong, versus BREAK one it got
-right. A rate difference alone cannot distinguish "fixed 8, broke 0" from
-"fixed 30, broke 22", and those mean very different things.
+The claim that constraining beats prompting rests on a paired test, not a rate
+difference: the arms run identical trials, so what matters is how often
+constraining fixes a trial the other arm got wrong versus breaks one it got
+right. "Fixed 8, broke 0" and "fixed 30, broke 22" can share a rate delta.
 
-Exact binomial rather than the chi-square approximation, because discordant-pair
-counts here are small enough that the approximation is not trustworthy.
+Exact binomial rather than chi-square -- the discordant counts are small.
 
 Run:  python benchmarks/analyze_extraction.py [--results FILE]
 """

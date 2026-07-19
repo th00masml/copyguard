@@ -1,17 +1,13 @@
 """Validate the extraction gold fixture before anything is measured against it.
 
-The fixture is only worth what its invariants are worth. Gold values are stored as
-strings, not offsets, and resolved to offsets here -- a hand-typed offset would drift
-silently from the text, a hand-typed string cannot.
+Gold values are stored as strings and resolved to offsets here, so a hand-typed
+offset cannot drift from the text.
 
-Checked:
-  1. Every present gold value occurs in its document (at the stated occurrence).
-  2. Every declared distractor occurs, and differs from the gold value.
-  3. Ambiguous values -- occurring more than once with no explicit occurrence -- are
-     flagged. Under CopyGuard the model may legally copy either, so an unlabelled
-     ambiguity is a scoring bug waiting to happen.
-  4. Absent fields carry value=null and nothing else that implies a value.
-  5. Document ids are unique.
+Checks that every present value occurs at its stated occurrence, that declared
+distractors occur and differ from the gold, that absent fields carry no value,
+and that ids are unique. Warns when a value occurs more than once without an
+explicit occurrence -- the model may legally copy either, so an unlabelled
+ambiguity is a scoring bug in waiting.
 
 Run:  python benchmarks/validate_fixture.py [--json] [--show DOC_ID]
 """

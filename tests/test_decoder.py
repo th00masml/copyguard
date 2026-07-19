@@ -30,13 +30,9 @@ def guard(case_insensitive=False):
 
 
 def drive(g, *pieces):
-    """Replay mlx_lm's real call sequence and return the mask from each step.
-
-    mlx_lm passes `[last prompt token] + generated-so-far` -- NOT the whole prompt.
-    Earlier versions of these tests fed `[prompt..., generated...]`, which matched the
-    binding's own (wrong) assumption, so they passed against a binding that never
-    advanced the span. Drive the contract the runtime actually implements.
-    """
+    """Replay mlx_lm's call sequence: `[last prompt token] + generated-so-far`,
+    not the whole prompt. Feeding the full prompt matches the binding's own wrong
+    assumption and passes against a span that never advances."""
     toks = [CTX]
     masks = [g(mx.array(toks), logits())]
     for p in pieces:
@@ -68,7 +64,7 @@ def test_masks_to_source_prefixes_at_start():
 
 
 def test_first_generated_token_is_already_constrained():
-    """The very first step must be masked, not just later ones."""
+    """The first step must be masked, not just later ones."""
     live = unmasked(drive(guard())[0])
     assert 10 not in live and 12 not in live
 
@@ -95,20 +91,15 @@ def test_replays_generated_tokens_into_span():
 
 
 def test_prompt_context_is_not_replayed_into_the_span():
-    """The trailing prompt token mlx_lm supplies must not enter the span."""
+    """The trailing prompt token must not enter the span."""
     g = guard()
     drive(g, "Kowal")
     assert g.span.text == "Kowal", f"prompt context leaked into span: {g.span.text!r}"
 
 
 def test_anchored_span_forbids_substrings_from_elsewhere():
-    """Regression: the span must ADVANCE, not merely accept any source substring.
-
-    A binding that never advances reports the empty-span allowed set at every step,
-    so the output degrades to a *concatenation* of substrings -- e.g. 'Kowal' + 'Jan'.
-    Both pieces occur in the source; their concatenation does not. This is the exact
-    failure a live decode exposed, and it is invisible unless the span is anchored.
-    """
+    """The span must advance, not merely accept any source substring. Otherwise
+    'Kowal' + 'Jan' passes: both occur in the source, their concatenation does not."""
     g = guard()
     live = unmasked(drive(g, "Kowal")[-1])
     for piece in ("Jan", "J", "Kow", "Kowal"):

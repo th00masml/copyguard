@@ -23,11 +23,9 @@ class VocabTrie:
     __slots__ = ("_children", "_ids", "_root")
 
     def __init__(self, decoded_vocab: dict[int, str]):
-        # Node layout: [children dict, token_ids or None]
-        #
-        # Ids are a *list*: distinct token ids can decode to the same string, so a
-        # scalar here would silently shadow all but one of them. In Qwen2.5 this
-        # affects 1336 ids, all of them byte-fragment tokens that decode to U+FFFD.
+        # Node layout: [children dict, token_ids or None]. Ids are a list because
+        # distinct tokens can decode to the same string -- 1336 of them in Qwen2.5,
+        # all byte fragments rendering as U+FFFD -- and a scalar would shadow them.
         self._root: list = [{}, None]
         for tid, s in decoded_vocab.items():
             if not s:

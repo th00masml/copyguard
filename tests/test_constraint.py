@@ -63,9 +63,8 @@ def test_span_can_start_anywhere():
 
 
 def test_distinct_ids_sharing_a_decoded_string_are_all_returned():
-    """Real vocabularies map several token ids to the same string -- in Qwen2.5,
-    1336 byte-fragment ids all decode to U+FFFD. A scalar id per trie node would
-    silently shadow every id but one, masking out legal tokens."""
+    """Qwen2.5 maps 1336 byte-fragment ids to U+FFFD. A scalar per node would
+    shadow all but one, masking out legal tokens."""
     dup = VocabTrie({0: "ab", 1: "ab", 2: "abc"})
     assert sorted(dup.matches("abc", 0)) == [0, 1, 2]
 

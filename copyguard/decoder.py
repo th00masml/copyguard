@@ -43,21 +43,13 @@ def decoded_vocab(tokenizer, model_id: str) -> dict[int, str]:
 class CopyGuard:
     """Logits processor that confines generation to substrings of `source`.
 
-    On each step mlx_lm hands the processor the tokens it has produced so far; we
-    replay whatever is new into the span, then mask the vocabulary down to tokens
-    that keep the span literal. Stop tokens stay unmasked so the model can always
-    end the field -- that escape hatch is what lets it abstain instead of padding
-    with noise.
+    Replays new tokens into the span, then masks the vocabulary to those that keep
+    it literal. Stop tokens stay unmasked so the model can abstain.
 
-    The baseline is measured, not assumed. mlx_lm passes `[last prompt token] +
-    generated-so-far`, not the full prompt, so a processor that computes its offset
-    from `len(prompt)` never advances the span: every step then reports the
-    empty-span allowed set, and the guarantee silently weakens from "output is a
-    contiguous substring" to "output is a *concatenation* of substrings". That is a
-    real bug this class shipped with, invisible to both the differential benchmark
-    (which never touches the binding) and the unit tests (which encoded the same
-    wrong contract). Taking the first call's width as the baseline is correct under
-    either convention.
+    mlx_lm passes `[last prompt token] + generated-so-far`, not the full prompt, so
+    the baseline is measured on the first call rather than derived from prompt
+    length. Deriving it leaves the span permanently unanchored, which degrades the
+    guarantee to "concatenation of substrings" without failing anywhere visible.
     """
 
     def __init__(
@@ -77,10 +69,7 @@ class CopyGuard:
     def __call__(self, tokens: mx.array, logits: mx.array) -> mx.array:
         n = tokens.size
         if self._base is None:
-            # Whatever context is present before we have generated anything belongs
-            # to the prompt, not to the span.
-            self._base = self._seen = n
-        # Replay tokens generated since the last call into the span.
+            self._base = self._seen = n  # prompt context, not ours to replay
         if n > self._seen:
             new = tokens[self._seen : n].tolist()
             for t in new:

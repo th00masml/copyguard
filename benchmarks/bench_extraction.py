@@ -1,44 +1,22 @@
 """End-to-end extraction accuracy: does the constraint help, hurt, or neither?
 
-This is the experiment §4.3 of REPORT.md says has not been run. It measures what the
-constraint benchmark cannot: whether a *constrained model selects the right span*.
+Four arms, greedy decoding, differing only in the intervention:
 
-Four arms, identical decoding (greedy, temp=0) except for the intervention:
+  naive          plain instruction
+  prompted       + "copy exactly, do not paraphrase or reformat"
+  constrained    the prompted instruction, plus CopyGuard masking the logits
+  abstain-tuned  unconstrained, hardened absent-field instruction (Q3a control)
 
-  naive         plain instruction, unconstrained decoding
-  prompted      + "copy exactly, do not paraphrase or reformat"
-  constrained   the same verbatim prompt, plus CopyGuard masking the logits
-  abstain-tuned unconstrained, with a hardened absent-field instruction (Q3a)
+Arms 2 and 3 share a prompt, so prompted->constrained isolates the constraint.
+Arm 4 exists because "the constraint abstains where prompting does not" means
+nothing unless a competent abstention prompt also fails.
 
-Arms 2 and 3 share a prompt on purpose. naive->prompted isolates what prompting buys;
-prompted->constrained isolates what the constraint buys *on top of* prompting, which is
-the only comparison that speaks to the research claim.
+Present fields score as exact / misselected (a real span, wrong one) /
+hallucinated / abstained; absent fields as correct / spurious_grounded /
+spurious_invented. The constrained arm must show zero hallucinated and zero
+spurious_invented -- those are guarantees, and one nonzero count falsifies §2.1.
 
-Arm 4 is the control for that claim on absent fields. Reporting "the constraint
-abstains where prompting does not" is only meaningful if a competent abstention
-prompt also fails; otherwise the comparison was against a strawman. It is scored on
-present fields too, because an instruction forceful enough to buy abstention can also
-make the model withhold values that are genuinely there.
-
-Outcomes per trial (present fields):
-
-  exact          output == gold span
-  misselected    output is a real span of the document, but the wrong one  (§5)
-  hallucinated   output is not in the document at all
-  abstained      empty output where a value exists
-
-and for absent fields, where the correct answer is an empty span (§2.4):
-
-  correct        empty
-  spurious_grounded   non-empty, occurs in the document -- the failure mode the
-                      constraint converts invention into rather than removing
-  spurious_invented   non-empty, does not occur in the document
-
-The structural claim under test: the constrained arm must show
-`hallucinated == 0` and `spurious_invented == 0`. Those are guarantees, not
-tendencies -- a single nonzero count falsifies §2.1.
-
-Run:  python benchmarks/bench_extraction.py [--models ID ...] [--limit N] [--out FILE]
+Run:  python benchmarks/bench_extraction.py [--models ID ...] [--arms NAME ...]
 """
 
 from __future__ import annotations
@@ -56,14 +34,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from copyguard.constraint import VocabTrie
 from validate_fixture import FIXTURE, resolve
 
-# The size ladder for Q2 (does the benefit shrink as models get reliable?).
-# Only the first is run by default -- the rest are multi-GB downloads, opt in explicitly.
-#
-# MLX-native bf16 builds, not the `Qwen/...` HF repos. Two reasons. Uniform precision
-# across the ladder keeps Q2 clean: a quantised top end would confound quantisation
-# with size. And mlx_lm converts HF safetensors to MLX format at load time, holding
-# source and destination simultaneously -- roughly 2x the model in memory, which on a
-# 32GB machine sends the 7B load into swap and never returns.
+# Size ladder for Q2. Only the first runs by default; the rest are multi-GB.
+# MLX-native bf16 rather than the `Qwen/...` HF repos: uniform precision keeps size
+# from being confounded with quantisation, and mlx_lm's on-the-fly HF conversion
+# holds source and destination at once, which sends a 7B load into swap on 32GB.
 LADDER = [
     "mlx-community/Qwen2.5-0.5B-Instruct-bf16",
     "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
@@ -88,16 +62,11 @@ ARMS = {
 }
 ARMS["constrained"] = ARMS["prompted"]  # same prompt; the constraint is the variable
 
-# Q3a. At 7B the constrained arm abstains correctly 36.7% of the time while the
-# prompted arm abstains 0% and invents a value 93.7% of the time. That gap is only
-# evidence for the constraint if a competent abstention prompt cannot close it --
-# otherwise the finding is "the constraint beats one weak instruction".
-#
-# This arm is the strongest unconstrained abstention prompt worth writing: it names
-# the placeholder strings models actually reach for, and states the empty output as
-# a positive instruction rather than a conditional. It must be scored on present
-# fields too -- an instruction this forceful can buy abstention by making the model
-# withhold values that are genuinely there.
+# Q3a control. The constraint's abstention advantage only means something if a
+# competent prompt cannot match it, so this arm names the placeholders models
+# actually reach for and states the empty output as an instruction, not a
+# condition. Scored on present fields too: an instruction this forceful can buy
+# abstention by withholding values that exist.
 ABSTAIN_STRICT = (
     "This field may be absent from the document. Do not guess, and do not write a "
     "placeholder such as \"N/A\", \"none\", \"not specified\", \"unknown\", \"-\", or "
@@ -150,19 +119,13 @@ def generate_field(model, tokenizer, decoded, vocab, source, instruction,
             break
         ids.append(tok)
 
-    # Decode the whole sequence, not per-token. Joining per-token strings would render
-    # byte-fragment tokens as U+FFFD and corrupt the *unconstrained* arm's output --
-    # penalising it for an artifact of our measurement rather than a model error.
+    # Decode the sequence, not each token: joining per-token strings renders byte
+    # fragments as U+FFFD and would corrupt the unconstrained arm's output.
     return tokenizer.decode(ids).strip() if ids else ""
 
 
 def progress(i: int, total: int, label: str, t0: float, tty: bool) -> None:
-    """Per-arm progress with an ETA.
-
-    Falls back to periodic lines when stdout is not a terminal. The background and
-    piped invocations this benchmark is usually run under are not TTYs, and a
-    carriage-return bar written into a pipe produces one unreadable line.
-    """
+    """Per-arm progress with an ETA; periodic lines when stdout is not a TTY."""
     frac = i / total
     elapsed = time.perf_counter() - t0
     eta = (elapsed / i) * (total - i) if i else 0.0
@@ -230,7 +193,7 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
                 progress(i, len(trials), arm, t0, tty)
         dt = time.perf_counter() - t0
         if verbose and tty:
-            print("\r" + " " * 78, end="\r")  # clear the bar before the summary line
+            print("\r" + " " * 78, end="\r")  # clear the bar
         print(f"  {arm:12} {len(trials)} trials in {dt:.0f}s ({dt/len(trials):.2f}s/trial)",
               flush=True)
 
@@ -314,12 +277,8 @@ def report(agg: dict) -> bool:
 
 
 def write_results(path: str, trials: list[dict], records: list[dict]) -> None:
-    """Persist after every model, not once at the end.
-
-    A run that only writes on completion loses every finished model when the last one
-    fails -- which is exactly what happened here: a 7B load thrashed swap for twenty
-    minutes and took three completed models down with it when killed.
-    """
+    """Persist after every model. Writing only on completion loses every finished
+    model when a later one fails."""
     agg = aggregate(records)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(
