@@ -304,15 +304,20 @@ And under constraint, 7B is the first model that *abstains*: 0% → **36.7%**. T
 | prompted | 0.0% | 93.3% | 91.2% |
 | **abstain-tuned** | **60.0%** | 23.3% | **87.8%** |
 | constrained | 36.7% | **0.0%** | 91.2% |
+| **constrained-tuned** | **80.0%** | **0.0%** | 88.4% |
 
 **The prompt beats the constraint on abstention, 60.0% against 36.7%.** The earlier framing of this section — that the constraint buys the one thing prompting fails at — was wrong, and it was wrong because it was measured against a weak instruction rather than against prompting.
 
-What survives the control is a genuine trade with no dominant option:
+Neither component dominates:
 
 - **Only the constraint reaches 0% invention**, and it does so at *no cost* to present-field accuracy (91.2%, identical to the prompted arm).
 - **The tuned prompt abstains more often but keeps inventing** — 23.3% of absent fields still get a fabricated value — and it **costs 3.4 points of present-field accuracy** (91.2% → 87.8%), because an instruction forceful enough to buy abstention also makes the model withhold values that are genuinely there.
 
-*Assessment.* The constraint's value does not vanish with scale, it **narrows to its guarantee**. Below 1.5B it buys exact-match accuracy. At 7B it buys neither accuracy nor the highest abstention rate; what it uniquely buys is the elimination of invention, for free. Whether that is worth having depends entirely on whether the downstream consumer can detect a fabricated value — which is the same question §5 raises about misselection, and it has no general answer.
+**Q3b — the two compose, and more than additively.** Applying both (`constrained-tuned`: the hardened prompt *and* the mask) reaches **80.0% correct abstention at 0% invention** — above either component alone, 60.0% and 36.7%. The plausible mechanism is reinforcement rather than addition: the prompt pushes the model toward silence, the mask removes every `N/A`-style phrase it would otherwise settle for, and the stop token is what remains reachable.
+
+The accuracy cost is almost entirely the prompt's, not the mask's: 87.8% for the prompt alone against 88.4% combined, versus 91.2% for the plain prompt. Adding the constraint on top of the tuned prompt costs nothing and closes the invention gap the prompt leaves open.
+
+*Assessment.* At 0.5B the constraint buys exact-match accuracy. From 1.5B up it buys none, and on its own it is not the best route to abstention either. What it uniquely provides is the **elimination of invention rather than its reduction** — and combined with an abstention prompt, that guarantee comes with the highest abstention rate measured here, for about 2.8 points of present-field accuracy. Whether that trade is worth taking still depends on whether a fabricated value is detectable downstream, which is the same unresolved question §5 raises about misselection.
 
 ### 4.4 The binding was broken, and only a live model could show it
 
