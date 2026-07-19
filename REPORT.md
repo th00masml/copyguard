@@ -357,9 +357,30 @@ The *ordering* survives — combined above prompt-only above mask-only above pla
 
 **What this most likely means, stated as a hypothesis rather than a conclusion.** The synthetic corpus is Polish and German with diacritics and long multi-word entities; its 0.5B gain was +11.6 points on Polish against +2.2 on English. CORD is short English receipts (140 characters mean) whose fields are mostly numeric. The plausible reading is that the constraint helps where copying is *hard* — diacritics, long entities, non-Latin-1 scripts — and has nothing to contribute on short numeric fields, where models already copy reliably.
 
-This explanation was formed **after** seeing the CORD result, not before. It fits both corpora, but a post-hoc account that fits is weak evidence; §6 records the test that would settle it.
+This explanation was formed **after** seeing the CORD result, not before. It fits both corpora, but a post-hoc account that fits is weak evidence, so it was tested against a corpus chosen in advance.
 
-### 4.6 What is still not evaluated
+### 4.6 Testing the difficulty hypothesis on German forms
+
+**XFUND** (`FrancophonIA/XFUND`, German split): 45 human-annotated forms, 265 extractions, 220 present and 45 absent, 27 present fields carrying umlauts. The field name is the annotated question, the gold value its linked answer. The corpus was picked because it keeps CORD's task shape — extract a named field — while changing the material to what §4.5 predicted would matter: diacritics, long multi-word values, German.
+
+| Model | naive | prompted | constrained | Δ | McNemar (fixes / breaks) |
+|---|---|---|---|---|---|
+| 0.5B | 21.4% | 20.9% | **24.1%** | **+3.2** | **7 / 0, p = 0.0156** |
+| 1.5B | 38.6% | 38.2% | 39.1% | +0.9 | 2 / 0, p = 0.50 |
+| 3B | 38.6% | 32.3% | 32.7% | +0.5 | 1 / 0, p = 1.00 |
+| 7B | 47.7% | 48.2% | **50.0%** | +1.8 | 4 / 0, p = 0.125 |
+
+**The effect returns.** At 0.5B the constraint fixes 7 answers and breaks none, significant at p = 0.0156, on human-annotated data selected before the result was seen. The hypothesis of §4.5 was predictive rather than merely compatible, which is the distinction that matters for a post-hoc account.
+
+**And it is positive at every rung here**, unlike CORD: fixes of 7, 2, 1 and 4 against zero breaks throughout. Only 0.5B reaches significance, but no size shows the flat nothing CORD produced.
+
+**Never breaks, now across twelve cells.** Three corpora times four sizes: the constrained arm has never once turned a correct answer wrong. That is the most robust empirical regularity in this study, and it is worth more than any of the accuracy deltas, which move with the corpus.
+
+**But misselection dominates hard material far more than easy.** At 0.5B the constraint removes 86 hallucinations; 7 become correct and **79 become misselections**. Under prompting, misselection runs 49–76% of present fields on XFUND against 23–48% on CORD. The harder the copy, the more the constraint has to remove — and the more of what it removes lands in the class a downstream substring check cannot catch.
+
+**Three cautions.** Absolute accuracy is low (21–50% against CORD's 52–76%), so +3.2 points sits on a weak base. The contrast is not single-variable: XFUND differs from CORD in language, document length (1349 characters against 140) and field type at once, so this shows the effect returns on hard material without isolating which property causes it — separating them needs FUNSD, English forms of comparable length. And at 3B prompting *hurts* (38.6% → 32.3%), which no other corpus showed and for which no explanation is offered here.
+
+### 4.7 What is still not evaluated
 
 The numbers above are a **first-pass result on a synthetic corpus and one model family**, and should be read as such:
 
