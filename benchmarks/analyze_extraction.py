@@ -20,7 +20,7 @@ import os
 import sys
 
 DEFAULT = os.path.join(os.path.dirname(__file__), "results_extraction.json")
-ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned"]
+ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned", "constrained-tuned"]
 CORE = ["naive", "prompted", "constrained"]
 
 
@@ -147,7 +147,7 @@ def main() -> int:
             print(f"{short(m):<10} {a:<12} {c['correct']/n:>7.1%} "
                   f"{c['spurious_grounded']/n:>10.1%} {c['spurious_invented']/n:>9.1%}")
 
-    q3a = [m for m in models if "abstain-tuned" in data[m]]
+    q3a = [m for m in models if "abstain-tuned" in data[m] or "constrained-tuned" in data[m]]
     if q3a:
         print()
         print("=" * 76)
@@ -157,7 +157,7 @@ def main() -> int:
               f"   {'exact (present)':>16}")
         for m in q3a:
             arms = data[m]
-            for a in ("prompted", "abstain-tuned", "constrained"):
+            for a in ("prompted", "abstain-tuned", "constrained", "constrained-tuned"):
                 if a not in arms:
                     continue
                 ab = [k for k, r in arms[a].items() if not r["present"]]

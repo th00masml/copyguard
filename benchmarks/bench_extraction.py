@@ -87,7 +87,13 @@ ARMS["abstain-tuned"] = lambda field: (
     f"{VERBATIM}\n{ABSTAIN_STRICT}"
 )
 
-ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned"]
+# Q3b. If the prompt drives abstention and the mask drives non-invention, the two
+# should compose: ~60% abstention at 0% invention. Nothing in the design predicts
+# interference, but nothing measured says they compose either.
+ARMS["constrained-tuned"] = ARMS["abstain-tuned"]
+
+ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned", "constrained-tuned"]
+CONSTRAINED_ARMS = {"constrained", "constrained-tuned"}
 
 
 def humanize(field_name: str) -> str:
@@ -226,7 +232,7 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
             instruction = ARMS[arm](humanize(trial["field"]))
             out = generate(
                 model, tokenizer, decoded, vocab, source, instruction,
-                constrained=(arm == "constrained"), max_tokens=max_tokens,
+                constrained=(arm in CONSTRAINED_ARMS), max_tokens=max_tokens,
             )
             outcome = classify(out, trial, source)
             records.append({
