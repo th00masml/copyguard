@@ -23,7 +23,11 @@ class VocabTrie:
     __slots__ = ("_children", "_ids", "_root")
 
     def __init__(self, decoded_vocab: dict[int, str]):
-        # Node layout: [children dict, token_id or None]
+        # Node layout: [children dict, token_ids or None]
+        #
+        # Ids are a *list*: distinct token ids can decode to the same string, so a
+        # scalar here would silently shadow all but one of them. In Qwen2.5 this
+        # affects 1336 ids, all of them byte-fragment tokens that decode to U+FFFD.
         self._root: list = [{}, None]
         for tid, s in decoded_vocab.items():
             if not s:
@@ -35,7 +39,10 @@ class VocabTrie:
                     nxt = [{}, None]
                     node[0][ch] = nxt
                 node = nxt
-            node[1] = tid
+            if node[1] is None:
+                node[1] = [tid]
+            else:
+                node[1].append(tid)
 
     def matches(self, text: str, start: int) -> list[int]:
         """Token ids whose decoded string appears in `text` at offset `start`."""
@@ -48,7 +55,7 @@ class VocabTrie:
             if node is None:
                 break
             if node[1] is not None:
-                out.append(node[1])
+                out.extend(node[1])
             i += 1
         return out
 
