@@ -1,0 +1,2072 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "origin": "CORD (naver-clova-ix/cord-v2), human-annotated receipts. Document text is rendered from the annotated OCR lines; gold values are taken from gt_parse and kept only where they occur literally in that text.",
+    "caveat": "Absent fields are genuine: the receipt carries no such line, so gt_parse has no entry. Nothing is authored. Distractors are other price lines from the same receipt.",
+    "counts": {
+      "too_few_fields": 3
+    }
+  },
+  "documents": [
+    {
+      "id": "cord-0000",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1 x\nNasi Campur Bali\n75,000\n1 x\nBbk Bengil Nasi\n125,000\n1 x\nMilkShake Starwb\n37,000\n1 x\nIce Lemon Tea\n24,000\n1 x\nNasi Ayam Dewata\n70,000\n3 x\nFree Ice Tea\n0\n1 x\nOrganic Green Sa\n65,000\n1 x\nIce Tea\n18,000\n1 x\nIce Orange\n29,000\n1 x\nAyam Suir Bali\n85,000\n2 x\nTahu Goreng\n36,000\n2 x\nTempe Goreng\n36,000\n1 x\nTahu Telor Asin\n40,000.\n1 x\nNasi Goreng Samb\n70,000\n3 x\nBbk Panggang Sam\n366,000\n1 x\nAyam Sambal Hija\n92,000\n2 x\nHot Tea\n44,000\n1 x\nIce Kopi\n32,000\n1 x\nTahu Telor Asin\n40,000\n1 x\nFree Ice Tea\n0\n1 x\nBebek Street\n44,000\n1 x\nIce Tea Tawar\n18,000\nSub-Total 1,346,000\nService 100,950\nPB1 144,695\nRounding -45\nGrand Total 1,591,600",
+      "fields": {
+        "total_price": {
+          "value": "1,591,600",
+          "distractors": [
+            "0",
+            "125,000",
+            "18,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "1,346,000",
+          "distractors": [
+            "0",
+            "125,000",
+            "18,000"
+          ]
+        },
+        "tax_price": {
+          "value": "144,695",
+          "distractors": [
+            "0",
+            "125,000",
+            "18,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0001",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nSPGTHY BOLOGNASE\n58,000\n1\nPEPPER AUS\n165,000\nWELL DONE\n1\nWAGYU RIBEYE\n195,000\nMEDIUM WELL\n1\nICED LEMON TEA\n22,000\n1\nFUSION TEA LYCHE\n28,000\n1\nNUTTELA BROWNIES\n35,000\nSUBTOTAL 503,000\n52,815 PB1\nSVC CHRG 25,150\nDUE 580,965",
+      "fields": {
+        "total_price": {
+          "value": "580,965",
+          "distractors": [
+            "165,000",
+            "195,000",
+            "22,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "503,000",
+          "distractors": [
+            "165,000",
+            "195,000",
+            "22,000"
+          ]
+        },
+        "tax_price": {
+          "value": "52,815",
+          "distractors": [
+            "165,000",
+            "195,000",
+            "22,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0002",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "HAKAU UDANG\n4\n92,000\nSIAO MAI BABI\n4\n80,000\nCEKER AYAM\n3\n60,000\nBAKPAO BKR C CRISPY\n2\n42,000\nTAHU GORENG CRISPY\n3\n60,000\nSubtotal 334,000\nTotal 334,000\nCASH 350,000\nCash CHANGE -16,000\nTotal Item 5\nTotal Qty 16",
+      "fields": {
+        "total_price": {
+          "value": "334,000",
+          "distractors": [
+            "42,000",
+            "60,000",
+            "80,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "334,000",
+          "distractors": [
+            "42,000",
+            "60,000",
+            "80,000"
+          ]
+        },
+        "cash_price": {
+          "value": "350,000",
+          "distractors": [
+            "42,000",
+            "60,000",
+            "80,000"
+          ]
+        },
+        "change_price": {
+          "value": "-16,000",
+          "distractors": [
+            "42,000",
+            "60,000",
+            "80,000"
+          ]
+        },
+        "item_count": {
+          "value": "16",
+          "distractors": [
+            "42,000",
+            "60,000",
+            "80,000"
+          ]
+        },
+        "tax_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0003",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "Bintang Bremer\n1\n59,000\nChicken H-H\n1\n190,000\nAdes\n1\n10,000\nSub Total 259,000\nService 9,600\nTax 52,416\nDiscount 19,000\nTOTAL 302,016",
+      "fields": {
+        "total_price": {
+          "value": "302,016",
+          "distractors": [
+            "10,000",
+            "190,000",
+            "59,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "259,000",
+          "distractors": [
+            "10,000",
+            "190,000",
+            "59,000"
+          ]
+        },
+        "tax_price": {
+          "value": "52,416",
+          "distractors": [
+            "10,000",
+            "190,000",
+            "59,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0004",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "BASO BIHUN\n1\n43.636\n43.636\nTOTAL 43.636\nTAX 10.00 % 4.364\nGRAND TOTAL 48.000\nTUNAI 50.000\nKEMBALI 2.000",
+      "fields": {
+        "total_price": {
+          "value": "48.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 2.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "43.636",
+          "distractors": [
+            "GRAND TOTAL 48.000",
+            "KEMBALI 2.000",
+            "TAX 10.00 % 4.364"
+          ]
+        },
+        "tax_price": {
+          "value": "4.364",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 2.000"
+          ]
+        },
+        "cash_price": {
+          "value": "50.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 2.000"
+          ]
+        },
+        "change_price": {
+          "value": "2.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 2.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0005",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nLasagna\n45,000\n1\nSpaghetti ChickPesto\n55,000\n1\nBangBang Chick Wings\n49,000\n1\nIced Cappuccino\n33,000\n1\nGypsy Gelato Ice Tea\n39,000\nSUBTOTAL 221,000\nService 16,575\nPB1 23,758\nTOTAL 261,333\nCoupon 100,000\nBCA Card 161,333",
+      "fields": {
+        "total_price": {
+          "value": "261,333",
+          "distractors": [
+            "33,000",
+            "39,000",
+            "45,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "221,000",
+          "distractors": [
+            "33,000",
+            "39,000",
+            "45,000"
+          ]
+        },
+        "tax_price": {
+          "value": "23,758",
+          "distractors": [
+            "33,000",
+            "39,000",
+            "45,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0006",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "BASO TAHU\n1\n43,181\n43,181\n1\n13.000\n13,000\nES JERUK\n56,181 TOTAL\n5,618 TAX 10.00 %\nGRAND TOTAL 61,799\n62,000 TUNAI\nKEMBALI 201",
+      "fields": {
+        "total_price": {
+          "value": "61,799",
+          "distractors": [
+            "13,000",
+            "13.000",
+            "43,181"
+          ]
+        },
+        "subtotal_price": {
+          "value": "56,181",
+          "distractors": [
+            "13,000",
+            "13.000",
+            "43,181"
+          ]
+        },
+        "tax_price": {
+          "value": "5,618",
+          "distractors": [
+            "13,000",
+            "13.000",
+            "43,181"
+          ]
+        },
+        "cash_price": {
+          "value": "62,000",
+          "distractors": [
+            "13,000",
+            "13.000",
+            "43,181"
+          ]
+        },
+        "change_price": {
+          "value": "201",
+          "distractors": [
+            "13,000",
+            "13.000",
+            "43,181"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0008",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1x\n36.000\n36.000\nKimchi P\n1x\n0.000\nRp 0.000\nFre ice grentea\n***TOTAL 36.000\nCASH Rp 51.000\nCHANGE 15.000",
+      "fields": {
+        "total_price": {
+          "value": "36.000",
+          "distractors": [
+            "***TOTAL 36.000",
+            "0.000",
+            "CASH Rp 51.000"
+          ]
+        },
+        "cash_price": {
+          "value": "Rp 51.000",
+          "distractors": [
+            "***TOTAL 36.000",
+            "0.000",
+            "36.000"
+          ]
+        },
+        "change_price": {
+          "value": "15.000",
+          "distractors": [
+            "***TOTAL 36.000",
+            "0.000",
+            "36.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0009",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "THAI ICED TEA\n2\n@20.000\n40.000\nSUB-TOTAL 40.000\nGRANDTOTAL 40.000\nCASH 100.000\nCHANGED 60.000",
+      "fields": {
+        "total_price": {
+          "value": "40.000",
+          "distractors": [
+            "@20.000",
+            "CASH 100.000",
+            "CHANGED 60.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "40.000",
+          "distractors": [
+            "@20.000",
+            "CASH 100.000",
+            "CHANGED 60.000"
+          ]
+        },
+        "cash_price": {
+          "value": "100.000",
+          "distractors": [
+            "40.000",
+            "@20.000",
+            "CASH 100.000"
+          ]
+        },
+        "change_price": {
+          "value": "60.000",
+          "distractors": [
+            "40.000",
+            "@20.000",
+            "CASH 100.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0010",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nViet Milk Coffee\n25.000\n+Hot\n+M\nSubtotal 25.000\nTotal 25.000\nCASH 30.000\nKembalian 5.000",
+      "fields": {
+        "total_price": {
+          "value": "25.000",
+          "distractors": [
+            "CASH 30.000",
+            "Kembalian 5.000",
+            "Subtotal 25.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "25.000",
+          "distractors": [
+            "CASH 30.000",
+            "Kembalian 5.000",
+            "Subtotal 25.000"
+          ]
+        },
+        "cash_price": {
+          "value": "30.000",
+          "distractors": [
+            "25.000",
+            "CASH 30.000",
+            "Kembalian 5.000"
+          ]
+        },
+        "change_price": {
+          "value": "5.000",
+          "distractors": [
+            "25.000",
+            "CASH 30.000",
+            "Kembalian 5.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0011",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "2\nAyam Bakar\n55.000\n2\nNasi Putih\n20.000\n1\nNila Bakar/Goreng\n27,500\n1\nSop Gurame\n87.000\n1\nTeh Poci\n25.000\nSUBTOTAL 214.500\nService 12.870\nPajak Restoran 22.737\nTOTAL 250,107",
+      "fields": {
+        "total_price": {
+          "value": "250,107",
+          "distractors": [
+            "20.000",
+            "25.000",
+            "27,500"
+          ]
+        },
+        "subtotal_price": {
+          "value": "214.500",
+          "distractors": [
+            "20.000",
+            "25.000",
+            "27,500"
+          ]
+        },
+        "tax_price": {
+          "value": "22.737",
+          "distractors": [
+            "20.000",
+            "25.000",
+            "27,500"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0012",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nNASI + AYAM KATSU TER...\n31,819\n1\nTEH PANAS\n5,455\n1\nES TEH MANIS\n7,273\n1\nCH CORDON BLEU NASI\n42,728\nITEMS :4\n87,275\nVAT 10% 8,728\n-3 Rounding\n96,000 Total.\n96,000 DEBIT BCA:",
+      "fields": {
+        "total_price": {
+          "value": "96,000",
+          "distractors": [
+            "31,819",
+            "42,728",
+            "5,455"
+          ]
+        },
+        "subtotal_price": {
+          "value": "87,275",
+          "distractors": [
+            "31,819",
+            "42,728",
+            "5,455"
+          ]
+        },
+        "tax_price": {
+          "value": "8,728",
+          "distractors": [
+            "31,819",
+            "42,728",
+            "5,455"
+          ]
+        },
+        "item_count": {
+          "value": "ITEMS :4",
+          "distractors": [
+            "31,819",
+            "42,728",
+            "5,455"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0013",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nBLACK PEPPER MEATBALL\n76,500\n1\nGREEN TEA WITH CRUMBLE\n56,000\n1\nEARL GREY MILK TEA\n57,000\n1\nORIGINAL BREWED TEA\n23,000\nSUBTTL 212,500\nSVC CHG 6% 12,750\nPB1 10% 22,525\nTOTAL 247,775",
+      "fields": {
+        "total_price": {
+          "value": "247,775",
+          "distractors": [
+            "23,000",
+            "56,000",
+            "57,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "212,500",
+          "distractors": [
+            "23,000",
+            "56,000",
+            "57,000"
+          ]
+        },
+        "tax_price": {
+          "value": "22,525",
+          "distractors": [
+            "23,000",
+            "56,000",
+            "57,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0014",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "4005-Maple glazed\n25.000\nx1\n25.000\n6001-Plastic Bag Small\n0\nx1\n0\nTotal Item: 2\nTotal. 25.000\nCash Tendered: 50.000\nChange: 25.000",
+      "fields": {
+        "total_price": {
+          "value": "25.000",
+          "distractors": [
+            "0",
+            "Cash Tendered: 50.000",
+            "Change: 25.000"
+          ]
+        },
+        "cash_price": {
+          "value": "50.000",
+          "distractors": [
+            "0",
+            "25.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "change_price": {
+          "value": "25.000",
+          "distractors": [
+            "0",
+            "Cash Tendered: 50.000",
+            "Change: 25.000"
+          ]
+        },
+        "item_count": {
+          "value": "2",
+          "distractors": [
+            "0",
+            "25.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0015",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nBLACK PEPPER MEATBALL\n76,500\n1\nQUARTO FORMANGGI PASTA\n82,500\n1\nGREEN TEA WITH CRUMBLE\n56,000\n2\nORIGINAL BREWED TEA\n46,000\nSUBTTL 261,000\nSVC CHG 6% 15,660\nPB1 10% 27,666\nTOTAL 304,326",
+      "fields": {
+        "total_price": {
+          "value": "304,326",
+          "distractors": [
+            "46,000",
+            "56,000",
+            "76,500"
+          ]
+        },
+        "subtotal_price": {
+          "value": "261,000",
+          "distractors": [
+            "46,000",
+            "56,000",
+            "76,500"
+          ]
+        },
+        "tax_price": {
+          "value": "27,666",
+          "distractors": [
+            "46,000",
+            "56,000",
+            "76,500"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0016",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "901016\n- TICKET CP\n30,000\nSubtotal 30,000\n)\nTOTAL 30,000\n(Qty 1.00\nEDC BCA 30,000",
+      "fields": {
+        "total_price": {
+          "value": "30,000",
+          "distractors": [
+            "EDC BCA 30,000",
+            "Subtotal 30,000",
+            "TOTAL 30,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "30,000",
+          "distractors": [
+            "EDC BCA 30,000",
+            "Subtotal 30,000",
+            "TOTAL 30,000"
+          ]
+        },
+        "item_count": {
+          "value": "1.00",
+          "distractors": [
+            "30,000",
+            "EDC BCA 30,000",
+            "Subtotal 30,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0017",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nRB. COKLAT BAR\n8,000\n1\nRB. CREPES TUNA\n9,000\n1\nRB. SISIR PANDAN\n7,500\nSUBTOTAL 24,500\nITEM: 3\nDUE 24,500\nPCS 3\nCASH 50,000\nCHANGE 25,500",
+      "fields": {
+        "total_price": {
+          "value": "24,500",
+          "distractors": [
+            "7,500",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "24,500",
+          "distractors": [
+            "7,500",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "cash_price": {
+          "value": "50,000",
+          "distractors": [
+            "7,500",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "change_price": {
+          "value": "25,500",
+          "distractors": [
+            "7,500",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "item_count": {
+          "value": "3",
+          "distractors": [
+            "7,500",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "tax_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0018",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nKING DEAL FISH\n25000\nNET SALES 25000\nTAX 2500\nAMOUNT DUE 27500\nTENDERED 100000\nCHANGE 72500",
+      "fields": {
+        "total_price": {
+          "value": "27500",
+          "distractors": [
+            "25000",
+            "AMOUNT DUE 27500",
+            "CHANGE 72500"
+          ]
+        },
+        "subtotal_price": {
+          "value": "25000",
+          "distractors": [
+            "AMOUNT DUE 27500",
+            "CHANGE 72500",
+            "NET SALES 25000"
+          ]
+        },
+        "tax_price": {
+          "value": "2500",
+          "distractors": [
+            "25000",
+            "AMOUNT DUE 27500",
+            "CHANGE 72500"
+          ]
+        },
+        "cash_price": {
+          "value": "100000",
+          "distractors": [
+            "25000",
+            "AMOUNT DUE 27500",
+            "CHANGE 72500"
+          ]
+        },
+        "change_price": {
+          "value": "72500",
+          "distractors": [
+            "25000",
+            "AMOUNT DUE 27500",
+            "CHANGE 72500"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0019",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "2\nUDANG RE\n216,000\n432,000\n2\n=*LARGE*==\n1\nAYM GR JUN NJAN\n108,000\n=*MEDIUM*=\n1\nSAPO TH SEAFOOD\n172,000\n=*LARGE*==\n2\nPOCAI 3\n111,000\n222,000\n2\n=*MEDIUM*=\n1\nGURAME FILLET M ASAM MANIS\n163,000\n1\nBIHUN GORENG JJ\n116,000\n=*LARGE*==\n5\nICED TEA\n12,000\n60,000\n7\nNASI PUTIH\n10,000\n70,000\nFOOD 1,213,000\nBEVERAGES 60,000\nOTHERS 70,000\nSUBTOTAL 1,343,000\nSERVICE CHARGE 80,580\nTax 10% 142,358\nDU 1,565,938",
+      "fields": {
+        "total_price": {
+          "value": "1,565,938",
+          "distractors": [
+            "10,000",
+            "108,000",
+            "111,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "1,343,000",
+          "distractors": [
+            "10,000",
+            "108,000",
+            "111,000"
+          ]
+        },
+        "tax_price": {
+          "value": "142,358",
+          "distractors": [
+            "10,000",
+            "108,000",
+            "111,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0020",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "BUBUR UNGU\n26,000\nDISC ITEM -30.000% AMOUNT -7,800\nSENDOK BEBEK\n0\nWAJIK\n7,000\nDISC ITEM -30.000% AMOUNT -2,100\nCENTIK MANIS\n5,500\nDISC ITEM -30.000% AMOUNT -1,650\nPLASTIK SEDANG\n0\nSUBTOTAL 26,950\nTOTAL 26,950\nCASH 26,950",
+      "fields": {
+        "total_price": {
+          "value": "26,950",
+          "distractors": [
+            "0",
+            "26,000",
+            "5,500"
+          ]
+        },
+        "subtotal_price": {
+          "value": "26,950",
+          "distractors": [
+            "0",
+            "26,000",
+            "5,500"
+          ]
+        },
+        "cash_price": {
+          "value": "26,950",
+          "distractors": [
+            "0",
+            "26,000",
+            "5,500"
+          ]
+        },
+        "change_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0021",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1001-Choco Bun\n22.000\nx1\n22.000\n2001-Hokkaido Milk Toast\n22.000\nx1\n22.000\n6002-Plastic Bag Medium\n0\nx1\n0\nTotal Item: 3\nTotal. 44.000\nCash Tendered: 50.000\nChange: 6.000",
+      "fields": {
+        "total_price": {
+          "value": "44.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "cash_price": {
+          "value": "50.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "change_price": {
+          "value": "6.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "item_count": {
+          "value": "3",
+          "distractors": [
+            "0",
+            "22.000",
+            "Cash Tendered: 50.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0022",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1x\n22.000\n22.000\nIce t grentea\nITEMS 1Q\n***TOTAL 22.000\nCASH 100.000\nCHANGE 78.000",
+      "fields": {
+        "total_price": {
+          "value": "22.000",
+          "distractors": [
+            "***TOTAL 22.000",
+            "CASH 100.000",
+            "CHANGE 78.000"
+          ]
+        },
+        "cash_price": {
+          "value": "100.000",
+          "distractors": [
+            "***TOTAL 22.000",
+            "22.000",
+            "CASH 100.000"
+          ]
+        },
+        "change_price": {
+          "value": "78.000",
+          "distractors": [
+            "***TOTAL 22.000",
+            "22.000",
+            "CASH 100.000"
+          ]
+        },
+        "item_count": {
+          "value": "1Q",
+          "distractors": [
+            "***TOTAL 22.000",
+            "22.000",
+            "CASH 100.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0023",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1X\nS-Lemon Macchiato\n21,000\n@21,000\nLess Ice\n50%\nPB1: 0\nSubtotal: 21,000\nTotal: 21,000\nCash: 21,000\nCHANGE: 0",
+      "fields": {
+        "total_price": {
+          "value": "21,000",
+          "distractors": [
+            "@21,000",
+            "CHANGE: 0",
+            "Cash: 21,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "21,000",
+          "distractors": [
+            "@21,000",
+            "CHANGE: 0",
+            "Cash: 21,000"
+          ]
+        },
+        "tax_price": {
+          "value": "0",
+          "distractors": [
+            "21,000",
+            "@21,000",
+            "CHANGE: 0"
+          ]
+        },
+        "cash_price": {
+          "value": "21,000",
+          "distractors": [
+            "@21,000",
+            "CHANGE: 0",
+            "Cash: 21,000"
+          ]
+        },
+        "change_price": {
+          "value": "0",
+          "distractors": [
+            "21,000",
+            "@21,000",
+            "CHANGE: 0"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0024",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1001-Choco Bun\n22.000\nx1\n22.000\n1032-Double Cheddar\n26.000\nx1\n26.000\n6002-Plastic Bag Medium\n0\nx1\n0\nTotal Item: 3\nTotal. 48.000\nDebet Card 48.000",
+      "fields": {
+        "total_price": {
+          "value": "48.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "26.000"
+          ]
+        },
+        "item_count": {
+          "value": "3",
+          "distractors": [
+            "0",
+            "22.000",
+            "26.000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0025",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "CRISPY CHOCO\n14,000\nTL 14,000\nCASH 20,000\nCG 6,000",
+      "fields": {
+        "total_price": {
+          "value": "14,000",
+          "distractors": [
+            "CASH 20,000",
+            "CG 6,000",
+            "TL 14,000"
+          ]
+        },
+        "cash_price": {
+          "value": "20,000",
+          "distractors": [
+            "14,000",
+            "CASH 20,000",
+            "CG 6,000"
+          ]
+        },
+        "change_price": {
+          "value": "6,000",
+          "distractors": [
+            "14,000",
+            "CASH 20,000",
+            "CG 6,000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0026",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "Pepenero Pastel\n1x\n15.000\n15.000\nSubtotal Rp 15.000\nTax (10.0%) Rp 1.500\nTotal Rp 16.500\nCash Rp 50.500\nChange Rp 34.000",
+      "fields": {
+        "total_price": {
+          "value": "Rp 16.500",
+          "distractors": [
+            "15.000",
+            "Cash Rp 50.500",
+            "Change Rp 34.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "Rp 15.000",
+          "distractors": [
+            "15.000",
+            "Cash Rp 50.500",
+            "Change Rp 34.000"
+          ]
+        },
+        "tax_price": {
+          "value": "Rp 1.500",
+          "distractors": [
+            "15.000",
+            "Cash Rp 50.500",
+            "Change Rp 34.000"
+          ]
+        },
+        "cash_price": {
+          "value": "Rp 50.500",
+          "distractors": [
+            "15.000",
+            "Cash Rp 50.500",
+            "Change Rp 34.000"
+          ]
+        },
+        "change_price": {
+          "value": "Rp 34.000",
+          "distractors": [
+            "15.000",
+            "Cash Rp 50.500",
+            "Change Rp 34.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0027",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "MEGA\nRp 30,000\nCUP MEGA\nBBQ\nTL Rp 30,000\nCASH 100,000\nCG Rp 70,000",
+      "fields": {
+        "total_price": {
+          "value": "Rp 30,000",
+          "distractors": [
+            "CASH 100,000",
+            "CG Rp 70,000",
+            "TL Rp 30,000"
+          ]
+        },
+        "cash_price": {
+          "value": "100,000",
+          "distractors": [
+            "CASH 100,000",
+            "CG Rp 70,000",
+            "Rp 30,000"
+          ]
+        },
+        "change_price": {
+          "value": "Rp 70,000",
+          "distractors": [
+            "CASH 100,000",
+            "CG Rp 70,000",
+            "Rp 30,000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0028",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "A.MINERAL BOTOL\n1\n8.000\n8,000\nTOTAL 8.000\nTAX 10.00 % 800\nGRAND TOTAL 8,800\nTUNAI 10,000\nKEMBALI 1,200",
+      "fields": {
+        "total_price": {
+          "value": "8,800",
+          "distractors": [
+            "8,000",
+            "8.000",
+            "GRAND TOTAL 8,800"
+          ]
+        },
+        "subtotal_price": {
+          "value": "8.000",
+          "distractors": [
+            "8,000",
+            "GRAND TOTAL 8,800",
+            "KEMBALI 1,200"
+          ]
+        },
+        "tax_price": {
+          "value": "800",
+          "distractors": [
+            "8,000",
+            "8.000",
+            "GRAND TOTAL 8,800"
+          ]
+        },
+        "cash_price": {
+          "value": "10,000",
+          "distractors": [
+            "8,000",
+            "8.000",
+            "GRAND TOTAL 8,800"
+          ]
+        },
+        "change_price": {
+          "value": "1,200",
+          "distractors": [
+            "8,000",
+            "8.000",
+            "GRAND TOTAL 8,800"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0029",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "11\nAMBUSH DBL CHS BURG\n181,500.00\n4\nAMBUSH CHS BURGER\n44,000.00\n1\nTAKE AWAY CHARGE\n1,000.00\nSUB-TOTAL 226,500.00\nAMOUNT DUE 226,500.00\nCASH 250,000.00\nCHANGE 23,500.00",
+      "fields": {
+        "total_price": {
+          "value": "226,500.00",
+          "distractors": [
+            "1,000.00",
+            "181,500.00",
+            "44,000.00"
+          ]
+        },
+        "subtotal_price": {
+          "value": "226,500.00",
+          "distractors": [
+            "1,000.00",
+            "181,500.00",
+            "44,000.00"
+          ]
+        },
+        "cash_price": {
+          "value": "250,000.00",
+          "distractors": [
+            "1,000.00",
+            "181,500.00",
+            "44,000.00"
+          ]
+        },
+        "change_price": {
+          "value": "23,500.00",
+          "distractors": [
+            "1,000.00",
+            "181,500.00",
+            "44,000.00"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0032",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nKetoprak\n36,000\nSUBTOTAL 36,000\nTOTAL 36,000\nCASH 36,000",
+      "fields": {
+        "total_price": {
+          "value": "36,000",
+          "distractors": [
+            "CASH 36,000",
+            "SUBTOTAL 36,000",
+            "TOTAL 36,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "36,000",
+          "distractors": [
+            "CASH 36,000",
+            "SUBTOTAL 36,000",
+            "TOTAL 36,000"
+          ]
+        },
+        "cash_price": {
+          "value": "36,000",
+          "distractors": [
+            "CASH 36,000",
+            "SUBTOTAL 36,000",
+            "TOTAL 36,000"
+          ]
+        },
+        "change_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0033",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1X\n@8000\nAREM - AREM\n8,000\nDISC ITEM -40.000% AMOUNT -3,200\n1X\n@9000\nLEMPER\n9,000\nDISC ITEM -40.000% AMOUNT -3,600\n1X\n@0\nPLASTIK KECIL\n0\n3.00xITEMs\nSUBTOTAL 10,200\nTOTAL 10,200\nCASH 20,000\nCHANGE 9,800",
+      "fields": {
+        "total_price": {
+          "value": "10,200",
+          "distractors": [
+            "0",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "10,200",
+          "distractors": [
+            "0",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "cash_price": {
+          "value": "20,000",
+          "distractors": [
+            "0",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "change_price": {
+          "value": "9,800",
+          "distractors": [
+            "0",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "item_count": {
+          "value": "3.00xITEMs",
+          "distractors": [
+            "0",
+            "8,000",
+            "9,000"
+          ]
+        },
+        "tax_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0034",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "OMA NASI KUNING CAKALANG MANI\n1\n30.000\n30.000\nTotal Belanja 30.000\nTunai 100.000\nKembali 70.000",
+      "fields": {
+        "total_price": {
+          "value": "30.000",
+          "distractors": [
+            "Kembali 70.000",
+            "Total Belanja 30.000",
+            "Tunai 100.000"
+          ]
+        },
+        "cash_price": {
+          "value": "100.000",
+          "distractors": [
+            "30.000",
+            "Kembali 70.000",
+            "Total Belanja 30.000"
+          ]
+        },
+        "change_price": {
+          "value": "70.000",
+          "distractors": [
+            "30.000",
+            "Kembali 70.000",
+            "Total Belanja 30.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0035",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "Cuka Apel Moringa\n1\n289000\n289000\nSub Total 289000\nTunai 300000\nKembalian 11000",
+      "fields": {
+        "subtotal_price": {
+          "value": "289000",
+          "distractors": [
+            "Kembalian 11000",
+            "Sub Total 289000",
+            "Tunai 300000"
+          ]
+        },
+        "cash_price": {
+          "value": "300000",
+          "distractors": [
+            "289000",
+            "Kembalian 11000",
+            "Sub Total 289000"
+          ]
+        },
+        "change_price": {
+          "value": "11000",
+          "distractors": [
+            "289000",
+            "Kembalian 11000",
+            "Sub Total 289000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0036",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "GONG GIBAB\n1\n20,000\nBO SSAM\n1\n320,000\nHAEMUL DENJANG JJIGAE\n1\n85,000\nMULNAENGMYO N\n1\n85,000\nSub Total 510,000\nService 35,700\nTax 54,255\nDiscount 0\nTOTAL 599,955",
+      "fields": {
+        "total_price": {
+          "value": "599,955",
+          "distractors": [
+            "20,000",
+            "320,000",
+            "85,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "510,000",
+          "distractors": [
+            "20,000",
+            "320,000",
+            "85,000"
+          ]
+        },
+        "tax_price": {
+          "value": "54,255",
+          "distractors": [
+            "20,000",
+            "320,000",
+            "85,000"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0037",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "MINI CHOCO\n13,500\nSUBTOTAL 12,273\nTAX 10% 1,227\nTL 13,500\nCASH 14,000\nCG 500",
+      "fields": {
+        "total_price": {
+          "value": "13,500",
+          "distractors": [
+            "CASH 14,000",
+            "CG 500",
+            "SUBTOTAL 12,273"
+          ]
+        },
+        "subtotal_price": {
+          "value": "12,273",
+          "distractors": [
+            "13,500",
+            "CASH 14,000",
+            "CG 500"
+          ]
+        },
+        "tax_price": {
+          "value": "1,227",
+          "distractors": [
+            "13,500",
+            "CASH 14,000",
+            "CG 500"
+          ]
+        },
+        "cash_price": {
+          "value": "14,000",
+          "distractors": [
+            "13,500",
+            "CASH 14,000",
+            "CG 500"
+          ]
+        },
+        "change_price": {
+          "value": "500",
+          "distractors": [
+            "13,500",
+            "CASH 14,000",
+            "CG 500"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0038",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "DumDum Thai Iced Green Tea\n1\n24.000\nTotal 24.000\nTunai 50.000\nKembali 26.000",
+      "fields": {
+        "total_price": {
+          "value": "24.000",
+          "distractors": [
+            "Kembali 26.000",
+            "Total 24.000",
+            "Tunai 50.000"
+          ]
+        },
+        "cash_price": {
+          "value": "50.000",
+          "distractors": [
+            "24.000",
+            "Kembali 26.000",
+            "Total 24.000"
+          ]
+        },
+        "change_price": {
+          "value": "26.000",
+          "distractors": [
+            "24.000",
+            "Kembali 26.000",
+            "Total 24.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0039",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "H COUPLE SEA\n70,000\nTL 70,000\nCASH 70,000",
+      "fields": {
+        "total_price": {
+          "value": "70,000",
+          "distractors": [
+            "CASH 70,000",
+            "TL 70,000"
+          ]
+        },
+        "cash_price": {
+          "value": "70,000",
+          "distractors": [
+            "CASH 70,000",
+            "TL 70,000"
+          ]
+        },
+        "change_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0040",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nBURGER CHIC DECKER\n68,000\n1\nHome Made Lemonade\n40,000\nSUBTOTAL 108,000\n5.5% Service 5,940\n10% PB1 11,394\nTOTAL 125,334\nBCA DEBIT. 125,334",
+      "fields": {
+        "total_price": {
+          "value": "125,334",
+          "distractors": [
+            "10% PB1 11,394",
+            "40,000",
+            "5.5% Service 5,940"
+          ]
+        },
+        "subtotal_price": {
+          "value": "108,000",
+          "distractors": [
+            "10% PB1 11,394",
+            "40,000",
+            "5.5% Service 5,940"
+          ]
+        },
+        "tax_price": {
+          "value": "11,394",
+          "distractors": [
+            "10% PB1 11,394",
+            "40,000",
+            "5.5% Service 5,940"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0041",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nKOREAN CURRY M\n40,909\nSUBTOTAL 40,909\nPB1 10% 4,090\nDUE 44,999\nCASH 45,000\nCHANGE 0",
+      "fields": {
+        "total_price": {
+          "value": "44,999",
+          "distractors": [
+            "40,909",
+            "CASH 45,000",
+            "CHANGE 0"
+          ]
+        },
+        "subtotal_price": {
+          "value": "40,909",
+          "distractors": [
+            "CASH 45,000",
+            "CHANGE 0",
+            "DUE 44,999"
+          ]
+        },
+        "tax_price": {
+          "value": "4,090",
+          "distractors": [
+            "40,909",
+            "CASH 45,000",
+            "CHANGE 0"
+          ]
+        },
+        "cash_price": {
+          "value": "45,000",
+          "distractors": [
+            "40,909",
+            "CASH 45,000",
+            "CHANGE 0"
+          ]
+        },
+        "change_price": {
+          "value": "0",
+          "distractors": [
+            "40,909",
+            "CASH 45,000",
+            "CHANGE 0"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0042",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "ALMOND CHOCO CREAMCHEESE\n1 x\n28,000\n28,000\nSUB TOTAL 28,000\nGRAND TOTAL 28,000\nCASH IDR 28,000\nCHANGE DUE 0",
+      "fields": {
+        "total_price": {
+          "value": "28,000",
+          "distractors": [
+            "CASH IDR 28,000",
+            "CHANGE DUE 0",
+            "GRAND TOTAL 28,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "28,000",
+          "distractors": [
+            "CASH IDR 28,000",
+            "CHANGE DUE 0",
+            "GRAND TOTAL 28,000"
+          ]
+        },
+        "cash_price": {
+          "value": "28,000",
+          "distractors": [
+            "CASH IDR 28,000",
+            "CHANGE DUE 0",
+            "GRAND TOTAL 28,000"
+          ]
+        },
+        "change_price": {
+          "value": "0",
+          "distractors": [
+            "28,000",
+            "CASH IDR 28,000",
+            "CHANGE DUE 0"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0043",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nNutella Cheese\n27,272\n1\nToblerone BanCheese\n28,182\nSubTotal: 55,454\nPB1: 5,545\nTotal: 60,999\nDebit Card: 60,999",
+      "fields": {
+        "total_price": {
+          "value": "60,999",
+          "distractors": [
+            "27,272",
+            "28,182",
+            "Debit Card: 60,999"
+          ]
+        },
+        "subtotal_price": {
+          "value": "55,454",
+          "distractors": [
+            "27,272",
+            "28,182",
+            "Debit Card: 60,999"
+          ]
+        },
+        "tax_price": {
+          "value": "5,545",
+          "distractors": [
+            "27,272",
+            "28,182",
+            "Debit Card: 60,999"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0044",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nCHOCO PUFF\n29,091\n1\nCREAMY BEEF CLS FTC\n42,727\n1\nNEW ORIENTAL CHK RICE\n34,545\n1\nLIPTON PITCHER\n54,545\n1\nSC/P SUPER SUPREME\n47,273\n1\nCB/P BLACK PEPP BEEF\n48,182\nSUBTOTAL 256,363\nTAX 25,637\nTOTAL 282,000",
+      "fields": {
+        "total_price": {
+          "value": "282,000",
+          "distractors": [
+            "29,091",
+            "34,545",
+            "42,727"
+          ]
+        },
+        "subtotal_price": {
+          "value": "256,363",
+          "distractors": [
+            "29,091",
+            "34,545",
+            "42,727"
+          ]
+        },
+        "tax_price": {
+          "value": "25,637",
+          "distractors": [
+            "29,091",
+            "34,545",
+            "42,727"
+          ]
+        },
+        "cash_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0045",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "2\n1\n22.000\nLarge *Plastik Kcl\n1\n0\nTotal 22.000\n3\nBayar 52.000\nKembali 30.000",
+      "fields": {
+        "total_price": {
+          "value": "22.000",
+          "distractors": [
+            "0",
+            "Bayar 52.000",
+            "Kembali 30.000"
+          ]
+        },
+        "cash_price": {
+          "value": "52.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "Bayar 52.000"
+          ]
+        },
+        "change_price": {
+          "value": "30.000",
+          "distractors": [
+            "0",
+            "22.000",
+            "Bayar 52.000"
+          ]
+        },
+        "item_count": {
+          "value": "3",
+          "distractors": [
+            "0",
+            "22.000",
+            "Bayar 52.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0046",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "BASO TAHU BIHUN\n1\n43.636\n43.636\nTOTAL 43.636\nTAX 10.00 % 4.364\nGRAND TOTAL 48.000\nTUNAI 100.000\nKEMBALI 52.000",
+      "fields": {
+        "total_price": {
+          "value": "48.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 52.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "43.636",
+          "distractors": [
+            "GRAND TOTAL 48.000",
+            "KEMBALI 52.000",
+            "TAX 10.00 % 4.364"
+          ]
+        },
+        "tax_price": {
+          "value": "4.364",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 52.000"
+          ]
+        },
+        "cash_price": {
+          "value": "100.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 52.000"
+          ]
+        },
+        "change_price": {
+          "value": "52.000",
+          "distractors": [
+            "43.636",
+            "GRAND TOTAL 48.000",
+            "KEMBALI 52.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0047",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "ICED TT\n20,000\nTOTAL 20,000\nCASH 50,000\nCHANGE 30,000",
+      "fields": {
+        "total_price": {
+          "value": "20,000",
+          "distractors": [
+            "CASH 50,000",
+            "CHANGE 30,000",
+            "TOTAL 20,000"
+          ]
+        },
+        "cash_price": {
+          "value": "50,000",
+          "distractors": [
+            "20,000",
+            "CASH 50,000",
+            "CHANGE 30,000"
+          ]
+        },
+        "change_price": {
+          "value": "30,000",
+          "distractors": [
+            "20,000",
+            "CASH 50,000",
+            "CHANGE 30,000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0048",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "Jamur Crispy\n2\n13.500\n27.000\nNasi Putih\n2\n7.000\n14.000\nSambel Kecap\n2\n4.500\n9.000\nEs Teh\n2\n7.500\n15.000\nSubtotal Rp 65.000\nPB1 ( 10%) Rp 6.500\nSC (3%) Rp 1.950\nTotal Rp 73.450\nCash Rp 100.000\nChange Rp 26.550",
+      "fields": {
+        "total_price": {
+          "value": "Rp 73.450",
+          "distractors": [
+            "13.500",
+            "14.000",
+            "15.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "Rp 65.000",
+          "distractors": [
+            "13.500",
+            "14.000",
+            "15.000"
+          ]
+        },
+        "tax_price": {
+          "value": "Rp 6.500",
+          "distractors": [
+            "13.500",
+            "14.000",
+            "15.000"
+          ]
+        },
+        "cash_price": {
+          "value": "Rp 100.000",
+          "distractors": [
+            "13.500",
+            "14.000",
+            "15.000"
+          ]
+        },
+        "change_price": {
+          "value": "Rp 26.550",
+          "distractors": [
+            "13.500",
+            "14.000",
+            "15.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0049",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "1\nSweet Plum Potato\n29,000\n29,000\nITEMS: 1\nTotal 29,000\nPay Cash 29,000\nChange :0",
+      "fields": {
+        "total_price": {
+          "value": "29,000",
+          "distractors": [
+            "Change :0",
+            "Pay Cash 29,000",
+            "Total 29,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "29,000",
+          "distractors": [
+            "Change :0",
+            "Pay Cash 29,000",
+            "Total 29,000"
+          ]
+        },
+        "cash_price": {
+          "value": "29,000",
+          "distractors": [
+            "Change :0",
+            "Pay Cash 29,000",
+            "Total 29,000"
+          ]
+        },
+        "change_price": {
+          "value": ":0",
+          "distractors": [
+            "29,000",
+            "Change :0",
+            "Pay Cash 29,000"
+          ]
+        },
+        "item_count": {
+          "value": "1",
+          "distractors": [
+            "29,000",
+            "Change :0",
+            "Pay Cash 29,000"
+          ]
+        },
+        "tax_price": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0050",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "CHO MOUSSE\n20,000\nGRAPE JELLY\n13,000\nSUBTOTAL 30,000\nTAX 10% 3,000\nTL 33,000\nCASH 50,000\nCG 17,000",
+      "fields": {
+        "total_price": {
+          "value": "33,000",
+          "distractors": [
+            "13,000",
+            "20,000",
+            "CASH 50,000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "30,000",
+          "distractors": [
+            "13,000",
+            "20,000",
+            "CASH 50,000"
+          ]
+        },
+        "tax_price": {
+          "value": "3,000",
+          "distractors": [
+            "13,000",
+            "20,000",
+            "CASH 50,000"
+          ]
+        },
+        "cash_price": {
+          "value": "50,000",
+          "distractors": [
+            "13,000",
+            "20,000",
+            "CASH 50,000"
+          ]
+        },
+        "change_price": {
+          "value": "17,000",
+          "distractors": [
+            "13,000",
+            "20,000",
+            "CASH 50,000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0051",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "Kopi Susu Sudirman\nIce\n1x\n18.000\n18.000\nChocolate Twist\n1x\n12.000\n12.000\nSubtotal 30.000\nTax (10.0%) 3.000\nTotal 33.000\nCash 50.000\nChange 17.000",
+      "fields": {
+        "total_price": {
+          "value": "33.000",
+          "distractors": [
+            "12.000",
+            "18.000",
+            "Cash 50.000"
+          ]
+        },
+        "subtotal_price": {
+          "value": "30.000",
+          "distractors": [
+            "12.000",
+            "18.000",
+            "Cash 50.000"
+          ]
+        },
+        "tax_price": {
+          "value": "3.000",
+          "distractors": [
+            "12.000",
+            "18.000",
+            "Cash 50.000"
+          ]
+        },
+        "cash_price": {
+          "value": "50.000",
+          "distractors": [
+            "12.000",
+            "18.000",
+            "Cash 50.000"
+          ]
+        },
+        "change_price": {
+          "value": "17.000",
+          "distractors": [
+            "12.000",
+            "18.000",
+            "Cash 50.000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "cord-0052",
+      "lang": "en",
+      "domain": "receipt",
+      "text": "RTD Kunyit\n1\n15000\n15000\nTepung Jagung\n1\n15000\n15000\nSub Total 30000\nTunai 30000\nKembalian 0",
+      "fields": {
+        "subtotal_price": {
+          "value": "30000",
+          "distractors": [
+            "15000",
+            "Kembalian 0",
+            "Sub Total 30000"
+          ]
+        },
+        "cash_price": {
+          "value": "30000",
+          "distractors": [
+            "15000",
+            "Kembalian 0",
+            "Sub Total 30000"
+          ]
+        },
+        "change_price": {
+          "value": "0",
+          "distractors": [
+            "15000",
+            "Kembalian 0",
+            "Sub Total 30000"
+          ]
+        },
+        "item_count": {
+          "value": null
+        }
+      }
+    }
+  ]
+}
