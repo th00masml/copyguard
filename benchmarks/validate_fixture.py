@@ -106,9 +106,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true", help="emit resolved trials as JSON")
     ap.add_argument("--show", metavar="DOC_ID", help="print one document with its gold spans")
+    ap.add_argument("--fixture", default=FIXTURE, help="fixture to validate")
     args = ap.parse_args()
 
-    with open(FIXTURE, encoding="utf-8") as f:
+    with open(args.fixture, encoding="utf-8") as f:
         fixture = json.load(f)
 
     trials, errors, warnings = resolve(fixture)
@@ -133,7 +134,7 @@ def main() -> int:
         return 0
 
     s = summarize(fixture, trials)
-    print(f"fixture    : {os.path.relpath(FIXTURE)}")
+    print(f"fixture    : {os.path.relpath(args.fixture)}")
     print(f"documents  : {s['documents']} ({s['mean_doc_chars']} chars mean)")
     print(f"             langs {s['by_lang']}")
     print(f"             domains {s['by_domain']}")

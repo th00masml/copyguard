@@ -320,6 +320,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, help="first N trials only (smoke test)")
     ap.add_argument("--max-tokens", type=int, default=64)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results_extraction.json"))
+    ap.add_argument("--fixture", default=FIXTURE, help="gold fixture to score against")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--arms", nargs="+", choices=list(ARMS),
                     help="run only these arms (default: all)")
@@ -330,7 +331,7 @@ def main() -> int:
     if not args.models:
         args.models = LADDER[args.backend][:1]
 
-    with open(FIXTURE, encoding="utf-8") as f:
+    with open(args.fixture, encoding="utf-8") as f:
         fixture = json.load(f)
     trials, errors, _ = resolve(fixture)
     if errors:
