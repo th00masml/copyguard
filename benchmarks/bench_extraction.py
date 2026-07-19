@@ -62,11 +62,9 @@ ARMS = {
 }
 ARMS["constrained"] = ARMS["prompted"]  # same prompt; the constraint is the variable
 
-# Q3a control. The constraint's abstention advantage only means something if a
-# competent prompt cannot match it, so this arm names the placeholders models
-# actually reach for and states the empty output as an instruction, not a
-# condition. Scored on present fields too: an instruction this forceful can buy
-# abstention by withholding values that exist.
+# Q3a control: the constraint's abstention advantage means nothing unless a
+# competent prompt cannot match it. Scored on present fields too, since an
+# instruction this forceful can buy abstention by withholding values that exist.
 ABSTAIN_STRICT = (
     "This field may be absent from the document. Do not guess, and do not write a "
     "placeholder such as \"N/A\", \"none\", \"not specified\", \"unknown\", \"-\", or "
@@ -184,9 +182,8 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
                 "field": trial["field"], "lang": trial["lang"],
                 "present": trial["present"], "gold": trial["value"],
                 "output": out, "outcome": outcome,
-                # Diagnostic: the unconstrained arm often wraps the right answer in
-                # prose ("The invoice number is A-4471."). Separates "could not find it"
-                # from "found it but did not emit it bare".
+                # Unconstrained arms often wrap the answer in prose; separates
+                # "did not find it" from "did not emit it bare".
                 "contains_gold": bool(trial["present"] and trial["value"] in out),
             })
             if verbose:
