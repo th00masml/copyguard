@@ -1,0 +1,2262 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "origin": "XFUND German (FrancophonIA/XFUND), human-annotated forms. Document text is the annotated entity texts in reading order; gold values are the linked answer to each question and are kept only where they occur literally in that text.",
+    "caveat": "Chosen to test whether the constraint pays off in proportion to how hard a span is to copy (REPORT.md Q6). Absent fields are field names frequent elsewhere in the corpus that this form does not carry; nothing is authored. Distractors are other answers from the same form.",
+    "counts": {
+      "short_or_duplicate": 33,
+      "too_few_fields": 1
+    }
+  },
+  "documents": [
+    {
+      "id": "de_train_0",
+      "lang": "de",
+      "domain": "form",
+      "text": "Bezeichnung, Ort und Geschäftsnummer des Gerichts:\nErklärung über die persönlichen und wirtschaftlichen Verhältnisse\nbei Prozess- oder Verfahrenskostenhilfe\n- Belege sind in Kopie durchnummeriert beizufügen -\nA Angaben zu Ihrer Person\nJulian Herrmann\nLehrer\nledig\n09.08.1987\nName, Vorname, ggf. Geburtsname\nBeruf, Erwerbstätigkeit\nGeburtsdatum\nFamilienstand\n55232 Alzey, Bahnhofstraße 19\n16724891042\nAnschrift (Straße, Hausnummer, Postleitzahl, Wohnort)\nTagsüber tel. erreichbar unter Nummer\nJulia Herrmann, Julia, 55232 Alzey, Bahnhofstraße 30, 18757907013\nSofern vorhanden: Gesetzlicher Vertreter (Name, Vorname, Anschrift, Telefon)\nB Rechtsschutzversicherung/Mitgliedschaft\n1. Trägt eine Rechtsschutzversicherung oder eine andere Stelle/Person (z. B. Gewerkschaft, Mieterverein, Sozialverband) die Kosten Ihrer Prozess- oder Verfahrensführung?\nBeleg Nummer\nNein\nJa:\n123\n34\nIn welcher Höhe? Wenn die Kosten in voller Höhe von einer Versicherung oder anderen Stelle/Person getragen werden, ist die\nBewilligung von Prozess- oder Verfahrenskostenhilfe nicht möglich und damit die Beantwortung der weiteren Fragen nicht erforderlich.\n2. Wenn nein: Besteht eine Rechtsschutzversicherung oder die Mitgliedschaft in einem Verein/einer Organisation (z. B. Gewerkschaft, Mieterverein, Sozialverband), der/die die Kosten der beabsichtigten Prozess- oder Verfahrensführung tragen oder einen Prozessbevollmächtigten stellen könnte?\nBeleg Nummer\n[ Ja: Familienversicherung\n[x] Nein\n65\nBezeichnung der Versicherung/des Vereins/der Organisation. Klären Sie möglichst vorab, ob die Kosten getragen werden. Bereits\nvorhandene Belege über eine (Teil-)Ablehnung seitens der Versicherung/des Vereins/der Organisation fügen Sie dem Antrag bei.\nC Unterhaltsanspruch gegenüber anderen Personen\nHaben Sie Angehörige, die Ihnen gegenüber gesetzlich zur Leistung von Unterhalt verpflichtet sind (auch wenn tatsächlich keine Leistungen erfolgen)? z. B. Mutter, Vater, Ehegattenegattin, eingetragene(r) Lebenspartner/Lebenspartnerin\nBeleg Nummer\nJa:\n[x] Nein\n54\nName des Unterhaltsverpflichteten. Bitte geben Sie auf einem weiteren Exemplar dieses Formulars seine persönlichen und\nwirtschaftlichen Verhältnisse an, sofern diese nicht bereits vollständig aus den folgenden Abschnitten ersichtlich sind.\nD Angehörige, denen Sie Bar- oder Naturalunterhalt gewähren\nName, Vorname, Anschrift (sofern sie von Ihrer Anschrift abweicht)\nGeburts-datum\nMonatsbetrag in EUR, soweit Sie den Unterhalt nur durch Zahlung gewähren\nVerhältnis (z. B. Ehe-gatte, Kind, Mutter)\nHaben diese Angehörigen eigene Einnahmen? z. B Ausbildungsvergütung, Unterhalts- zahlung vom anderen Elternteil usw.\nBeleg Nummer\n1\n[X] Ja: 1323\nNein\nMax Weber\n09.01.1991\nKind\nO\n23\nmtl. EUR netto\n2\nNein\n[X] Ja: 231\nLilian Weber\n03.04.1902\nMutter\n1490\n34\nmtl. EUR netto\n3\nRudolf Schiff\nNein\nJa: 231\n64\nVater\n05.06.1949\n1589\nmtl. EUR netto\n4\nNein\nJa:\nCinesi\nsch\nmtl. EUR netto\n5\nNein\nJa:\nmtl. EUR netto\n- Allgemeine Fassung -\nJV 205 (2)\nErklärung über die persönlichen und wirtschaftlichen Verhältnisse bei Prozess- oder Verfahrenskostenhilfe (6.17)",
+      "fields": {
+        "Name, Vorname, ggf. Geburtsname": {
+          "value": "Julian Herrmann",
+          "distractors": [
+            "09.01.1991",
+            "09.08.1987",
+            "16724891042"
+          ]
+        },
+        "Beruf, Erwerbstätigkeit": {
+          "value": "Lehrer",
+          "distractors": [
+            "09.01.1991",
+            "09.08.1987",
+            "16724891042"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "09.08.1987",
+          "distractors": [
+            "09.01.1991",
+            "16724891042",
+            "55232 Alzey, Bahnhofstraße 19"
+          ]
+        },
+        "Familienstand": {
+          "value": "ledig",
+          "distractors": [
+            "09.01.1991",
+            "09.08.1987",
+            "16724891042"
+          ]
+        },
+        "Anschrift (Straße, Hausnummer, Postleitzahl, Wohnort)": {
+          "value": "55232 Alzey, Bahnhofstraße 19",
+          "distractors": [
+            "09.01.1991",
+            "09.08.1987",
+            "16724891042"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_1",
+      "lang": "de",
+      "domain": "form",
+      "text": "Formular drucken\nAntragsteller:\nMax Weber\nEmpfänger:\nJulian Weber\nAntrag zum Kauf und Gebrauch von Kleinfeuerwerk der Klasse II\nIch beantrage / Wir beantragen die Freistellung vom Verwendungsverbot des S 23 (1)\n1. Halbsatz gemäß $ 24 (1) der 1. SprengV ( Bekanntmachung 31.01.91,\nBundesgesetzblatt BGBL I, S. 169).\nDie Klassen III und IV sollen nicht mit abgebrannt werden, daher ist auch kein\nPyrotechniker mit Erlaubnis gemäß 5 27 oder Befähigungsschein nach 5 20 SprengG\nerforderlich.\nFerner beantragen wir die zur Beschaffung des vorgesehenen Kleinfeuerwerks\n(Sonnen, Fontänen, Raketen etc.) notwendige Ausnahmegenehmigung gemäß S 24\n(1) der 1. SprengV [siehe hierzu 8 21 (1)]. Ich versichere / Wir versichern, daß das\nAbbrennen des Kleinfeuerwerks nicht in der Nähe von Anlagen und Gebäuden\nstattfindet, die in $ 24 (1) der 1. SprengV als besonders schützenswert genannt sind.\nBegründung (Anlass):\nHochzeit meiner Kinder\nVeranstaltungsort / Tag / Uhrzeit (Zeitraum):\n55232 Alzey, Bahnhofstraße 30\n09.09.2019\num 11,00 Uhr\nDurchführung durch (Name/Anschrift der verantwortlichen Person):\n\"Max Weber, 55232 Alzey, Bahnhofstraße 30\n07.08.1978\nOrt, Datum:\nUnterschrift:",
+      "fields": {
+        "Antragsteller": {
+          "value": "Max Weber",
+          "distractors": [
+            "\"Max Weber, 55232 Alzey, Bahnhofstraße 30",
+            "07.08.1978",
+            "55232 Alzey, Bahnhofstraße 30"
+          ]
+        },
+        "Empfänger": {
+          "value": "Julian Weber",
+          "distractors": [
+            "\"Max Weber, 55232 Alzey, Bahnhofstraße 30",
+            "07.08.1978",
+            "55232 Alzey, Bahnhofstraße 30"
+          ]
+        },
+        "Antrag zum Kauf und Gebrauch von Kleinfeuerwerk der Klasse I": {
+          "value": "Ich beantrage / Wir beantragen die Freistellung vom Verwendungsverbot des S 23 (1)",
+          "distractors": [
+            "\"Max Weber, 55232 Alzey, Bahnhofstraße 30",
+            "07.08.1978",
+            "55232 Alzey, Bahnhofstraße 30"
+          ]
+        },
+        "Begründung (Anlass)": {
+          "value": "Hochzeit meiner Kinder",
+          "distractors": [
+            "\"Max Weber, 55232 Alzey, Bahnhofstraße 30",
+            "07.08.1978",
+            "55232 Alzey, Bahnhofstraße 30"
+          ]
+        },
+        "Veranstaltungsort / Tag / Uhrzeit (Zeitraum)": {
+          "value": "55232 Alzey, Bahnhofstraße 30",
+          "distractors": [
+            "\"Max Weber, 55232 Alzey, Bahnhofstraße 30",
+            "07.08.1978",
+            "Hochzeit meiner Kinder"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_2",
+      "lang": "de",
+      "domain": "form",
+      "text": "Bestellschein für das MAXX-Ticket\nHiermit bestelle ich ab Monat 07 Jahr 2020 das MAXX-Ticket.\n2 8 1 8 9 7 5\nErstbestellung (mit Bild).\nWiederbestellung\nKunden-Nummer (bei Wiederbestellung)\n☑ männlich\nJonas\nKlopp\n□weiblich\nVorname Karteninhaber/in\nNachname Karteninhaber/in\nBei Erstbestellung\nGoethestrasse\n46\nbitte aktuelles\nStraBe\nHausnummer\nLichtbild nicht\n72231\nBremen\nvergessen!\nPostleitzahl\nWohnort\n08022002\nJonas321@gmail.com\nGeburtsdatum\nE-Mail-Adresse\n1523123814124\nHochschule\n02\nTelefonnummer\nSchule\nKlasse\n☑ Herr\nSchroeder\nMaria\n□ Frau\nVorname Erziehungsberechtigtenr\nNachname Erziehungsberechtigtenr\nGoethestrasse\n46\nstraße\nHausnummer\n72231\n18041987\nBremen\nPostleitzahl\nWohnort\nGeburtsdatum\nDie Beförderungsbedingungen und Tarifbestimmungen des Verkehrsverbundes Rhein-Neckar erkenne ich an. Das Verkehrsunternehmen erhebt, verarbeitet und nutzt\nIhre hier angegebenen Daten zur Begründung, Ausführung und Beendigung Ihres Abonnementvertrages.\nIch bin damit einverstanden, dass meine hier angegebenen Daten bis auf Weiteres sowohl durch das Verkehrsunternehmen als auch durch die VRN GmbH erhoben,\nverarbeitet und genutzt werden, damit diese mir per Post Informationen in Zusammenhang mit meinem Abonnement zusenden. Dies umfasst beispielsweise Informationen\nzu Fahrpreisen, dem Tarifsystem sowie betriebliche Belange des Verkehrsnetzes. (Falls nicht erwünscht, bitte diese Einwilligung streichen.)\nBesteller und Zahler des Abonnements stimmen mit ihrer Unterschrift der Prüfung ihrer Bonität bei einer Wirtschaftsauskunftei zu.\n06.03.2018\nDatum/Ort\nUnterschrift der/des Erziehungsberechtigten und der/des Karteninhaber/in\nFüllt die Schule/der Ausbildungsbetrieb aus\nDie/der Schüler/-in, Auszubildende befindet sich bei uns in der Ausbildung\nbis\nvon\nJahr\nMonat\nJahr\nStempel/Unterschrift der Schule/des Ausbildungsbetriebes\nMona\nFüllt der Schulträger aus\nBitte nicht vergessen, auch das SEPA-Lastschriftmandat\nauf der Rückseite auszufüllen. Andernfalls ist eine weitere\nDer Fahrpreis ist in voller Höhe zu entrichten\nBearbeitung nicht möglich.\nDer Zuschuss von Stadt/Landkreis beträgt\n€/Jahr\n(wird vom Schulträger geprüft)\nVRN\nEinfach ankommen.\nVERKEHRSVERBUND RHEIN-NECKAR",
+      "fields": {
+        "Hiermit bestelle ich ab Monat 07 Jahr 2020 das MAXX-Ticket.": {
+          "value": "Erstbestellung (mit Bild).",
+          "distractors": [
+            "06.03.2018",
+            "08022002",
+            "1523123814124"
+          ]
+        },
+        "Kunden-Nummer (bei Wiederbestellung)": {
+          "value": "2 8 1 8 9 7 5",
+          "distractors": [
+            "06.03.2018",
+            "08022002",
+            "1523123814124"
+          ]
+        },
+        "Vorname Karteninhaber/in": {
+          "value": "Jonas",
+          "distractors": [
+            "06.03.2018",
+            "08022002",
+            "1523123814124"
+          ]
+        },
+        "Nachname Karteninhaber/in": {
+          "value": "Klopp",
+          "distractors": [
+            "06.03.2018",
+            "08022002",
+            "1523123814124"
+          ]
+        },
+        "StraBe": {
+          "value": "Goethestrasse",
+          "distractors": [
+            "06.03.2018",
+            "08022002",
+            "1523123814124"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_3",
+      "lang": "de",
+      "domain": "form",
+      "text": "BEWERBUNGSFORMULAR\nLANDBAUKULTUR-PREIS\nDeutschland | Österreich | Schweiz\nDie Bewerbungsunterlagen bitte gemeinsam mit dem verantwortlichen Planer erstellen!\nMax Weber\nBewerber/in - Bauherr/in (Name/Vorname)\n55232 Alzey, Bahnhofstraße 30\nAnschrift\n17830921231\n1789080902\nTelefon\nMobil\ngeajla@gmail.de\n2432809\nMail\nFax\nLucy Fox\nArchitekt/in oder Landschaftsarchitekt/in\n55232 Alzey, Bahnhofstraße 30\nAnschrift\n17894021893\n12381098203\nTelefon\nMobil\n16847837122@gmail.de\ngdwfq\nMail\nFax\n213123\nBundesland/Kammer-Nr.\nAngaben zur Maßnahme\nNeubau\nBezeichnung/Beschreibung der Maßnahme\n55232 Alzey, Bahnhofstraße 30\nAnschrift der Maßnahme\njetzt\nZeitpunkt der Realisierung der Maßnahme\n√ Neubau\nArt der Maßnahme (Mehrfachnennungen möglich)\nAußenanlage\nUmbau\n√ Sanierung\nFalls Umbau\nUmbau mit wesentlichen\nAnbau\nModernisierung,\nEingriffen in die bestehende\nRestaurierung\nSubstanz\nErweiterung\nWohnen\nFunktion/(überwiegende) Nutzung(en)",
+      "fields": {
+        "Bewerber/in - Bauherr/in (Name/Vorname)": {
+          "value": "Max Weber",
+          "distractors": [
+            "12381098203",
+            "16847837122@gmail.de",
+            "17830921231"
+          ]
+        },
+        "Anschrift": {
+          "value": "55232 Alzey, Bahnhofstraße 30",
+          "distractors": [
+            "12381098203",
+            "16847837122@gmail.de",
+            "17830921231"
+          ]
+        },
+        "Telefon": {
+          "value": "17830921231",
+          "distractors": [
+            "12381098203",
+            "16847837122@gmail.de",
+            "1789080902"
+          ]
+        },
+        "Mobil": {
+          "value": "1789080902",
+          "distractors": [
+            "12381098203",
+            "16847837122@gmail.de",
+            "17830921231"
+          ]
+        },
+        "Mail": {
+          "value": "geajla@gmail.de",
+          "distractors": [
+            "12381098203",
+            "16847837122@gmail.de",
+            "17830921231"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_4",
+      "lang": "de",
+      "domain": "form",
+      "text": "KJBE\nTAGESFAMILIEN\nWeitere im Haushalt lebende Personen (Name, Alter, Familienbezug)\nkeine\nC) Lebenslauf\nSchul- und Berufsbildung\nSchule/Institution/Ort:\nvon/bis:\n01.09.1990-01.07.1994\nGrundschule\n01.09.1994-01.09.2002\nGymnasium\n01.09.2002-01.09.2007\nUni Frieburg\nBerufliche Tätigkeit\nTätigkeit/Firma/Ort:\nvon/bis:\nVerkaufsfrau bei Siemens in Berlin\n01.10.2007-01.10.2017\nWeiterbildung\nArt der Weiterbildung/Schule/Organisation/Ort:\nvon/bis:\nAusbildung in Berlin\n01.10.2018-01.10.2019\nKJBE\nReichsgasse 25 7000 Chur T 081 300 11 40 info@kjbe.ch www.kjbe.ch\n2",
+      "fields": {
+        "Weitere im Haushalt lebende Personen (Name, Alter, Familienb": {
+          "value": "keine",
+          "distractors": [
+            "01.09.1990-01.07.1994",
+            "01.10.2007-01.10.2017",
+            "01.10.2018-01.10.2019"
+          ]
+        },
+        "von/bis": {
+          "value": "01.09.1990-01.07.1994",
+          "distractors": [
+            "01.10.2007-01.10.2017",
+            "01.10.2018-01.10.2019",
+            "Ausbildung in Berlin"
+          ]
+        },
+        "Schule/Institution/Ort": {
+          "value": "Grundschule",
+          "distractors": [
+            "01.09.1990-01.07.1994",
+            "01.10.2007-01.10.2017",
+            "01.10.2018-01.10.2019"
+          ]
+        },
+        "Tätigkeit/Firma/Ort": {
+          "value": "Verkaufsfrau bei Siemens in Berlin",
+          "distractors": [
+            "01.09.1990-01.07.1994",
+            "01.10.2007-01.10.2017",
+            "01.10.2018-01.10.2019"
+          ]
+        },
+        "Art der Weiterbildung/Schule/Organisation/Ort": {
+          "value": "Ausbildung in Berlin",
+          "distractors": [
+            "01.09.1990-01.07.1994",
+            "01.10.2007-01.10.2017",
+            "01.10.2018-01.10.2019"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_5",
+      "lang": "de",
+      "domain": "form",
+      "text": "Red Bull\nSALZBURG\n□rechts\n□links\nBundesliga\nSchuss /Fanghand\nLiga\nwww.liga.de\nwww.stuttgart.de\nLiga Website\nTeam Website\n□ ja\n□ nein\nNationalteam.\nAnz. Einsätze im Nationalteam\nStatistik - Feldsp.\nSaison\nLiga / Alterskl.\nTeam\nSpiele\nTore\nStrafm.\nAssist\nBundesliga\n2018-2019\n23\nStuttgart\n13\n12\n2\nStuttgart\nBundesliga\n2019-2020\n1\n34\n12\n23\nSaison\nStatistik - Torman\nTeam\nLiga / Alterskl\nGoals Against\nSVS%\nSpiele\n2018-2019\nBundesliga\nStuttgart\n23\n23\n12\n2019-2020\nBundesliga\n54\nStuttgart\n23\n15\nAusbildungsbezogene Informationen\n□ Nein\n□ Ja\nJahr der Einschulung (Beginn der Schulpflicht)\n20\nSchulpflicht erfüllt\nName und Ort der Schule, in der die 8. Schulstufe besucht wird/wurde\nBJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,\nSchultyp in dem die 8. Schulstufe besucht wird/wurde (andere Schulformen z.B. Montesori etc.)\n□ HS/NMS\n□ AHS\n□ Realschule\n□ Sonderform",
+      "fields": {
+        "Schuss /Fanghand": {
+          "value": "□links",
+          "distractors": [
+            "2018-2019",
+            "BJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,",
+            "Bundesliga"
+          ]
+        },
+        "Liga": {
+          "value": "Bundesliga",
+          "distractors": [
+            "2018-2019",
+            "BJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,",
+            "Stuttgart"
+          ]
+        },
+        "Liga Website": {
+          "value": "www.liga.de",
+          "distractors": [
+            "2018-2019",
+            "BJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,",
+            "Bundesliga"
+          ]
+        },
+        "Team Website": {
+          "value": "www.stuttgart.de",
+          "distractors": [
+            "2018-2019",
+            "BJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,",
+            "Bundesliga"
+          ]
+        },
+        "Nationalteam.": {
+          "value": "□ ja",
+          "distractors": [
+            "2018-2019",
+            "BJD Gymnasium, 5 6068 Koblenz, Neversstraße 5,",
+            "Bundesliga"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_6",
+      "lang": "de",
+      "domain": "form",
+      "text": "Bewerbungsformular - Lehrstelle 2017\nAnmeldefrist: 24.02.2017\n*Zutreffendes im grau markierten Feld ankreuzen bzw. ausfüllen\nBewerbung für das Unternehmen\nANDRITZ HYDRO GmbH\nSIEMENS AG Österreich\nELIN Motoren GmbH\nLehrberuf (Mehrfachnennungen möglich)\nMechatronik - Elektromaschinentechnik\nMetalltechnik - Maschinenbautechnik\nMetalltechnik - Werkzeugbautechnik\nMetalltechnik - Zerspanungstechnik\nBewerber\nVor- und Zuname:\nHans Schmitt\nAdresse:\nAm Pfeifferssteg 4, 64385 Reichelsheim\nPLZ, Ort:\n58932 Ulm\nGeburtsdatum, Geburtsort:\nSVNr .:\n12.12.1999 Ulm\n23524\nStaatsangehörigkeit:\nDeutschland\nderzeitige(r) Tätigkeit/Schulbesuch:\nHochschule\n1547928921\nTelefonnummer:\nE-Mail:\ngsfjls@gmail.de\nErziehungsberechtigten) (bei Volljährigkeit nicht auszufüllen)\nVor- und Zuname:\nMax Weber\nAdresse, PLZ, Ort:\nAm Pfeifferssteg 4, 64385 Reichelsheim\nStaatsangehörigkeit:\nDeutschland\nTelefonnummer:\n1534290421\nE-Mail:\navsdasdf@gmail.de\nFolgende Unterlagen sind dem Bewerbungsformular beizulegen\nLebenslauf (inkl. Foto, Angabe aller absolvierten Ausbildungen, Kurse und bisherigen Arbeitgeber)\nMotivationsschreiben (handschriftlich)\nKopie Pflichtschulabschlusszeugnis\nDie Zusendung ist über den Postweg an: ANDRITZ HYDRO GmbH z.H. Ausbildungszentrum,\nDr .- Karl-Widdmann-Straße 5, 8160 Weiz oder per E-Mail (bewerbung@deinelehre.at) möglich.\nFür Rückfragen wenden Sie sich bitte an Herr Ing. Johann Bloder unter der Telefonnummer +43 664 615 42 28 oder +43\n3172 606 22 37. Für den Eignungstest am 02.03.2017 oder 09.03.2017 sowie dem persönlichen Gespräch am 20.3.2017\noder 21.3.2017, erhalten Sie eine schriftliche Einladung. Die Vergabe der Lehrstellen erfolgt Ende März 2017.\nHiermit bestätige ich die Richtigkeit und Vollständigkeit meiner Angaben.\nIch nehme zur Kenntnis, dass im Falle von falschen Angaben meine Bewerbung nicht berücksichtigt werden kann.\nMax Weber\nUnterschrift Bewerber\nUnterschrift Erziehungsberechtigten\nLehrlingsausbildungszentrum Weiz\nANDRITZ\nELIN\nSIEMENS\nMotoren",
+      "fields": {
+        "Bewerbung für das Unternehmen": {
+          "value": "ANDRITZ HYDRO GmbH",
+          "distractors": [
+            "12.12.1999 Ulm",
+            "1534290421",
+            "1547928921"
+          ]
+        },
+        "Lehrberuf (Mehrfachnennungen möglich)": {
+          "value": "Mechatronik - Elektromaschinentechnik",
+          "distractors": [
+            "12.12.1999 Ulm",
+            "1534290421",
+            "1547928921"
+          ]
+        },
+        "Vor- und Zuname": {
+          "value": "Hans Schmitt",
+          "distractors": [
+            "12.12.1999 Ulm",
+            "1534290421",
+            "1547928921"
+          ]
+        },
+        "Adresse": {
+          "value": "Am Pfeifferssteg 4, 64385 Reichelsheim",
+          "distractors": [
+            "12.12.1999 Ulm",
+            "1534290421",
+            "1547928921"
+          ]
+        },
+        "PLZ, Ort": {
+          "value": "58932 Ulm",
+          "distractors": [
+            "12.12.1999 Ulm",
+            "1534290421",
+            "1547928921"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_7",
+      "lang": "de",
+      "domain": "form",
+      "text": "Antrag auf Erlass eines Pfändungs- und\n1\nÜberweisungsbeschlusses insbesondere\nwegen gewöhnlicher Geldforderungen\nRaum für Kostenvermerke und Eingangsstempel\nEs wird beantragt, den nachfolgenden Entwurf als Beschluss auf [X] Pfändung und\nX] Überweisung zu erlassen.\n[X] Zugleich wird beantragt, die Zustellung zu\nSteueramt\nAmtsgericht\nvermitteln ([] mit der Aufforderung nach\n$ 840 der Zivilprozessordnung - ZPO).\n□Die Zustellung wird selbst veranlasst.\nVollstreckungsgericht\nEs wird gemäß dem nachfolgenden Entwurf des Beschlusses Antrag gestellt auf\n[x] Zusammenrechnung mehrerer Arbeitseinkom-\nmen ($ 850e Nummer 2 ZPO)\n□Zusammenrechnung von Arbeitseinkommen\nund Sozialleistungen\n($ 850e Nummer 2a ZPO)\n□Nichtberücksichtigung von Unterhaltsberech-\ntigten ($ 850c Absatz 4 ZPO)\n□\nEs wird beantragt,\n□Prozesskostenhilfe zu bewilligen\n□Frau Rechtsanwältin / Herrn Rechtsanwalt\nbeizuordnen.\n□Prozesskostenhilfe wurde gemäß anliegen-\ndem Beschluss bewilligt.\nAnlagen:\n□Schuldtitel und Vollstreckungsunterlagen\n□Erklärung über die persönlichen und wirt-\nschaftlichen Verhältnisse nebst Belegen\n□\n□Verrechnungsscheck für Gerichtskosten\n□Gerichtskostenstempler\nIch drucke nur die ausgefüllten Seiten\n(Bezeichnung der Seiten)\naus und reiche diese dem Gericht ein.\nHinweis:\nSoweit für den Antrag eine zweckmäßige Eintra-\ngungsmöglichkeit in diesem Formular nicht besteht,\n11.09.2020\nkönnen ein geeignetes Freifeld sowie Anlagen ge-\nDatum (Unterschrift Antragsteller /-in)\nnutzt werden.",
+      "fields": {
+        "Es wird beantragt, den nachfolgenden Entwurf als Beschluss a": {
+          "value": "X] Überweisung zu erlassen.",
+          "distractors": [
+            "11.09.2020",
+            "Soweit für den Antrag eine zweckmäßige Eintra-",
+            "Steueramt"
+          ]
+        },
+        "Amtsgericht": {
+          "value": "Steueramt",
+          "distractors": [
+            "11.09.2020",
+            "Soweit für den Antrag eine zweckmäßige Eintra-",
+            "X] Überweisung zu erlassen."
+          ]
+        },
+        "Es wird gemäß dem nachfolgenden Entwurf des Beschlusses Antr": {
+          "value": "[x] Zusammenrechnung mehrerer Arbeitseinkom-",
+          "distractors": [
+            "11.09.2020",
+            "Soweit für den Antrag eine zweckmäßige Eintra-",
+            "Steueramt"
+          ]
+        },
+        "Es wird beantragt,": {
+          "value": "□Prozesskostenhilfe zu bewilligen",
+          "distractors": [
+            "11.09.2020",
+            "Soweit für den Antrag eine zweckmäßige Eintra-",
+            "Steueramt"
+          ]
+        },
+        "Anlagen": {
+          "value": "□Schuldtitel und Vollstreckungsunterlagen",
+          "distractors": [
+            "11.09.2020",
+            "Soweit für den Antrag eine zweckmäßige Eintra-",
+            "Steueramt"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_8",
+      "lang": "de",
+      "domain": "form",
+      "text": "Bewerbung für ein\nNationalpark\nBerchtesgaden\nSchnupperpraktikum\nim Sachgebiet »Umweltbildung«\nLisa Lange\n2018\n2019\nSachgebiet Umweltbildung\nDauer\nbis\nvon\nAm Forstamt 6\n83486 Ramsau\nPERSÖNLICHE ANGABEN\nT: +49 8657 98859-13\nlisa.lange@npv-bgd.bayern.de\nwww.nationalpark-berchtesgaden.bayern.de\n□Männlich\n□Weiblich\nwww.haus-der-berge.bayern.de\nThomas Sonntag\nName\nThomas\nVorname\nBerlin\n01.01.1967\nGeburtsdatum\nGeburtsort\nNeversstraße 5,\nStraße\n70009\nEberbach\nPLZ\nOrt\nKONTAKT\n15145099033\n15145099033\nTelefon\nMobil\nThomas@gmail.com\nE-Mail\nAUSBILDUNGSSTAND\nGymnasium\nSchulart\n12\nJahrgangsstufe\nMOTIVATIONSSCHREIBEN\nWer bin ich, was möchte ich im Nationalpark machen, was erwarte ich mir, warum bewerbe ich mich? ...\nMax. 250 Wörter\nWICHTIG\nSenden\nBitte der E-Mail Lebenslauf mit Lichtbild\nund das letzte Zeugnis beifügen!",
+      "fields": {
+        "von": {
+          "value": "2018",
+          "distractors": [
+            "01.01.1967",
+            "15145099033",
+            "2019"
+          ]
+        },
+        "bis": {
+          "value": "2019",
+          "distractors": [
+            "01.01.1967",
+            "15145099033",
+            "2018"
+          ]
+        },
+        "PERSÖNLICHE ANGABEN": {
+          "value": "□Männlich",
+          "distractors": [
+            "01.01.1967",
+            "15145099033",
+            "2018"
+          ]
+        },
+        "Name": {
+          "value": "Thomas Sonntag",
+          "distractors": [
+            "01.01.1967",
+            "15145099033",
+            "2018"
+          ]
+        },
+        "Vorname": {
+          "value": "Thomas",
+          "distractors": [
+            "01.01.1967",
+            "15145099033",
+            "2018"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_10",
+      "lang": "de",
+      "domain": "form",
+      "text": "Landkreis Barnim\nAmt für nachhaltige Entwicklung, Bau, Kataster und Vermessung\nSG Strukturentwicklung\nLandkreis\nBarnim\nPaul-Wunderlich-Haus\nAm Markt 1\nTel. 03334 214-1259\nFax 03334 214-2259\nWir gestalten Zukunft.\n16225 Eberswalde\nTel. 03334 214-1266\nFax 03334 214-2266\nANTRAG A\nAUF SCHÜLERFAHRAUSWEIS FÜR DAS SCHULJAHR 2019/20 GEMÄß DER SCHÜLER-\nBEFÖRDERUNGSSATZUNG DES LANDKREISES BARNIM VOM 6. MÄRZ 2012\nDer Antrag ist spätestens bis zum 31.10.2019 einzureichen. Bitte in Druckbuchstaben ausfüllen!\nAngaben zum Schüler / zur Schülerin (Hauptwohnsitz)\n☒\n□\nEmma Schwarz\nweiblich\nmännlich\nName Schüler/in\nEmma\nVorname Schüler/in\n89842\nPostanschrift (PLZ, Ort, Ortsteil)\nNeversstraße 5,\nPostanschrift (Straße, Hausnummer)\n02.02.2003\nGeburtsdatum\nnur für Geflüchtete:\n09.07.2014\nDatum, bis wann die Aufenthaltsgestattung oder -duldung gilt (als Nachweis bitte die Kopie des Aufenthaltstitels beifügen!)\nSorgeberechtigte/r\nLisa Roffmann\nName\nLisa\nVorname\n23894\nPostanschrift (PLZ, Ort, Ortsteil)\nBahnhofstraße 30\nPostanschrift (Straße, Hausnummer)\ngwefcsd@gmail.de\n15783234901\nE-Mail-Adresse*\nTelefonnummer*\nSeite 1 von 3",
+      "fields": {
+        "Name Schüler/in": {
+          "value": "Emma Schwarz",
+          "distractors": [
+            "02.02.2003",
+            "09.07.2014",
+            "15783234901"
+          ]
+        },
+        "Vorname Schüler/in": {
+          "value": "Emma",
+          "distractors": [
+            "02.02.2003",
+            "09.07.2014",
+            "15783234901"
+          ]
+        },
+        "Postanschrift (PLZ, Ort, Ortsteil)": {
+          "value": "89842",
+          "distractors": [
+            "02.02.2003",
+            "09.07.2014",
+            "15783234901"
+          ]
+        },
+        "Postanschrift (Straße, Hausnummer)": {
+          "value": "Neversstraße 5,",
+          "distractors": [
+            "02.02.2003",
+            "09.07.2014",
+            "15783234901"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "02.02.2003",
+          "distractors": [
+            "09.07.2014",
+            "15783234901",
+            "23894"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_11",
+      "lang": "de",
+      "domain": "form",
+      "text": "Name, Vorname der/des Auszubildenden\nName, Vorname der/des Erklärenden\nMax Weber\nJulian Schritt\nZeile\nJahresbruttobetrag der Einnahmen\nhierauf gezahlte/abgeführte Steuern\nWenn keine Veranlagung zur Einkommensteuer durchge-\n63\nB\n48901\n2379\nführt worden ist und auch nicht mehr durchgeführt wird\nEuro\nEuro\nEinkünfte aus Kapitalvermögen, soweit nicht bereits im\nB\n64\n4798\nEinkommensteuerbescheid enthalten\nEuro\n65\nB\nEinnahmen aus geringfügiger Beschäftigung (Mini-Job)\n2389\nEuro\n66\nBeginn dieses geringfügigen Beschäftigungsverhältnisses vor dem 01.01.2013\n□ja\n□nein\nWenn Einnahmen im Ausland erzielt wurden\n67\nB\n| Staat\nJahresbruttobetrag\nWährung\nSteuerbetrag\nWährung\nDeutschland\n231\n238291\n2190\n231i\n68\n27381\nEinnahmen, die aufgrund des Auslandstätigkeitserlasses nicht versteuert wurden\n69\nB\nJahressumme Eur\nWurden vom Arbeitgeber vermögenswirksame Leistungen erbracht?\n□ja\n70\n273819\nBeiträge zur geförderten Altersvorsorge nach $ 82 EStG (\"Riester-Rente\"):\nB\n71\nJahressumme Euro\nWenn noch kein Einkommensteuerbescheid vorliegt,Kinderbetreuungskosten nach $ 10 Abs. 1 Nr. 5 EStG\nB\n23782\n72\nJahressumme Euro\nRenten (Bescheide bzw. Rentenmitteilungen vollständig in Kopie beifügen.)\n73\nArt der Renten\n74\nTag\nMonat\nJahres- bruttobetrag Euro\nJahr\nRenten\n0 9 1 2 2 0 0 7\n75\n12839\nRentenbeginn\nJahres- bruttobetrag Euro\nTag\nMonat\nJahr\nKranken\n0 4 1 1 2 0 0 9\n76\n3189\nRentenbeginn\nTag\nMonat\nJahr\nJahres-bruttobetrag Euro\n2 9 0 9 2 0 1 7\nRentenbeginn\n77\n1389\nName, ggf. Geburtsname, Vorname\nMax Weber\n78\nUnterhaltsleistungen von\nVerwandtschaftsverhältnis zur/zum Erklärenden\nVater\n23910\n79\nJahressumme\nEuro\nB\nEinnahmen nach der BAFÖG - Einkommensverordnung\n80\n(Siehe Erläuterungen zu Formblatt 3)\n384910\nArbeitslosengeld/Unterhaltsgeld\nJahressumme Euro\n81\nNetto-Jahressumme Euro\n2908\nKrankengeld\n82\n3829\nInsolvenzgeld\nJahressumme Euro\n83\n1898\nÜbergangsgeld\nJahressumme Euro\n84\n839\nKurzarbeitergeld\nJahressumme Euro\n85\nAufstockungsbeträge nach dem Altersteilzeitgesetz bzw. vergleichbare Leistungen nach beamtenrechtlichen Grundsätzen oder Betriebsrenten\n86\n189\nJahressumme Euro\n87\nHaben Sie andere Einnahmen nach der BAFÖG-Einkommensverordnung bezogen?\n□nein\n88\nB\n□ja und zwar\n2378\n89\nJahressumme Euro\nB\nBitte Beleg/e in Kopie beifügen, sofern in den Erläuterungen oder durch Ihr Amt für Ausbildungsförderung nichts Weiteres bestimmt ist.\n- 3/4",
+      "fields": {
+        "Name, Vorname der/des Auszubildenden": {
+          "value": "Max Weber",
+          "distractors": [
+            "0 4 1 1 2 0 0 9",
+            "0 9 1 2 2 0 0 7",
+            "12839"
+          ]
+        },
+        "Name, Vorname der/des Erklärenden": {
+          "value": "Julian Schritt",
+          "distractors": [
+            "0 4 1 1 2 0 0 9",
+            "0 9 1 2 2 0 0 7",
+            "12839"
+          ]
+        },
+        "Euro": {
+          "value": "48901",
+          "distractors": [
+            "0 4 1 1 2 0 0 9",
+            "0 9 1 2 2 0 0 7",
+            "12839"
+          ]
+        },
+        "Beginn dieses geringfügigen Beschäftigungsverhältnisses vor ": {
+          "value": "□ja",
+          "distractors": [
+            "0 4 1 1 2 0 0 9",
+            "0 9 1 2 2 0 0 7",
+            "12839"
+          ]
+        },
+        "| Staat": {
+          "value": "Deutschland",
+          "distractors": [
+            "0 4 1 1 2 0 0 9",
+            "0 9 1 2 2 0 0 7",
+            "12839"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_12",
+      "lang": "de",
+      "domain": "form",
+      "text": "ANTRAGSFORMULAR\nBAUEN +\nWOHNEN\nN\nWOHNZUSCHUSS / WOHNBEIHILFE\nIN NIEDERÖSTERREICH\nParteienverkehr:\nDienstag von 8-12 Uhr und 16-18 Uhr\n3109 St. Pölten, Landhausplatz 1, Haus 7A, Tel .:\nFax:\n02742/9005,\n02742/9005-14377\nParkgarage P3, zu erreichen mit Wiesel, Regional- und Citybus\nZufahrt:\nStand 1. 1. 2019\nEINGANGSVERMERK\nAn das\nAmt der NÖ Landesregierung\nEingelangt am\nGruppe Finanzen - Abteilung Wohnungsförderung\nLandhausplatz 1, Haus 7A\nFörderzahl F2-SU/\n3109 St. Pölten\nErst-/Wiedergewährungsantrag\nI. ANTRAGSTELLENDE PERSON(EN)\n□ EigentümerIn\n□ MieterIn\n□ NutzerIn\nJakobson\nLiane\nFamilienname\nVorname(n)\nSchneider\nMax\nFamilienname\nVorname(n)\n56068 Koblenz\nMöhlstraße 27\nPLZ/Ort (Förderadresse)\nStraße/Haus-Nr./Stiege/Tür-Nr. (Förderadresse)\n15798923123\ngasdflk@gmail.de\nTagsüber erreichbar unter Tel .- Nr.\nE-Mail-Adresse\n□ Post\n☑ E-Mail\nGewünschte Zustellart\nII. ANGABEN ZUM HAUSHALT (Haushaltsdaten zum Zeitpunkt der Antragstellung)\nDie Wohnung wird von folgenden Personen genutzt:\nFamilienname und Vorname(n)\nGeb .- Datum\nFamilien-stand*\nfam .- rechtl. Verhältnis **\nBerut\nEinkommen (ja/nein)\n1. Max Weber\n03.09.2020\nPartnerscha\nAntragstellerIn\nLehrer\nJa\n2. lucy Schneider\n26.09.2020\nledig\nGroßelternte\nChef\nJa\n3. Uwe Schmit\n21.09.2020\nverheiratet\nDoktor\nanderes\nNein\n4.\n5.\n6.\n7.\nledig, in Lebenspartnerschaft, verheiratet, geschieden, verwitwet\n** zur antragstellenden Person\nEine Lebenspartnerschaft ist gegeben, wenn eine gemeinsame Lebensführung auch aus wirtschaftlicher Sicht und eine ge-\nmeinsame Nutzung der Wohnung bestehen. Dies wird widerleglich angenommen, wenn gemeinsame Kinder vorhanden sind!\nSeite 1",
+      "fields": {
+        "3109 St. Pölten, Landhausplatz 1, Haus 7A, Tel .": {
+          "value": "02742/9005,",
+          "distractors": [
+            "02742/9005-14377",
+            "03.09.2020",
+            "1. Max Weber"
+          ]
+        },
+        "EINGANGSVERMERK": {
+          "value": "Eingelangt am",
+          "distractors": [
+            "02742/9005,",
+            "02742/9005-14377",
+            "03.09.2020"
+          ]
+        },
+        "I. ANTRAGSTELLENDE PERSON(EN)": {
+          "value": "□ EigentümerIn",
+          "distractors": [
+            "02742/9005,",
+            "02742/9005-14377",
+            "03.09.2020"
+          ]
+        },
+        "Familienname": {
+          "value": "Jakobson",
+          "distractors": [
+            "02742/9005,",
+            "02742/9005-14377",
+            "03.09.2020"
+          ]
+        },
+        "Vorname(n)": {
+          "value": "Liane",
+          "distractors": [
+            "02742/9005,",
+            "02742/9005-14377",
+            "03.09.2020"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_13",
+      "lang": "de",
+      "domain": "form",
+      "text": "E. Floccari\nLiegenschaften AG\nBewerbungsformular für Wohnobjekte\nIch / wir interessiere/n mich / uns für\nZimmer\nfolgendes Mietobjekt\nLage\n56068 Koblenz\nNeversstraße 5\nStrasse, Nr.\nPLZ / Ort\n360\nNettomiete:\nFr.\n140\nNebenkosten Akonto:\nFr ..\nMöchte\nPP aussen\nPP Einstellhalle\nFr\n600\nMietzins total (pro Monat):\nFr.\nEinzug gewünscht per:\nInteressent (1)\nInteressent (2)\nO Herr _ Frau\n[ Ehegatten [] Partner, OHerr [ Frau\nUwe Pitts\nName (1)\n(2)\nUwe\nVorname (1)\n(2)\nNeversstraße 5,\nAktuell: Strasse, Nr. (1)\n(2)\n56068 Koblenz\nPLZ, Ort (1)\n(2)\n18934234234\nTel. P (1)\n(2)\n18934234234\nTel. G (1)\n(2)\n18934234234\nHandy (1)\n(2)\n18934234234@gmail.de\nE-Mail (1)\n(2)\nBuerger\nZivilstand (1)\n(2)\n23.09.1987\nGeb .- Datum (1)\n(2)\nDeutschland\nBürgerort/Nationalität (1)\n(2)\nLehrerin\nBeruf (1)\n(2)\n18934234234\nArbeitgeber/Tel. (1)\n2)\n18934234234\nAngestellt seit (1)\n(2)",
+      "fields": {
+        "folgendes Mietobjekt": {
+          "value": "Zimmer",
+          "distractors": [
+            "18934234234",
+            "18934234234@gmail.de",
+            "23.09.1987"
+          ]
+        },
+        "Strasse, Nr.": {
+          "value": "Neversstraße 5",
+          "distractors": [
+            "18934234234",
+            "18934234234@gmail.de",
+            "23.09.1987"
+          ]
+        },
+        "PLZ / Ort": {
+          "value": "56068 Koblenz",
+          "distractors": [
+            "18934234234",
+            "18934234234@gmail.de",
+            "23.09.1987"
+          ]
+        },
+        "Nettomiete": {
+          "value": "360",
+          "distractors": [
+            "18934234234",
+            "18934234234@gmail.de",
+            "23.09.1987"
+          ]
+        },
+        "Nebenkosten Akonto": {
+          "value": "Fr ..",
+          "distractors": [
+            "18934234234",
+            "18934234234@gmail.de",
+            "23.09.1987"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_14",
+      "lang": "de",
+      "domain": "form",
+      "text": "Fortbildung in Deutschland 2015 - Bewerbungsformular für ein Stipendium\nOchmann\nPia\nArgentinien\nÜbertrag Familien-/ Hauptname\nÜbertrag Vorname\nLand\n!\nDiese Seite ist vom Goethe-Institut im Ausland (ggf. von der Deutschen Botschaft) oder vom EXU auszufüllen.\nBitte gehen Sie in genau dieser Reihenfolge vor:\n1.\n2.\n1. Formular abspeichern\n3.\n2. vollständig ausfüllen\n3. erneut abspeichern und Dateinamenstruktur beachten: Land_Familienname_Vorname_Finanzierungsart.pdf\n4. Anmeldungen in den regionalen Arbeitsraum für Stipendien stellen und Regional-Institut informieren. Das RI leitet\nnach Überprüfung alle Anmeldungen bis 15.12.14 an die Region Deutschland weiter.\nAusgefüllt vom GI / Botschaft in\nLand\nA\nAngola\nRegion\nSAM\nBESTÄTIGUNG UND BEFÜRWORTUNG DER FORTBILDUNGSWAHL\nB\nIch befürworte die Wahl\n□ eines Seminars (L/MD/F)\n□Deiner sprachlichen Fortbildung\nIch bestätige, dass die Bewerberin über folgende Deutschkenntnisse verfügt und die Bewerbung den Anforderungen der jeweiligen\nFortbildung entspricht:\n□ B2\n□ B1\n□A2\n□C1\n□Muttersprache\n☒ C2\nWEICHEN IHRE EMPFEHLUNGEN ZUR FORTBILDUNGSWAHL VON DEN BEWERBERWÜNSCHEN AB?\n□ ja\n□nein\nC\nFalls ja, ändern Sie bitte die Fortbildungswahl nach Abstimmung mit dem Bewerber in den folgenden Feldern.\nL 1.7\nKulturstadt Berlin\nBerlin\n02.08 .- 08.08.2015\nL 1.3\nDeutschlandBilder\nBerlin\n05.07 .- 11.07.2015\nLSE 1.1\nWitschaftsstandort München\nMünchen\n26.07 .- 01.08.2015\nBEGRÜNDUNG FÜR DIE BEFÜRWORTUNG/AUSWAHLKRITERIEN\nD\nZusätzliche Angaben\nIch habe die Checkliste LINK gelesen und alle Punkte berücksichtigt.\n☒ ja\nDer Bewerber ist Mitarbeiter des Goethe-Instituts.\n□ja\n☒ ja □nein\nFalls ja: Die Abkömmlichkeit ist geklärt.\nDer Bewerber stellt den Antrag für Experiment-Aufenthalt.\n☒ ja □nein\nDer Bewerber nimmt an der Basisqualifizierung Grünes Diplom teil.\n☒ja □nein\nBitte nur ausfüllen, wenn zwei Fortbildungen in Folge vergeben werden.\nL 1.7\nKulturstadt Berlin\nBerlin\n02.08 .- 08.08.2015\nL 1.4\nLiteratur und literarisches Leben\nBerlin\n12.07 .- 18.07.2015\nERKLÄRUNG ZUR ÜBERNAHME VON LEISTUNGEN (REISEKOSTEN UND UNTERHALTSZUSCHUSS)\nE\n□Gl-Stipendium\nFinanzierungsart:\n□Andere\n□PASCH-Stipendium\nWenn Finanzierungsart Andere, bitte hier Rechnungsanschrift angeben:\nEltern\nZusätzliche Stipendienleistungen GIA - das GIA gewährt die für das Land üblichen maximalen Leistungen:\n☒ ja □nein\nOrt\nF\nDatum\nName IL/LS/Stipendienberatung\nBerlin\n14/12/2000\nPia Ochmann\nSEITE 3 AUF\nFORMULAR SPEICHERN\nVOLLSTÄNDIGKEIT PRÜFEN\nSeite 3 von 3",
+      "fields": {
+        "Übertrag Familien-/ Hauptname": {
+          "value": "Ochmann",
+          "distractors": [
+            "02.08 .- 08.08.2015",
+            "05.07 .- 11.07.2015",
+            "1. Formular abspeichern"
+          ]
+        },
+        "Übertrag Vorname": {
+          "value": "Pia",
+          "distractors": [
+            "02.08 .- 08.08.2015",
+            "05.07 .- 11.07.2015",
+            "1. Formular abspeichern"
+          ]
+        },
+        "Land": {
+          "value": "Argentinien",
+          "distractors": [
+            "02.08 .- 08.08.2015",
+            "05.07 .- 11.07.2015",
+            "1. Formular abspeichern"
+          ]
+        },
+        "Bitte gehen Sie in genau dieser Reihenfolge vor": {
+          "value": "1. Formular abspeichern",
+          "distractors": [
+            "02.08 .- 08.08.2015",
+            "05.07 .- 11.07.2015",
+            "12.07 .- 18.07.2015"
+          ]
+        },
+        "Region": {
+          "value": "SAM",
+          "distractors": [
+            "02.08 .- 08.08.2015",
+            "05.07 .- 11.07.2015",
+            "1. Formular abspeichern"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_15",
+      "lang": "de",
+      "domain": "form",
+      "text": "Hochschule für\nWirtschaft und Recht Berlin\nBerlin School of Economics and Law\nBewerbungsformular für ein\nMBA-Frauenstipendium zum Studienstart 2015\nEs werden vier Teilstipendien zu je 5.000 € für einen Studienplatz im Berlin MBA ausgelobt.\nDas online (!) ausgefüllte Bewerbungsformular bitte bis zum 31. Juli 2015 (Ausschlussfrist) im\nNachgang zur Bewerbung für einen MBA-Studienplatz am IMB online einreichen.\nBitte füllen Sie das Bewerbungsformular in Stichpunkten aus.\nRückfragen beantwortet Andrea Arndt: +49 (0)30 30877-1407 / mba-parttime@hwr-berlin.de\n1. Familienname\nZoller\n2. Vorname\nViola\n3. Geburtsdatum\n05.05.1991\n4. Postanschrift Straße/Nr ., PLZ, Ort\n66849 Landstuhl, Bahnstraße 128\n5. Telefonnummer\n15448938231\n6. E-Mail\nviolazoller@gmail.com\n7. Bewerbung für welchen Pathway\nerste\n8. Leistungen der Bewerberin in Beruf / Studium(bitte Noten des Studienabschlusses angeben; kurze Beschreibung mit max. 1.200 Zeichen)\n1,1 für Volkswirtschaftslehre\n1,4 für Betriebswirtschaftslehre",
+      "fields": {
+        "1. Familienname": {
+          "value": "Zoller",
+          "distractors": [
+            "05.05.1991",
+            "1,1 für Volkswirtschaftslehre",
+            "15448938231"
+          ]
+        },
+        "2. Vorname": {
+          "value": "Viola",
+          "distractors": [
+            "05.05.1991",
+            "1,1 für Volkswirtschaftslehre",
+            "15448938231"
+          ]
+        },
+        "3. Geburtsdatum": {
+          "value": "05.05.1991",
+          "distractors": [
+            "1,1 für Volkswirtschaftslehre",
+            "15448938231",
+            "66849 Landstuhl, Bahnstraße 128"
+          ]
+        },
+        "4. Postanschrift Straße/Nr ., PLZ, Ort": {
+          "value": "66849 Landstuhl, Bahnstraße 128",
+          "distractors": [
+            "05.05.1991",
+            "1,1 für Volkswirtschaftslehre",
+            "15448938231"
+          ]
+        },
+        "5. Telefonnummer": {
+          "value": "15448938231",
+          "distractors": [
+            "05.05.1991",
+            "1,1 für Volkswirtschaftslehre",
+            "66849 Landstuhl, Bahnstraße 128"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_16",
+      "lang": "de",
+      "domain": "form",
+      "text": "Haben Sie schon einmal im sozialen Bereich gearbeitet?(Die Beantwortung dieser Frage verschafft keine Vor- oder Nachteile.)\nbei BFD\nWas:\nHaben Sie bereits einen Freiwilligendienst absolviert (z.B. FSJ, FÖJ, BFD, EVS)?\nwelchen Freiwilligendienst:\n⊙ja\nBFD\n2018\n2020\nBerlin\nZeitraum von:\nWo:\nbis:\n□ Bescheinigung über den bereits abgeleisteten Freiwilligendienst liegt bei.\n○nein\nSozialversicherungspflichtige Beschäftigung vor dem FSJ: (z.B. Ausbildung)\n⊙ja\nAusbildung\nwas genau:\n2018\n2019\nZeitraum von:\nbis:\n○ nein\n○ ja\n⊙nein\nFührerschein:\nKlasse/n:\nStaatsangehörigkeit :\nDeutschland\nLiegt Ihnen eine unbefristete Aufenthaltsgenehmigung für Deutschland vor?\n○ nein\n⊙ja\nSonstige Anmerkungen:\n09.2020\nBerlin\nUnterschrift der Bewerberin/des Bewerbers\nOrt\nDatum\nBitte fügen Sie dem ausgefüllten Bewerbungsbogen folgende Anlagen bei:\n- einen tabellarischen Lebenslauf\n- ggf. Kopie der Bescheinigung über Ihren abgeleisteten Freiwilligendienst\nBitte schicken Sie uns keine aufwändige Bewerbungsmappe zu - wir können diese nicht aufbewahren.\nSenden Sie Ihre vollständige Bewerbung an:\njgd - Landesverein Berlin e.V ., FSJ-Bereich, Glogauer Straße 21, 10999 Berlin\nBei Fragen zum FSJ oder zur Bewerbung können Sie sich gerne an uns wenden unter:\nfsj.berlin@jgd.de\nTel.:\n030 / 61 20 31 310\noder Email:\nBitte auf der nächsten Seite noch die Einsatzwünsche eintragen! Danke!\njgd",
+      "fields": {
+        "Haben Sie bereits einen Freiwilligendienst absolviert (z.B. ": {
+          "value": "○nein",
+          "distractors": [
+            "- einen tabellarischen Lebenslauf",
+            "030 / 61 20 31 310",
+            "09.2020"
+          ]
+        },
+        "welchen Freiwilligendienst": {
+          "value": "BFD",
+          "distractors": [
+            "- einen tabellarischen Lebenslauf",
+            "030 / 61 20 31 310",
+            "09.2020"
+          ]
+        },
+        "Zeitraum von": {
+          "value": "2018",
+          "distractors": [
+            "- einen tabellarischen Lebenslauf",
+            "030 / 61 20 31 310",
+            "09.2020"
+          ]
+        },
+        "bis": {
+          "value": "2020",
+          "distractors": [
+            "- einen tabellarischen Lebenslauf",
+            "030 / 61 20 31 310",
+            "09.2020"
+          ]
+        },
+        "Sozialversicherungspflichtige Beschäftigung vor dem FSJ: (z.": {
+          "value": "○ nein",
+          "distractors": [
+            "- einen tabellarischen Lebenslauf",
+            "030 / 61 20 31 310",
+            "09.2020"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_17",
+      "lang": "de",
+      "domain": "form",
+      "text": "Zentrum für Militärgeschichte und\nZMS BW\nSozialwissenschaften der Bundeswehr\nPraktikumsbeauftragter\nZMSBw · Praktikumsbeauftragter · Postfach 60 11 22 · D-14411 Potsdam\nBewerbungsformular für ein Praktikum/\neine Reservistendienstleistung\nBitte vollständig ausfüllen und per E-Mail an zmsbwpraktikantenbeauftragter@bundeswehr.org senden.\nBewerben Sie sich nur über das Formular, und senden Sie weitere Dokumente erst nach Aufforderung zu.\nTeil 1: Persönliche Angaben\nName, Vorname, ggf. akademischer Grad\nDienstgrad (falls vorhanden)\nMax Weber\n2,3\nGeburtsdatum\nStaatsangehörigkeit\n09.08.1987\nDeutschland\nAnschrift (Straße, Hausnummer, PLZ, Wohnort)\n56068 Koblenz, Neversstraße 5\nTelefonnummer\nE-Mail-Adresse\n17542341232\n34124@ gmail.de\nArt des gewünschten Praktikums\nPflichtpraktikum im Studium\nSchülerpraktikum\nBerufsorientierungspraktikum\n□\n□\n□\nFreiwilliges Praktikum im Studium\nIch versichere, zuvor kein freiwilliges Praktikum\nbei einer Bundesbehörde absolviert zu haben.\n□\n□\nStammtruppenteil\nPersonalnummer\nPersonenkennziffer\n5342\n525253\n124123\n□\nIch bewerbe mich um ein Praktikum im Rahmen einer Reservistendienstleistung\nBeorderungstruppenteil\nZuständiges Karrierecenter\nPersonenkennziffer\n(falls vorhanden)\n124123\n1",
+      "fields": {
+        "Name, Vorname, ggf. akademischer Grad": {
+          "value": "Max Weber",
+          "distractors": [
+            "09.08.1987",
+            "124123",
+            "17542341232"
+          ]
+        },
+        "Dienstgrad (falls vorhanden)": {
+          "value": "2,3",
+          "distractors": [
+            "09.08.1987",
+            "124123",
+            "17542341232"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "09.08.1987",
+          "distractors": [
+            "124123",
+            "17542341232",
+            "2,3"
+          ]
+        },
+        "Staatsangehörigkeit": {
+          "value": "Deutschland",
+          "distractors": [
+            "09.08.1987",
+            "124123",
+            "17542341232"
+          ]
+        },
+        "Anschrift (Straße, Hausnummer, PLZ, Wohnort)": {
+          "value": "56068 Koblenz, Neversstraße 5",
+          "distractors": [
+            "09.08.1987",
+            "124123",
+            "17542341232"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_18",
+      "lang": "de",
+      "domain": "form",
+      "text": "Amt für Energie AfE\nSeite 2 von 3\n2) Bestehende Heizanlage\n[x] Holz\n]Wärmepumpe*\n[ Fernwärme\nAndere:\nLeistung der bestehenden Heizanlage:\nKW\nDas Wasser muss hauptsächlich durch die Wärmepumpe erwärmt werden.\nDer Installateur prüft und bestätigt, dass die bestehende Wärmepumpe ausreichend dimensioniert ist.\nZeitplan\nSchritt\nDatum\nBemerkungen\nMontagebeginn\n20.08.2001\nInbetriebnahme\n21.09.2004\nBemerkungen\nDem Gesuch ist beizulegen\nFotos der bestehenden Anlage\nKopie der Offerte für die neue Anlage und die Demontage der alten Anlage (Installateur, usw.)\nInternationales Gütesiegel des WP-Boilers\nWichtige Bemerkungen:\nDamit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und\nunterzeichnet sein. Bei fehlenden Angaben wird das Gesuch unbearbeitet zurückgeschickt.\nDie gesetzlichen Bestimmungen über die Baubewilligung bleiben vorbehalten und müssen mit der\nGemeinde geklärt werden.\nFörderbedingungen und Unterschrift",
+      "fields": {
+        "2) Bestehende Heizanlage": {
+          "value": "[x] Holz",
+          "distractors": [
+            "20.08.2001",
+            "Damit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und",
+            "Fotos der bestehenden Anlage"
+          ]
+        },
+        "Schritt": {
+          "value": "Montagebeginn",
+          "distractors": [
+            "20.08.2001",
+            "Damit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und",
+            "Fotos der bestehenden Anlage"
+          ]
+        },
+        "Datum": {
+          "value": "20.08.2001",
+          "distractors": [
+            "Damit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und",
+            "Fotos der bestehenden Anlage",
+            "Montagebeginn"
+          ]
+        },
+        "Dem Gesuch ist beizulegen": {
+          "value": "Fotos der bestehenden Anlage",
+          "distractors": [
+            "20.08.2001",
+            "Damit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und",
+            "Montagebeginn"
+          ]
+        },
+        "Wichtige Bemerkungen": {
+          "value": "Damit wir Ihr Gesuch speditiv bearbeiten können, muss das Formular vollständig ausgefüllt und",
+          "distractors": [
+            "20.08.2001",
+            "Fotos der bestehenden Anlage",
+            "Montagebeginn"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_19",
+      "lang": "de",
+      "domain": "form",
+      "text": "Amt für Energie AfE\nSeite 3 von 3\nFörderbedingungen\nGrundlagen\nDer Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom\n5. März 2001 Beiträge ausrichten.\nDer Kanton richtet unter folgenden Bedingungen Förderbeiträge für den Ersatz von Elektroboilern aus:\nFörderbeiträge können nur für Anlagen zugesichert werden, die vor Baubeginn beantragt und vom\nAmt für Energie (AfE) genehmigt worden sind.\nFür laufende Arbeiten werden keine Subventionen gewährt (Art. 24 Subventionsgesetz vom\n17. November 1999). Das AfE kann jedoch den vorgezogenen Baubeginn erlauben, falls das Resultat der\nGesuchsprüfung nicht ohne nachteilige Folgen abgewartet werden kann. Diese Erlaubnis ist keine Garantie\nfür eine Beitragszusage.\nDie neue Anlage ersetzt vollständig einen Elektroboiler in einem dauernd bewohnten Haus.\nDie neue Anlage muss den gesamten Warmwasserbedarf abdecken können.\nFalls ein neuer Wärmepumpen-Boiler eingebaut wird, muss er mit dem internationalen Gütesiegel versehen\nsein (www.fws.ch).\nDie Anlage bezieht keine andere Finanzhilfe des Kantons oder des Bundes.\nDie Anlage darf nicht durch das Energiereglement vorgeschrieben sein (Art. 27 EnR).\nDer Eigentümer muss die nötigen Genehmigungen erhalten. Ansonsten wird kein Beitrag ausbezahlt. Es besteht kein\nRechtsanspruch auf Finanzhilfen.\nBeitragssatz\nDer Beitragssatz ist im Energiereglement vom 5. März 2001 festgelegt. Er beträgt:\nFr. 700 .- pro Anlage (pauschal)\nVerfahren\nNach Installation und Inbetriebnahme der Anlage informieren Sie das Amt für Energie, indem Sie ihm folgende\nUnterlagen zustellen: eine Kopie des Inbetriebnahmeprotokolls, eine Kopie der Rechnung, Fotos der neuen Anlage\n(auf denen das Heizungsrohr ersichtlich ist - das Heizungsrohr muss durchgehend isoliert sein - Art. 12 und 13 EnR)\nsowie einen Einzahlungsschein mit der Nummer des Kontos, auf das der Beitrag überwiesen werden soll.\nDer Beitrag wird nach der Überprüfung der Unterlagen überwiesen.\nDresden 09.09.1999\nOrt und Datum\nUnterschrift Gesuchsteller/in\nAmt für Energie\nDas Gesuch ist einzureichen bei / Weitere Auskünfte erteilt :\nBd de Pérolles 25, Postfach 1350, 1701 Freiburg\nT +41 26 305 28 41, F +41 26 305 28 48\nE-Mail :\nsde@fr.ch\nwww.fr.ch/afe",
+      "fields": {
+        "Grundlagen": {
+          "value": "Der Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom",
+          "distractors": [
+            "Amt für Energie",
+            "Dresden 09.09.1999",
+            "Fr. 700 .- pro Anlage (pauschal)"
+          ]
+        },
+        "Der Kanton richtet unter folgenden Bedingungen Förderbeiträg": {
+          "value": "Förderbeiträge können nur für Anlagen zugesichert werden, die vor Baubeginn beantragt und vom",
+          "distractors": [
+            "Amt für Energie",
+            "Der Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom",
+            "Dresden 09.09.1999"
+          ]
+        },
+        "Der Beitragssatz ist im Energiereglement vom 5. März 2001 fe": {
+          "value": "Fr. 700 .- pro Anlage (pauschal)",
+          "distractors": [
+            "Amt für Energie",
+            "Der Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom",
+            "Dresden 09.09.1999"
+          ]
+        },
+        "Verfahren": {
+          "value": "Nach Installation und Inbetriebnahme der Anlage informieren Sie das Amt für Energie, indem Sie ihm folgende",
+          "distractors": [
+            "Amt für Energie",
+            "Der Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom",
+            "Dresden 09.09.1999"
+          ]
+        },
+        "Ort und Datum": {
+          "value": "Dresden 09.09.1999",
+          "distractors": [
+            "Amt für Energie",
+            "Der Kanton kann gestützt auf das Energiegesetz vom 9. Juni 2000 und das Energiereglement (EnR) vom",
+            "Fr. 700 .- pro Anlage (pauschal)"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_20",
+      "lang": "de",
+      "domain": "form",
+      "text": "Schweizerische Eidgenossenschaft\nEidgenössisches Departement des Innern EDI\nConfédération suisse\nMedizinalberufekommission MEBEKO\nConfederazione Svizzera\nRessort Ausbildung\nConfederaziun svizra\nAntragsformular: Direkte Anerkennung eines Diploms\n1. Was ist eine direkte Anerkennung des Diploms und wer kann sie beantragen?\nDie direkte Anerkennung gilt für Diplome aus Staaten der EU/EFTA.\nUm eine direkte Anerkennung des Diploms zu beantragen, muss die gesuchstellende Person die\nin Kapitel 4 genannten Voraussetzungen kumulativ erfüllen. Ansonsten ist eine direkte Anerken-\nnung des Diploms nicht möglich.\n2. Angaben zum Gesuch um direkte Anerkennung eines Diploms\nGesuch um direkte Anerkennung eines Diploms für folgenden medizinischen Beruf:\n□VETERINÄRMEDIZIN\nO MEDIZIN\n[ ZAHNMEDIZIN\n□PHARMAZIE\nDetuschland\nAusstellungsstaat Diplom:\nGewünschte Sprache der Anerkennungsunterlagen (nur eine Auswahl möglich):\n□Deutsch\n□Französisch\n□Italienisch\n3. Personalien\n□Frau\n□Herr\nAnrede\nMax\nMax Weber\nName\nFrüherer Name:\nMax\nVorname(n)\n56068 Koblenz, Neversstraße 5\nKorrespondenzadresse\n56068 Koblenz, Neversstraße 5\nPLZ/Ort/Land\nSchweiz. AHV-Nr.(falls vorhanden)\n32524\ngsdga@gmail.de\nE-Mail\n1564525233\nTelefon\n09.09.2000\nGeburtsdatum\nDeutschland\nNationalität\nChina\nZivilstand\nkein\nNationalität Ehepartner/-in\nBitte datieren und unterzeichnen Sie das Antragsformular auf der letzten Seite.\nAntragsformular direkte Anerkennung Diplom 01.01.2018",
+      "fields": {
+        "1. Was ist eine direkte Anerkennung des Diploms und wer kann": {
+          "value": "Die direkte Anerkennung gilt für Diplome aus Staaten der EU/EFTA.",
+          "distractors": [
+            "09.09.2000",
+            "1564525233",
+            "32524"
+          ]
+        },
+        "Gesuch um direkte Anerkennung eines Diploms für folgenden me": {
+          "value": "O MEDIZIN",
+          "distractors": [
+            "09.09.2000",
+            "1564525233",
+            "32524"
+          ]
+        },
+        "Ausstellungsstaat Diplom": {
+          "value": "Detuschland",
+          "distractors": [
+            "09.09.2000",
+            "1564525233",
+            "32524"
+          ]
+        },
+        "Gewünschte Sprache der Anerkennungsunterlagen (nur eine Ausw": {
+          "value": "□Deutsch",
+          "distractors": [
+            "09.09.2000",
+            "1564525233",
+            "32524"
+          ]
+        },
+        "Anrede": {
+          "value": "□Frau",
+          "distractors": [
+            "09.09.2000",
+            "1564525233",
+            "32524"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_21",
+      "lang": "de",
+      "domain": "form",
+      "text": "KFA\nKRANKENFÜRGSORGEANSTALT DER BEDIENSTETEN DER STADT WIEN\n1081 WIEN · SCHLESINGERPLATZ 5 · POSTFACH 322 · TELEFON +43 1 404 36 - 0\nDVRN: 0047155\nIch bestätige, die beigefügte Kopie der Honorarnote ausschließlich bei der KFA\n(Krankenfürsorgeanstalt der Bediensteten der Stadt Wien) eingereicht zu haben.\nDas Original bewahre ich auf, um es nach eventuellem Verlangen der KFA vorweisen\nzu können.\n6425342\nVersicherungsnummer:\nMax Weber\nName:\n09.09.2009\nDatum:\nLilie Weber\nEingereichte Rechnung von:\n(Behandlungsdatum und Arzt Name)\nUnterschrift:\nWir bitten Sie, dieses Formular auszufüllen und uns alle Unterlagen gesammelt zu senden,\ndamit wir Ihren Antrag auf Kostenrückerstattung bearbeiten können.\nBankverbindung BANK AUSTRIA\nIBAN: AT83 1200 0006 1101 7005 BIC: BKAUATWW",
+      "fields": {
+        "Versicherungsnummer": {
+          "value": "6425342",
+          "distractors": [
+            "09.09.2009",
+            "Lilie Weber",
+            "Max Weber"
+          ]
+        },
+        "Name": {
+          "value": "Max Weber",
+          "distractors": [
+            "09.09.2009",
+            "6425342",
+            "Lilie Weber"
+          ]
+        },
+        "Datum": {
+          "value": "09.09.2009",
+          "distractors": [
+            "6425342",
+            "Lilie Weber",
+            "Max Weber"
+          ]
+        },
+        "Eingereichte Rechnung von": {
+          "value": "Lilie Weber",
+          "distractors": [
+            "09.09.2009",
+            "6425342",
+            "Max Weber"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_22",
+      "lang": "de",
+      "domain": "form",
+      "text": "AUGUST-SANDER-SCHULE\nAugust\nSchule\nBerufsfachschule\nNaglerstr. 1-3\n10245 Berlin\n030 29 36 276-0\nTelefon:\n030 29 36 276-20\nFax:\neMail:\nschulbuero@august-sander-schule.de\nwww.august-sander-schule.de\nBewerbungsformular/Anmeldeformular\nBerufsfachschule für Sozialassistenz (Bitte mit Druckbuchstaben lesbar ausfüllen)\nThomas Schoeder\nThomas\nName:\nVorname:\n09.08.1989\nStuttgart\nGeburtsort:\nGeburtsdatum:\nDeutschland\nStaatsangehörigkeit:\nNeversstraße 5,\nAnschrift:\n15739388744\nThomas@gmail.com\nEmail:\nTel .- Nr .:\nbisher erreichter Schulabschluss:\nO Berufsbildungsreife\nO erweiterte Berufsbildungsreife\nO Fachhochschulreife\nO mittlerer Schulabschluss\nO abgeschlossene Berufsausbildung als:\nDiesem Antrag sind folgende Unterlagen beigefügt:\nEin lückenloser tabellarischer Lebenslauf\nZwei Lichtbilder neueren Datums (Name bitte auf der Rückseite vermerken)\nEine Kopie des letzten Zeugnisses (mit allen Anlagen)\nBei Berufsausbildung - Nachweis über den Abschluss\nNachweise über Praktika, berufliche Tätigkeiten, begonnene Ausbildungen, Lehrgänge usw.)\nBei nichtdeutscher Staatsangehörigkeit: Kopie der Aufenthaltsgenehmigung\nEinverständniserklärung der/des Personensorgeberechtigten (bei Minderjährigen)\nMit der Anmeldung meiner Tochter/meines Sohnes an der zweijährigen Berufsfachschule für Sozialassistenz bin\nich einverstanden.\n09.08.2013\nDatum, Unterschrift der/des Personensorgeberechtigten\nErklärung der Bewerberin/des Bewerbers (Zutreffendes bitte ankreuzen)\nO Ich versichere, dass ich bislang noch keine zweijährige Berufsfachschule für Sozialassistenz\nbesucht habe.\nO Ich habe eine Berufsfachschule für Sozialassistenz besucht und abgebrochen.\n(Abgangszeugnis beiliegend)\nUnterschrift der/des Personensorgeberechtigten\nUnterschrift Bewerberin/Bewerber\nDatum, Unterschrift Bewerberin/Bewerber\nDie Aufnahme erfolgt auf Probe. Die Probezeit dauert ein halbes Jahr. Wer die Probezeit nicht besteht, muss die\nBerufsfachschule endgültig verlassen. Da in der Regel die Zahl der Bewerberinnen/Bewerber die Anzahl der zu vergebenen\nSchulplätze deutlich übersteigt, weisen wir darauf hin, dass Sie mit der Anmeldung an unserer Berufsfachschule für\nSozialassistenz noch keinen Anspruch auf einen Schulplatz erworben haben.",
+      "fields": {
+        "Fax": {
+          "value": "030 29 36 276-20",
+          "distractors": [
+            "030 29 36 276-0",
+            "09.08.1989",
+            "09.08.2013"
+          ]
+        },
+        "eMail": {
+          "value": "schulbuero@august-sander-schule.de",
+          "distractors": [
+            "030 29 36 276-0",
+            "030 29 36 276-20",
+            "09.08.1989"
+          ]
+        },
+        "Name": {
+          "value": "Thomas Schoeder",
+          "distractors": [
+            "030 29 36 276-0",
+            "030 29 36 276-20",
+            "09.08.1989"
+          ]
+        },
+        "Vorname": {
+          "value": "Thomas",
+          "distractors": [
+            "030 29 36 276-0",
+            "030 29 36 276-20",
+            "09.08.1989"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "09.08.1989",
+          "distractors": [
+            "030 29 36 276-0",
+            "030 29 36 276-20",
+            "09.08.2013"
+          ]
+        },
+        "E-Mail": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_23",
+      "lang": "de",
+      "domain": "form",
+      "text": "GOETHE\nINSTITUT\nLandeskundliches Materialienpaket für den Deutschunterricht an Schulen in Griechenland\nAntragsformular\nPersönliche Angaben\nName, Vorname\nMax Weber\nPrivatadresse\n56068 Koblenz, Neversstraße 5\nTelefon\n17542341232\nMail-Adresse\nsnvdjf2@gmail.de\nAngaben zu der Schule / den Schulen, an denen ich im Schuljahr 2016/17 unterrichte\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\n17542341232\nTelefonnummer, Mail-Adresse\nsnvdjf2@gmail.de\nAnzahl der Deutsch-Lernenden\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\nTelefonnummer, Mail-Adresse\n17542341232\nsnvdjf2@ gmail.de\nAnzahl der Deutsch-Lernenden\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\n17542341232\nTelefonnummer, Mail-Adresse\nsnvdjf2@gmail.de\nAnzahl der Deutsch-Lernenden\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\n17542341232\nTelefonnummer, Mail-Adresse\nsnvdjf2@gmail.de\nAnzahl der Deutsch-Lernenden\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\n17542341232\nTelefonnummer, Mail-Adresse\nsnvdjf2@gmail.de\nAnzahl der Deutsch-Lernenden\nName\nMax Weber\nAdresse\n56068 Koblenz, Neversstraße 5\nTelefonnummer, Mail-Adresse\n17542341232\nsnvdjf2@gmail.de\nAnzahl der Deutsch-Lernenden\nIch versichere, dass meine Angaben korrekt sind und dass ich die Materialien im Rahmen der\ncurricularen Vorgaben im Deutschunterricht der genannten Schulen einsetzen werde.\nOrt, Datum\nUnterschrift",
+      "fields": {
+        "Name, Vorname": {
+          "value": "Max Weber",
+          "distractors": [
+            "17542341232",
+            "56068 Koblenz, Neversstraße 5",
+            "snvdjf2@ gmail.de"
+          ]
+        },
+        "Privatadresse": {
+          "value": "56068 Koblenz, Neversstraße 5",
+          "distractors": [
+            "17542341232",
+            "Max Weber",
+            "snvdjf2@ gmail.de"
+          ]
+        },
+        "Telefon": {
+          "value": "17542341232",
+          "distractors": [
+            "56068 Koblenz, Neversstraße 5",
+            "Max Weber",
+            "snvdjf2@ gmail.de"
+          ]
+        },
+        "Mail-Adresse": {
+          "value": "snvdjf2@gmail.de",
+          "distractors": [
+            "17542341232",
+            "56068 Koblenz, Neversstraße 5",
+            "Max Weber"
+          ]
+        },
+        "Name": {
+          "value": "Max Weber",
+          "distractors": [
+            "17542341232",
+            "56068 Koblenz, Neversstraße 5",
+            "snvdjf2@ gmail.de"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_24",
+      "lang": "de",
+      "domain": "form",
+      "text": "THEATER\nTOTAL\n4. Beruf deiner Eltern:\nLehrer\n5. Wie viele Geschwister hast du?\nO\n6. Wie alt sind diese?\n12\n7. Schulausbildung von bis:\n2010-2012\n8. An welcher Schule?\nGDS Gymnasium\n9. Schulabschluss:\n10. Welche Sprachen sprichst du?\nDeutsch\n11. Auslandsaufenthalte:\nkein\n12. Welche Praktika hast du gemacht?\nAssistent\n13. Welche Jobs hast du gemacht?\nLehrer",
+      "fields": {
+        "4. Beruf deiner Eltern": {
+          "value": "Lehrer",
+          "distractors": [
+            "2010-2012",
+            "Assistent",
+            "Deutsch"
+          ]
+        },
+        "7. Schulausbildung von bis": {
+          "value": "2010-2012",
+          "distractors": [
+            "Assistent",
+            "Deutsch",
+            "GDS Gymnasium"
+          ]
+        },
+        "8. An welcher Schule?": {
+          "value": "GDS Gymnasium",
+          "distractors": [
+            "2010-2012",
+            "Assistent",
+            "Deutsch"
+          ]
+        },
+        "10. Welche Sprachen sprichst du?": {
+          "value": "Deutsch",
+          "distractors": [
+            "2010-2012",
+            "Assistent",
+            "GDS Gymnasium"
+          ]
+        },
+        "11. Auslandsaufenthalte": {
+          "value": "kein",
+          "distractors": [
+            "2010-2012",
+            "Assistent",
+            "Deutsch"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_25",
+      "lang": "de",
+      "domain": "form",
+      "text": "f\nfreie\nBewerbung\njournalisten\nschule\nFür das\nFernstudium Journalismus\nAn die\nHiermit bewerbe ich mich um einen Teilnahmeplatz für\nFreie Journalistenschule\ndas Fernstudium Journalismus, zugelassen von der\nStaatlichen Zentralstelle für Fernunterricht unter der\nBewerbungen\nNummer 7141704. Das Fernstudium umfasst (mindes-\nSchloßstraße 100\ntens) 12 studienbegleitende Prüfungen (Hausarbeiten),\n4 Praxisarbeiten und eine institutsinterne Abschluss-\n12163 Berlin\nprüfung (Abschlussarbeit). Die Studiengebühren variieren\nzwischen 2.100 und 2.400 Euro (je nach Zahlungsmodus)\nzzgl. einer einmaligen Prüfungsgebühr i. H. v. 250 Euro.\nDie empfohlene Studiendauer beträgt 12 Monate und\nkann je nach eigenem Studienfortschritt (ohne Antrag)\noder per E- Mail an tutor@freiejs.de\nverkürzt oder auf bis zu 24 Monate verlängert werden.\noder per Telefax an (+49) 030-8459-1722\nIch bewerbe mich heute zum ersten Mal bei der Freien Journalistenschule.\nErstbewerbung\nIch habe mich bereits innerhalb der letzten 18 Monate bei der Freien Journalistenschule\nZweitbewerbung\nbeworben, jedoch keinen Teilnahmeplatz erhalten. Ich möchte daher den Wiederbewerber-\nbonus geltend machen.\nPersönliche Daten\nMax Weber\nName, Vorname\n1,1\nggf. akademischer Grad\nNeversstraße 5\nStraße, Hausnummer\n56068 Koblenz\nPLZ, Ort\n09,09,2004, Berlin\nGeburtsdatum und -ort\n34124@gmail.de\nE-Mail\n17542341232\nTelefon\n14720982\nTelefax\nAngaben zur Erstausbildung\nBei Hochschulabschluss:\nPhysik\nFach / Fächer:\n☑Bachelor  □Magister / Master  □Diplom  □Staatsexamen □Lizentiat ☑Doktor\nAbschluss:\n1,8\nHochschule Dresden\nNote oder Punkte:\nHochschule, Ort:\nBei Berufsausbildung:\nLehrer\nBerufsbezeichnung:\n1,1\nNote oder Punkte:\nAusbildungsstätte:\nBitte fügen Sie noch keine Zeugniskopie bei!\nSeite 1 / 2",
+      "fields": {
+        "Name, Vorname": {
+          "value": "Max Weber",
+          "distractors": [
+            "09,09,2004, Berlin",
+            "1,1",
+            "1,8"
+          ]
+        },
+        "ggf. akademischer Grad": {
+          "value": "1,1",
+          "distractors": [
+            "09,09,2004, Berlin",
+            "1,8",
+            "14720982"
+          ]
+        },
+        "Straße, Hausnummer": {
+          "value": "Neversstraße 5",
+          "distractors": [
+            "09,09,2004, Berlin",
+            "1,1",
+            "1,8"
+          ]
+        },
+        "PLZ, Ort": {
+          "value": "56068 Koblenz",
+          "distractors": [
+            "09,09,2004, Berlin",
+            "1,1",
+            "1,8"
+          ]
+        },
+        "Geburtsdatum und -ort": {
+          "value": "09,09,2004, Berlin",
+          "distractors": [
+            "1,1",
+            "1,8",
+            "14720982"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_26",
+      "lang": "de",
+      "domain": "form",
+      "text": "SPITEX\nHilfe und Pflege zu Hause\nSpitex Knonaueramt\nReferenzadresse (2): beliebige Person\nName/ Vorname\nEmma Schmitt\nStrasse\nBahnhofstraße 30\n55232 Alzey,\nPLZ/ Ort\n1537847821\nTelefon\nE-Mail\nsfasdf@gmail.de\nBeziehung zur Referenzperson\nWie haben Sie sich über den Beruf orientiert und welche Schritte haben Sie bis jetzt\nunternommen?\nSchnupperwoche:\n34\nGesundheitszustand\nHaben Sie schwere Krankheiten, Unfälle, Operationen durchgemacht? Welche; in welchem Alter?\nkein\nBeziehen Sie eine IV-Rente?\nJa □ Nein □\nBei welcher Krankenkasse/ Sektion sind Sie versichert\nIHK\nMüssen Sie regelmässig Medikamente einnehmen? Wenn ja, welche?\nNein\nBewerbungsformular_FaGe",
+      "fields": {
+        "Name/ Vorname": {
+          "value": "Emma Schmitt",
+          "distractors": [
+            "1537847821",
+            "55232 Alzey,",
+            "Bahnhofstraße 30"
+          ]
+        },
+        "Strasse": {
+          "value": "Bahnhofstraße 30",
+          "distractors": [
+            "1537847821",
+            "55232 Alzey,",
+            "Emma Schmitt"
+          ]
+        },
+        "PLZ/ Ort": {
+          "value": "55232 Alzey,",
+          "distractors": [
+            "1537847821",
+            "Bahnhofstraße 30",
+            "Emma Schmitt"
+          ]
+        },
+        "Telefon": {
+          "value": "1537847821",
+          "distractors": [
+            "55232 Alzey,",
+            "Bahnhofstraße 30",
+            "Emma Schmitt"
+          ]
+        },
+        "E-Mail": {
+          "value": "sfasdf@gmail.de",
+          "distractors": [
+            "1537847821",
+            "55232 Alzey,",
+            "Bahnhofstraße 30"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_27",
+      "lang": "de",
+      "domain": "form",
+      "text": "82490182\nVereinfachter Antrag auf Beihilfe\nBitte achtstellige Personalnummer des LfF\n- sofern nicht bereits aufgedruckt - eintragen\nBitte keine Originalbelege einreichen,\ndie Kopien nicht klammern, heften oder kleben.\n☒\nZutreffendes bitte ausfüllen oder ankreuzen\nEingereichte Belege werden nicht zurückgesandt\nLiane Fox\nName\nLiane\nVorname\nLandesamt für Finanzen\n09.08.1987\nGeburtsdatum\nPostfach 10 04 32\nBahnhofstraße 12\n56034 Koblenz\nStraße\n47891\nPLZ / Ort\n17874809812\nTelefon priv.\n18904892123\nTelefon dstl.\nIch beantrage Beihilfe und erkläre dazu:\nEs haben sich bei mir und den berücksichtigungsfähigen Angehörigen keine Änderungen gegenüber\ndem letzten Beihilfeantrag ergeben.\nIn folgenden Fällen benutzen Sie bitte den vierseitigen Antrag:\n-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind\n(bitte dort die Ziffer 10 ausfüllen)\n- bei Änderungen des/der:\nDen vierseitigen Antrag\nfinden Sie im Internet\n- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in\nunter www.Iff-rlp.de\n(beachten Sie hierzu bitte die Hinweise auf Seite 2)\noder Sie fordern ihn bei\n-Familienstandes, - zuschlages\nder Beihilfe-Informa-\n- Ausbildungs -, Beschäftigungs -, Versicherungsverhältnisse\ntionsstelle unter Tel .:\n- Beitragsanteile, - zuschüsse zur Krankenversicherung\n0261/4933-81000 an.\n- Pflegeverhältnisse, wie z.B. Pflegegrad, Pflegeart\n- Beurlaubungen\n- Renten\n- Anschrift\nDer Antrag enthält:\n[X] Aufwendungen im Krankheitsfall/Vorsorge\n[X] Aufwendungen der Pflege für [A DE XK1)\n2020\n2021\nvon\nbis\nnein\nDie Pflege war unterbrochen\n□ja,\n2021\n2022\nvon\nbis\nGrund der Unterbrechung:\nKaputt\n231,00\nAufwendungen in EUR\n123\nAnzahl der Belege\n1) Bitte Vornamen des Kindes hier angeben:\nDie Auszahlung soll nicht auf das Gehaltskonto, sondern auf folgendes Konto erfolgen:\nIBAN: Eingabe bitte vier Zeichen - soweit vorhanden - pro Spalte\nD\n1\n1\nE\n2\n1\nIBAN:\n1\n23153\nBIC (Angabe nur bei Auslandskonten erforderlich):\nweiter Seite 2\nLfF18_BEIH102_A_kurz (08/2020)",
+      "fields": {
+        "Name": {
+          "value": "Liane Fox",
+          "distractors": [
+            "- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in",
+            "-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind",
+            "09.08.1987"
+          ]
+        },
+        "Vorname": {
+          "value": "Liane",
+          "distractors": [
+            "- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in",
+            "-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind",
+            "09.08.1987"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "09.08.1987",
+          "distractors": [
+            "- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in",
+            "-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind",
+            "123"
+          ]
+        },
+        "Straße": {
+          "value": "Bahnhofstraße 12",
+          "distractors": [
+            "- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in",
+            "-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind",
+            "09.08.1987"
+          ]
+        },
+        "PLZ / Ort": {
+          "value": "47891",
+          "distractors": [
+            "- steuerlichen Einkünfte des/der Ehegatten/in bzw. Lebenspartners/in",
+            "-bei Aufwendungen, die durch eine/n Schädigung/Unfall entstanden sind",
+            "09.08.1987"
+          ]
+        },
+        "E-Mail": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_28",
+      "lang": "de",
+      "domain": "form",
+      "text": "Information for Financing your Studies at Heidelberg University\n(i.e. BAFÖG, Financial Aid, Scholarship, Job)\nInformation for previous assistance from PROMOS:\nI have already received previous assistance from PROMOS :\nno ○\nyes O\nIf yes, when? (Year, Activity)\n2002\nSummary of your Intentions Abroad including Financial Planning\nI hereby confirm that the above Information provided is correct.\n09.09.2001\nSignature:\nPlace, Date:\nBundesministerium\nfür Bildung\nDAAD\nDeutscher Akademischer Austausch Dienst\nund Forschung\nGerman Academic Exchange Service",
+      "fields": {
+        "I have already received previous assistance from PROMOS": {
+          "value": "yes O",
+          "distractors": [
+            "09.09.2001",
+            "2002"
+          ]
+        },
+        "If yes, when? (Year, Activity)": {
+          "value": "2002",
+          "distractors": [
+            "09.09.2001",
+            "yes O"
+          ]
+        },
+        "Place, Date": {
+          "value": "09.09.2001",
+          "distractors": [
+            "2002",
+            "yes O"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_29",
+      "lang": "de",
+      "domain": "form",
+      "text": "MEGBIZHATO MUNKAADO\n2019\n2020\nVERLASSLICHER ARBEITGEBER\nAHK\nBewerbungsformular\nWir bitten Sie die Teilnahmeerklärung und den Fragenkatalog auszufüllen. Bewerber, die mehr als\n250 bzw. 1000 Mitarbeiter beschäftigen müssen auch die Zusatzfragen („Für Unternehmen ab\n250/1000 Mitarbeiter\") beantworten.\nWICHTIG! Bitte die Begründung immer ausfüllen!\nUnternehmensdaten\nBewerbende Organisation:\nThomas Sonntag\nName\nTanja Sieber\nVertreter\nIn den Ziegelwiesen 9\nAdresse\n45\nAnzahl Mitarbeiter\nFür die Bewerbung zuständige Kontaktperson:\nTanja Sieber\nName\nDeutschland\nPosition\nTanjaSieber@gmail.com\nTel.\nE-mail\n1",
+      "fields": {
+        "Name": {
+          "value": "Thomas Sonntag",
+          "distractors": [
+            "Deutschland",
+            "In den Ziegelwiesen 9",
+            "Tanja Sieber"
+          ]
+        },
+        "Vertreter": {
+          "value": "Tanja Sieber",
+          "distractors": [
+            "Deutschland",
+            "In den Ziegelwiesen 9",
+            "TanjaSieber@gmail.com"
+          ]
+        },
+        "Adresse": {
+          "value": "In den Ziegelwiesen 9",
+          "distractors": [
+            "Deutschland",
+            "Tanja Sieber",
+            "TanjaSieber@gmail.com"
+          ]
+        },
+        "Position": {
+          "value": "Deutschland",
+          "distractors": [
+            "In den Ziegelwiesen 9",
+            "Tanja Sieber",
+            "TanjaSieber@gmail.com"
+          ]
+        },
+        "E-mail": {
+          "value": "TanjaSieber@gmail.com",
+          "distractors": [
+            "Deutschland",
+            "In den Ziegelwiesen 9",
+            "Tanja Sieber"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_30",
+      "lang": "de",
+      "domain": "form",
+      "text": "DGOJ\nDeutsche Gesellschaft für\nOrthopädie und Unfallchirurgie\nAntragsformular\nfür den DGOU-Preis zur Förderung der Grundlagenforschung\nHans Schmitt\nVor- und Nachname:\nAm Pfeifferssteg 4, 64385 Reichelsheim\nPostadresse:\nvasldkfj@qq.com\nE-Mail:\n15432342344\nTel.Nr .:\nBitte ankreuzen:\nIch bin Mitglied der [ DGOU (inklusive DGU oder DGOOC) oder\n[ der DGOU-Sektion:\noder\nder DGOU-Arbeitsgemeinschaft:\nHSDF Arbiet\nTitel der Arbeit:\nDie Arbeit betrifft folgendes Themenfeld bzw. folgende Themenfelder (bitte ankreuzen):\n□ Gelenke,\n□ Biomaterialien,\n□ Biomechanik,\n□ Frakturheilung und Osteologie,\n□ Gang- und Bewegungsanalyse,\n□ Gen- und Zelltherapie,\n□ Implantat-Technologie,\n□ Imaging und Navigation,\n□ Polytrauma,\n□ Tissue Engineering,\n□ Wunde und Weichteile\nSeite 1 von 2",
+      "fields": {
+        "Vor- und Nachname": {
+          "value": "Hans Schmitt",
+          "distractors": [
+            "15432342344",
+            "Am Pfeifferssteg 4, 64385 Reichelsheim",
+            "HSDF Arbiet"
+          ]
+        },
+        "Postadresse": {
+          "value": "Am Pfeifferssteg 4, 64385 Reichelsheim",
+          "distractors": [
+            "15432342344",
+            "HSDF Arbiet",
+            "Hans Schmitt"
+          ]
+        },
+        "E-Mail": {
+          "value": "vasldkfj@qq.com",
+          "distractors": [
+            "15432342344",
+            "Am Pfeifferssteg 4, 64385 Reichelsheim",
+            "HSDF Arbiet"
+          ]
+        },
+        "Tel.Nr .": {
+          "value": "15432342344",
+          "distractors": [
+            "Am Pfeifferssteg 4, 64385 Reichelsheim",
+            "HSDF Arbiet",
+            "Hans Schmitt"
+          ]
+        },
+        "Titel der Arbeit": {
+          "value": "HSDF Arbiet",
+          "distractors": [
+            "15432342344",
+            "Am Pfeifferssteg 4, 64385 Reichelsheim",
+            "Hans Schmitt"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_31",
+      "lang": "de",
+      "domain": "form",
+      "text": "Erklärung\nBisherige Erasmus-Förderung für ein Auslandspraktikum und/oder ein Auslandstudium\n□Nein\n☒ Ja*\nIch habe bereits am Erasmus+ Programm (Praktikum und/oder Studium) teilgenommen.\nFalls ja, bitte folgende Details angeben:\nStudienphase\nMaster\nFördernde Hochschule\nHochschule für Wirtschaft und Gesellschaft Ludwigshafen\nZeitraum (T/M/J)\n2017-2019\nLand\nDeutschland\nName der Einrichtung\nMathematik\n*Falls Sie bereits am Erasmus+ Programm teilgenommen haben, lassen Sie bitte das Formular „Nachweis über bisherige\nErasmus Fördermonate\" von der fördernden Hochschule bzw. den Hochschulen bestätigen.\nZusätzliche Förderung für das geplante Praktikum\nIch bestätige, dass ich neben dem hier beantragten Stipendium für das geplante Praktikum keinen\n☒\nweiteren Zuschuss(z.B. Erasmus+-Studium) erhalten oder beantragt habe bzw. noch beantragen werde.\n□\nIch habe eine zusätzliche finanzielle Förderung für den Auslandsaufenthalt beantragt/ bewilligt\nbekommen.\nName des Förderers:\nNUR für eine Graduierten-Praktikumsförderung\nch bestätige, dass ich für den gesamten Zeitraum des Praktikums exmatrikuliert bleibe, bzw. mich nicht\n☒\nerneut an einer Hochschule einschreiben werde.\nMit meiner Unterschrift bestätige ich, dass alle o. g. Angaben vollständig und wahrheitsgemäß sind.\nÄnderungen und Ergänzungen werde ich dem EU-Hochschulbüro Hannover/ Hildesheim sofort mitteilen,\ninsbesondere, wenn ich ein anderes Stipendium für das geplante Praktikum erhalten sollte oder wenn ich\ndas Praktikum abbreche bzw. eine Arbeitsstelle antrete.\nIch erkläre mich zudem bereit, zukünftigen Erasmus-Stipendiat/innen, die in meinem Zielland ein Praktikum\nabsolvieren, für Rückfragen zur Verfügung zu stehen.\nOrt, Datum\nUnterschrift\n8",
+      "fields": {
+        "Bisherige Erasmus-Förderung für ein Auslandspraktikum und/od": {
+          "value": "☒ Ja*",
+          "distractors": [
+            "2017-2019",
+            "Deutschland",
+            "Hochschule für Wirtschaft und Gesellschaft Ludwigshafen"
+          ]
+        },
+        "Studienphase": {
+          "value": "Master",
+          "distractors": [
+            "2017-2019",
+            "Deutschland",
+            "Hochschule für Wirtschaft und Gesellschaft Ludwigshafen"
+          ]
+        },
+        "Fördernde Hochschule": {
+          "value": "Hochschule für Wirtschaft und Gesellschaft Ludwigshafen",
+          "distractors": [
+            "2017-2019",
+            "Deutschland",
+            "Master"
+          ]
+        },
+        "Zeitraum (T/M/J)": {
+          "value": "2017-2019",
+          "distractors": [
+            "Deutschland",
+            "Hochschule für Wirtschaft und Gesellschaft Ludwigshafen",
+            "Master"
+          ]
+        },
+        "Land": {
+          "value": "Deutschland",
+          "distractors": [
+            "2017-2019",
+            "Hochschule für Wirtschaft und Gesellschaft Ludwigshafen",
+            "Master"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_32",
+      "lang": "de",
+      "domain": "form",
+      "text": "HOCHSCHULE\nUNIVERSITÄT\nOSNABRÜCK\nOSNABRÜCK\nSTUDYPREP OS 2019 - Bewerbungsformular\nPERSÖNLICHE DATEN\nNAME\nJonas Schritt\nVORNAME\nJonas\nGEBURTSDATUM (TT.MM.JJJJ)\n12.12.2001\nGEBURTSORT\nUlm\nSTAATSANGEHÖRIGKEIT/NATIONALITÄT\nDeutschland\nSTRASSE, HAUSNUMMER\nIndustriestraße 2\nPOSTLEITZAHL, WOHNORT\n68519 Viernheim\nTELEFON (MOBIL)\n15534234234\nE-MAIL-ADRESSE\nbdgg@gmail.de\nASYLSTATUS\nIch habe einen Status als\n□ Asylsuchender (BÜMA)\n□ anerkannter Asylbewerberder\n□ Sonstiger Status\n□ Geduldeter\nBILDUNGSBIOGRAPHIE\n1) SCHULABSCHLUSS\nIn welchem Land haben Sie die Schule abgeschlossen?\nChina\nBachlor\nMit welchem Abschluss?\n2) STUDIUM (falls sie bereits studiert haben):\nBeijing Universitaet\nName der Hochschule:\nName des Studiengangs:\n3\n5\nAnzahl der absolvierten Semester:\nAbschluss?\n□ ja □ nein",
+      "fields": {
+        "NAME": {
+          "value": "Jonas Schritt",
+          "distractors": [
+            "12.12.2001",
+            "15534234234",
+            "68519 Viernheim"
+          ]
+        },
+        "VORNAME": {
+          "value": "Jonas",
+          "distractors": [
+            "12.12.2001",
+            "15534234234",
+            "68519 Viernheim"
+          ]
+        },
+        "GEBURTSDATUM (TT.MM.JJJJ)": {
+          "value": "12.12.2001",
+          "distractors": [
+            "15534234234",
+            "68519 Viernheim",
+            "Bachlor"
+          ]
+        },
+        "GEBURTSORT": {
+          "value": "Ulm",
+          "distractors": [
+            "12.12.2001",
+            "15534234234",
+            "68519 Viernheim"
+          ]
+        },
+        "STAATSANGEHÖRIGKEIT/NATIONALITÄT": {
+          "value": "Deutschland",
+          "distractors": [
+            "12.12.2001",
+            "15534234234",
+            "68519 Viernheim"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_33",
+      "lang": "de",
+      "domain": "form",
+      "text": "Red Bull\nSALZBURG\nDaten des Spielers\nSchwarz\nFamilienname\nUte\nVorname\n02.02.2002\nDeutschland\nGeburtsdatum\nStaatsbürgerschaft\nDeutsch\nDeutsch\nMuttersprache\nSprachen\n15482936723\nTelefon (mit Vorwahl\n15482936723@gmail.de\nE - Mail\n□den Eltern □bei der Mutter □beim Vater □beim gesetzl. Vormund\nSpieler wohnt bei\nRechtliche Stellung der/ des Erziehungsberechtigten\n□den Eltern □Mutter allein □Vater allein □sonstige\nDaten der Erziehungsberechtigten\nName d. Mutter od. Vormundes\nBeruf\nPia Schwarz\nHausfrau\nAdresse (vollständig)\nMöhlstraße 27\nTelefon (mit Vorwahl)\n15634892324@gmail.de\n15634892324\nE - Mail\nJonas Schwarz\nName d. Vaters\nBeruf\nPolizist\nAdresse (vollständig)\nMöhlstraße 27\nTelefon (mit Vorwahl)\n15479203921\nE - Mail\n15479203921@gmail.de\nSportbezogene Informationen\nStuttgart\nAktueller Verein\n□FW □D □GK\n189\n89\nGröße\nGewicht\nPosition",
+      "fields": {
+        "Familienname": {
+          "value": "Schwarz",
+          "distractors": [
+            "02.02.2002",
+            "15479203921",
+            "15479203921@gmail.de"
+          ]
+        },
+        "Vorname": {
+          "value": "Ute",
+          "distractors": [
+            "02.02.2002",
+            "15479203921",
+            "15479203921@gmail.de"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "02.02.2002",
+          "distractors": [
+            "15479203921",
+            "15479203921@gmail.de",
+            "15482936723"
+          ]
+        },
+        "Staatsbürgerschaft": {
+          "value": "Deutschland",
+          "distractors": [
+            "02.02.2002",
+            "15479203921",
+            "15479203921@gmail.de"
+          ]
+        },
+        "Muttersprache": {
+          "value": "Deutsch",
+          "distractors": [
+            "02.02.2002",
+            "15479203921",
+            "15479203921@gmail.de"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_34",
+      "lang": "de",
+      "domain": "form",
+      "text": "0)\n□\nAusgefertigt:\n09.09.1999\n(Datum,\n(Datum,\nUnterschrift Rechtspfleger\nUnterschrift Urkundsbeamter der Geschäftsstelle)\nI. Gerichtskosten\n34.124,00 €\nGebühr gemäß GKG KV Nr. 2111\nII. Anwaltskosten gemäß RVG\n879,00 €\nGegenstandswert:\n1. Verfahrensgebühr\n67,00 €\nVV Nr. 3309, ggf. i. V.m. Nr. 1008\n2. Auslagenpauschale\nVV Nr. 7002\n98,00 €\n3. Umsatzsteuer\nVV Nr. 7008\n679,00 €\nSumme von II.\n844,00 €\nSumme von I. und II .:\n34.968,00 €\n□Inkassokosten gemäß $ 4 Absatz 4 des Einführungsgesetzes zum Rechtsdienst-\nleistungsgesetz (RDGEG) gemäß Anlage(n)",
+      "fields": {
+        "Gebühr gemäß GKG KV Nr. 2111": {
+          "value": "34.124,00 €",
+          "distractors": [
+            "34.968,00 €",
+            "67,00 €",
+            "679,00 €"
+          ]
+        },
+        "Gegenstandswert": {
+          "value": "879,00 €",
+          "distractors": [
+            "34.124,00 €",
+            "34.968,00 €",
+            "67,00 €"
+          ]
+        },
+        "VV Nr. 3309, ggf. i. V.m. Nr. 1008": {
+          "value": "67,00 €",
+          "distractors": [
+            "34.124,00 €",
+            "34.968,00 €",
+            "679,00 €"
+          ]
+        },
+        "VV Nr. 7002": {
+          "value": "98,00 €",
+          "distractors": [
+            "34.124,00 €",
+            "34.968,00 €",
+            "67,00 €"
+          ]
+        },
+        "VV Nr. 7008": {
+          "value": "679,00 €",
+          "distractors": [
+            "34.124,00 €",
+            "34.968,00 €",
+            "67,00 €"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_35",
+      "lang": "de",
+      "domain": "form",
+      "text": "Bewerbungsformular für ein\nHochschule\nDAAD-Stipendium Studienabschlussbeihilfe STIBET\nFÜR MUSIK\nFreiburg\nan der Hochschule für Musik Freiburg\nI. Persönliche Angaben\nFrau/Herr Name\nMax Weber\nMax\nVorname\nGeburtsdatum\n09.12. 1999\nNationalität\nChina\nKontaktdaten:\nndustriestraße 2\nStraße, Nr.\nAdresszusatz, c/o\n24123\nPLZ\nWohnort\nBonn\n15787482781\nTelefon\nE-Mail\nsdfas@gmail.de\nZahl der Kinder\n2\nIl. Angaben zum Studium:\nStudiengang\nFachrichtung/Instrument\n3\nMathe\n4\nFachsemester\nAnzahl Urlaubssemester\n5\n12.12.2003\n(Voraussichtl.) Termin der Abschlussprüfung:\nIII. Angaben zur Finanzierung des Studiums:\nWie finanzierten Sie bisher lhr Studium?\nSelbs\nWarum kann die bisherige Finanzie- rung nicht fortgesetzt werden?\nnicht genug Zeit\nErhalten Sie ein Stipendium oder sonstige finanzielle Unterstützung durch andere Stellen als das Inter- national Office (z.B. ein Stipendium des DAAD oder anderer deut-scher/internationaler Stipendientra- ger)?\nNein\nErhalten Sie finanzielle Zuwendun gen der Stadt Freiburg wie z.B. Wohn- oder Kindergeld? Falls ja, von welcher Stelle und Höhe der erhaltenen Unterstützung angeben:\nNein\nIch beziehe derzeit keine andere finanzielle Unterstützung, habe mich aber bei folgenden Stipendien- werken, Stiftungen, Trägern um eine solche beworben:\nNein\nBankverbindung:\nMax Weber\nDE2148019280\n1243511\nKontoinhaber/in\nIBAN:\nBIC:\nFolgende Unterlagen sind diesem Formular beizufügen:\nIch bestätige die Vollständigkeit und Richtigkeit meiner Angaben.\n. Gutachten des Hauptfachlehrers\nIch verpflichte mich, jede Anderung meiner im Antrag angegebenen Ver-\nhältnisse sofort dem Internatonal Office mitzuteilen. Des Weiteren erkläre\nich, dass ich zur Kenntnis genommen habe, dass - sollte ich falsche An-\ngaben in dem vorliegenden Antrag gemacht haben - dies zur sofortigen\nEinstellung der Stipendienzahlung sowie der Rückforderung der bisher\ngezahlten Beträge führen kann.\nBonn, 12.12.2009\nOrt, Datum\nUnterschrift",
+      "fields": {
+        "Frau/Herr Name": {
+          "value": "Max Weber",
+          "distractors": [
+            ". Gutachten des Hauptfachlehrers",
+            "09.12. 1999",
+            "12.12.2003"
+          ]
+        },
+        "Vorname": {
+          "value": "Max",
+          "distractors": [
+            ". Gutachten des Hauptfachlehrers",
+            "09.12. 1999",
+            "12.12.2003"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": "09.12. 1999",
+          "distractors": [
+            ". Gutachten des Hauptfachlehrers",
+            "12.12.2003",
+            "1243511"
+          ]
+        },
+        "Nationalität": {
+          "value": "China",
+          "distractors": [
+            ". Gutachten des Hauptfachlehrers",
+            "09.12. 1999",
+            "12.12.2003"
+          ]
+        },
+        "Straße, Nr.": {
+          "value": "ndustriestraße 2",
+          "distractors": [
+            ". Gutachten des Hauptfachlehrers",
+            "09.12. 1999",
+            "12.12.2003"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_36",
+      "lang": "de",
+      "domain": "form",
+      "text": "MHMK\nmhmk\nStudienbeginn | Starting\n□ WS | WT 2014/15\n□ SS | ST 2014\n□ SS | ST 2015\nSS = Sommersemester; ST = Summer Term; WS = Wintersemester; WT = Winter Term\nStudienort | Location\n□ Campus München | Munich\n□ Campus Stuttgart\n□ Campus Köln | Cologne\n□ Campus Hamburg\n□ Campus Berlin\n□ Campus Mailand | Milan\nAlle in diesem Formular von mir gemachten Angaben sind vollständig und entsprechen der Wahrheit. | I declare that the information I have provided in this\napplication form is complete and correct.\nDatum/Ort | Date/City Unterschrift des Bewerbers/der Bewerberin | Signature of Applicant\nWir bitten von Mehrfachbewerbungen an verschiedenen Standorten abzusehen. | We kindly ask you not to send multiple applications to various locations\nPersönliche Daten | Personal Details\nWeber\nFamilienname | Last Name\nMax\nAktuelles Foto\nVorname | First Name\nRecent Photo\nledig\nFamilienstand | Marital Status\nBerlin\nGeburtsort | Place of Birth\n20.02.1989\nGeburtsdatum | Date of Birth\nChin\nStaatsangehörigkeit | Nationality\nweiblich\nGeschlecht | Sex\nAnschrift/Kontaktangaben | Address/Contact details\nBahnhofstraße 30\nStraße | Street\n53123 Bonn\nPostleitzahl | Postal code Wohnort | Place of Residence\nBayern\nBundesland (Heimatort) | State (Place of Origin)\n1253413412\nTelefon | Phone\n214124314\nMobiltelefon | Cell phone\nfdgaf@gmail.de\nE-Mail\nHochschulzugangsberechtigung | School Leaving Certificate/Higher Education Entrance Qualification\nMHMK Bewerbungsformular Talentstipendium | 09.01.2014 S. 2 |5",
+      "fields": {
+        "Studienbeginn | Starting": {
+          "value": "□ SS | ST 2014",
+          "distractors": [
+            "1253413412",
+            "20.02.1989",
+            "214124314"
+          ]
+        },
+        "Studienort | Location": {
+          "value": "□ Campus München | Munich",
+          "distractors": [
+            "1253413412",
+            "20.02.1989",
+            "214124314"
+          ]
+        },
+        "Familienname | Last Name": {
+          "value": "Weber",
+          "distractors": [
+            "1253413412",
+            "20.02.1989",
+            "214124314"
+          ]
+        },
+        "Vorname | First Name": {
+          "value": "Max",
+          "distractors": [
+            "1253413412",
+            "20.02.1989",
+            "214124314"
+          ]
+        },
+        "Familienstand | Marital Status": {
+          "value": "ledig",
+          "distractors": [
+            "1253413412",
+            "20.02.1989",
+            "214124314"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_37",
+      "lang": "de",
+      "domain": "form",
+      "text": "GEMEINDE JUGENDWERK Freiwilligendienst\nT -19.0,7/024. 1/4-440 freiwilligendienst@gjw.de\nJulius-Kobner-9traße 4.\nF +49 .0,24074. 1/4-404 www.gjw.de/freiwilligendienst\n44.64.4 Wustermark\nBewerbungsformular\nHiermit bewerbe ich mich für einen Freiwilligendienst im Gemeindejugendwerk\nim Bund Evangelisch-Freikirchlicher Gemeinden in Deutschland K.d.o.R. (Baptisten).\nMeine Daten\nVorname\nName\nLiane\nLiane Fox\nGeburtstag\nGeburtsort\nStaatsangehörigkeit\n09.09.1998\nBerlin\nDeutschland\n☑weiblich\n□männlich\n☑ divers\n□keine Angabe\nGeschlecht:\nStraße, Hausnummer\nPLZ, Ort\nNeversstraße 5\n56068 Koblenz\nTelefonnummer\nHandynummer (Angabe freiwillig)\n15748239421\n15798940232\nE-Mail\nInstagram-Account (Angabe freiwillig)\nfasd @ gmail.de\n15798940232\nSchulabschluss (zu Beginn des Freiwilligendienstes)\nReligion / Konfession (Angabe freiwillig)\nBachlor\nKatholisch\nUniversitaet Dresden\n☑abgeschlossen\n☑abgebrochen\nAusbildung\n□ Nein\nB1\n☑Ja, Klasse:\nFührerschein:\nFreiwilligendienst im Gemeindejugendwerk\nBewerbungsformular Seite 1 von 4",
+      "fields": {
+        "Julius-Kobner-9traße 4.": {
+          "value": "T -19.0,7/024. 1/4-440 freiwilligendienst@gjw.de",
+          "distractors": [
+            "09.09.1998",
+            "15748239421",
+            "15798940232"
+          ]
+        },
+        "44.64.4 Wustermark": {
+          "value": "F +49 .0,24074. 1/4-404 www.gjw.de/freiwilligendienst",
+          "distractors": [
+            "09.09.1998",
+            "15748239421",
+            "15798940232"
+          ]
+        },
+        "Bewerbungsformular": {
+          "value": "Hiermit bewerbe ich mich für einen Freiwilligendienst im Gemeindejugendwerk",
+          "distractors": [
+            "09.09.1998",
+            "15748239421",
+            "15798940232"
+          ]
+        },
+        "Vorname": {
+          "value": "Liane",
+          "distractors": [
+            "09.09.1998",
+            "15748239421",
+            "15798940232"
+          ]
+        },
+        "Name": {
+          "value": "Liane Fox",
+          "distractors": [
+            "09.09.1998",
+            "15748239421",
+            "15798940232"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_38",
+      "lang": "de",
+      "domain": "form",
+      "text": "BEWERBUNGSFORMULAR\nsae\n2018_11\nINSTITUTE\nPERSÖNLICHE DATEN DES BEWERBERS (Bitte vollständig in Druckbuchstaben ausfüllen)\nMöhlstraße 27\nGeschlecht:\nweiblich O\nmännlich O\nStraße/Nr .:\nRita\nVorname:\n68165\nPLZ:\nRita Wite\nName:\nMannheim\nOrt:\n15729843781\nMobil:\nGeburtsdatum:\n09.09.2002\nE-Mail:\n15729843781@gmail.de\nAbitur\nSchulabschluss:\nAUSWAHL DER STUDIENRICHTUNG (Bitte ankreuzen)\nAUDIO ENGINEERING\nMUSIC PRODUCTION\nDIGITAL FILM PRODUCTION\nVISUAL FX & POST PRODUCTION\nGAME ART & 3D ANIMATION\nGAMES PROGRAMMING\nWEBDESIGN & DEVELOPMENT\nANGESTREBTER ABSCHLUSS (Bitte ankreuzen)\nDIPLOMA Teilzeit - 24 Monate (Audio, Game, Film, Web)\nBACHELOR PROGRAM - 42 Monate (Audio, Game, Film, Web)\nDIPLOMA Vollzeit - 12 Monate (Audio)\nIch bin noch nicht sicher und wünsche eine Beratung\nGEWÜNSCHTER STUDIENBEGINN (Bitte zutreffendes Jahr eintragen)\nMarz 20_\nSeptember 20\nIch hatte noch keine Beratung an einem SAE Institute und wünsche ein unverbindliches Beratungsgespräch.\nIch habe noch Fragen zu Finanzierungsoptionen.\nIch habe keine offenen Fragen und bitte um die Zusendung der Vertragsunterlagen.\nGemäss obiger Angaben bestätige ich die Bewerbung für meine Teilnahme.\nOrt, Datum\nUnterschrift Bewerber/in\nGesetzlicher Vertreter bei Minderjährigen",
+      "fields": {
+        "Geschlecht": {
+          "value": "weiblich O",
+          "distractors": [
+            "09.09.2002",
+            "15729843781",
+            "15729843781@gmail.de"
+          ]
+        },
+        "Straße/Nr .": {
+          "value": "Möhlstraße 27",
+          "distractors": [
+            "09.09.2002",
+            "15729843781",
+            "15729843781@gmail.de"
+          ]
+        },
+        "Vorname": {
+          "value": "Rita",
+          "distractors": [
+            "09.09.2002",
+            "15729843781",
+            "15729843781@gmail.de"
+          ]
+        },
+        "PLZ": {
+          "value": "68165",
+          "distractors": [
+            "09.09.2002",
+            "15729843781",
+            "15729843781@gmail.de"
+          ]
+        },
+        "Name": {
+          "value": "Rita Wite",
+          "distractors": [
+            "09.09.2002",
+            "15729843781",
+            "15729843781@gmail.de"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_39",
+      "lang": "de",
+      "domain": "form",
+      "text": "BLT\nwww.blt.ch\nBewerbungsformular Tram-Wagenführer/in\nFoto\n(Bitte in Blockschrift ausfüllen.)\n□100 % im Monatslohn\n□Teilzeit im Monatslohn%\n□Aushilfe im Stundenlohn, Anzahl Std. pro Monat\nPersonalien\nMax Weber\nMax\nName:\nVorname:\n12498 Bonn\nIndustriestraße 2\nStrasse:\nPLZ/Wohnort:\n1542442323\nTel. Privat:\n15783748923\nTel. Geschäft:\n153421323\nHandy-Nr.\ndsasdfsa@gmail.de\nE-Mail:\n20.02.2003\nBerlin\nGeburtsdatum:\nHeimatort:\nBuerger\nZivilstand:\nFührerausweise Kat .:\nFamilie\nName\nGeburtsdatum\nIn Ausbildung\n20.02.1957\nLucy Weber\nEhepartner/in\n12.12.2004\nHans Weber\nKinder\nNein□\nJa□\nKinder\nNein□\nJa□\nNein□\nKinder\nJa□\nSchulbildung\nBesuchte Schulen\nOrt\nBestandene Prüfung\nDauer\nBerlin\n4 Jahre\npruefung\nPrimarschule\n8 Jahre\nAbitur\nBerlin\nReal-/Sekundarschule\nMittelschule/Gymnasium\nandere Schulen\nBerufliche Ausbildung\nMathematik\nLehre als:\nStadtwerke Eberbach\nLehrfirma:\nmathe\nBranche:\n2010\nLehrzeit von:\nbis:\n2017\nDurchschnittsnote:\n1,9\nD:\\Bewerber\\1_Anfrage\\Bewerbungsformular Tram\n11.11.2013\n1 von 4",
+      "fields": {
+        "Bewerbungsformular Tram-Wagenführer/in": {
+          "value": "□100 % im Monatslohn",
+          "distractors": [
+            "1,9",
+            "12498 Bonn",
+            "153421323"
+          ]
+        },
+        "Name": {
+          "value": "Max Weber",
+          "distractors": [
+            "1,9",
+            "12498 Bonn",
+            "153421323"
+          ]
+        },
+        "Vorname": {
+          "value": "Max",
+          "distractors": [
+            "1,9",
+            "12498 Bonn",
+            "153421323"
+          ]
+        },
+        "Strasse": {
+          "value": "Industriestraße 2",
+          "distractors": [
+            "1,9",
+            "12498 Bonn",
+            "153421323"
+          ]
+        },
+        "PLZ/Wohnort": {
+          "value": "12498 Bonn",
+          "distractors": [
+            "1,9",
+            "153421323",
+            "1542442323"
+          ]
+        },
+        "Geburtsdatum": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_40",
+      "lang": "de",
+      "domain": "form",
+      "text": "Baden-Württemberg\nMINISTERIUM FÜR VERKEHR UND INFRASTRUKTUR\nSprachkompetenzen\nBitte geben Sie Ihre Fremdsprachenkenntnisse und das Sprachniveau an:\nVerhandlungs-\nSprache\nFließend\nGut\nGrundkenntnisse\nsicher\nDeutsch\nChinesisch\nJapanisch\nWeitere Kompetenzen / Kenntnisse\nBitte geben Sie fünf Ihrer Kernkompetenzen an (Bsp .: Sicherer Umgang mit MS Office):\n09.01.1991\n1\n03.04.1902\n2\n05.06.1949\n3\n4\nLO\nStärken\nBitte geben Sie drei Ihrer Stärken an (Bsp .: Teamfähigkeit):\nTeamfähigkeit\n1\nVerantwortungsbewusst\n2\nLeadership\n3\n6",
+      "fields": {
+        "Sprache": {
+          "value": "Deutsch",
+          "distractors": [
+            "09.01.1991",
+            "Teamfähigkeit"
+          ]
+        },
+        "Bitte geben Sie fünf Ihrer Kernkompetenzen an (Bsp .: Sicher": {
+          "value": "09.01.1991",
+          "distractors": [
+            "Deutsch",
+            "Teamfähigkeit"
+          ]
+        },
+        "Bitte geben Sie drei Ihrer Stärken an (Bsp .: Teamfähigkeit)": {
+          "value": "Teamfähigkeit",
+          "distractors": [
+            "09.01.1991",
+            "Deutsch"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_41",
+      "lang": "de",
+      "domain": "form",
+      "text": "KulturLife\nBewerbungsformular für den\nweltwärts Freiwilligendienst 2021/22\nDeine persönlichen Angaben\nVollständiger Vorname:\nThomas\nVollständiger Nachname\nStuder\nTelefon:\n15145099033\nAdresse:\nMobil:\nIn den Ziegelwiesen 9\n15145099033\nE-Mail:\nThomas@gmail.com\nReisepass-Nr .:\nGültig bis:\nN3430234\n09.09.2022\nGeburtsdatum:\nGeburtsort:\n09.08.2000\nBerlin\nNationalität:\nSchulabschluss:\nNiederland\n2023\n□\n☑\n□\nGeschlecht:\nweiblich\nmännlich\ndivers\n☑\n□\n☑\n□\nSchule\nDerzeitige Tätigkeit:\nAusbildung\nStudium\nBeruf\n□\nSonstiges:\n□\n☑\n□\n□\nWie wurdest du auf uns aufmerksam?\nInternet\nBekannten\nMesse\nSocial Media\nRecherche\n□\nSonstiges:\nDeine Kontaktperson im Notfall\nVorname:\nNachname:\nRudolf\nStuder\nMobil:\n15443478094\nTelefon privat:\n15443478094\nAdresse:\nIn den Ziegelwiesen 9\nTelefon dienstlich:\n15443478094\nE-Mail:\nRudolf@gmail.com\nBeziehung / Verhältnis zu dieser Person:\nVater",
+      "fields": {
+        "Vollständiger Vorname": {
+          "value": "Thomas",
+          "distractors": [
+            "09.08.2000",
+            "09.09.2022",
+            "15145099033"
+          ]
+        },
+        "Vollständiger Nachname": {
+          "value": "Studer",
+          "distractors": [
+            "09.08.2000",
+            "09.09.2022",
+            "15145099033"
+          ]
+        },
+        "Telefon": {
+          "value": "15145099033",
+          "distractors": [
+            "09.08.2000",
+            "09.09.2022",
+            "15443478094"
+          ]
+        },
+        "Adresse": {
+          "value": "In den Ziegelwiesen 9",
+          "distractors": [
+            "09.08.2000",
+            "09.09.2022",
+            "15145099033"
+          ]
+        },
+        "Mobil": {
+          "value": "15145099033",
+          "distractors": [
+            "09.08.2000",
+            "09.09.2022",
+            "15443478094"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_42",
+      "lang": "de",
+      "domain": "form",
+      "text": "TÜV RHEINLAND BILDUNGSWERK gGMBH\nVorbildung\nGrund-/Hauptschule\nSchule mit mittlerem Bildungsabschluss\nHochschule Furtwangen | Baden-Württemberg\nHochschule Furtwangen | Baden-Württemberg\nName und Ort der Schule\nName und Ort der Schule\n1993\n1989\n1993\n1989\nbesucht von\nbesucht von\nbis\nbis\n20.09.1993\n20.09.1993\nAbschluss bestanden am\nAbschluss bestanden am\nSonstige Schulen\nHochschul-/Fachhochschulstudium\nHochschule Furtwangen | Baden-Württemberg\nHochschule Furtwangen | Baden-Württemberg\nName und Ort der Schule\nName und Ort der Schule\n1993\n1989\n1993\n1989\nbesucht von\nbis\nbesucht von\nbis\n20.09.1993\n20.09.1993\nAbschluss bestanden am\nAbschluss bestanden am\nName und Ort der Schule, (Fach-)Hochschule oder Arbeitsstätte, die\nam 20. Oktober vor Beginn der Ausbildung zum CTA besucht wurde\nKosten\n· Lehrgangsgebühr:\n160,00 € pro Monat *\n· Aufnahmegebühr:\n60,00 €\n· Prüfungsgebühr:\n175,00 €\n*Lehrgangsgebühr gemäß $ 6 des Vertrages. In dem Betrag ist der vom Freistaat als Zuschuss gewährte Schulgeldersatz bereits berücksichtigt. Schüler, deren\nAusbildung von der Arbeitsagentur, der Landesversicherungsanstalt oder dem Berufsförderungsdienst der Bundeswehr gefördert wird, haben keinen An-\nspruch auf Schulgeldersatz. In diesen Fällen erhöht sich die oben angegebene Lehrgangsgebühr um die Höhe des Schulgeldersatzes. Die aktuelle Höhe des\nSchulgeldersatzes können Sie bei der Schule erfragen. Die Lehrgangsgebühr wird für 22 Monate (September bis Juni des zweiten Schuljahres) fällig.\nTÜVRheinland®\nwww.tuv.com/schule-nuernberg\nGenau. Richtig.",
+      "fields": {
+        "Name und Ort der Schule": {
+          "value": "Hochschule Furtwangen | Baden-Württemberg",
+          "distractors": [
+            "160,00 € pro Monat *",
+            "175,00 €",
+            "1989"
+          ]
+        },
+        "besucht von": {
+          "value": "1989",
+          "distractors": [
+            "160,00 € pro Monat *",
+            "175,00 €",
+            "1993"
+          ]
+        },
+        "bis": {
+          "value": "1993",
+          "distractors": [
+            "160,00 € pro Monat *",
+            "175,00 €",
+            "1989"
+          ]
+        },
+        "Abschluss bestanden am": {
+          "value": "20.09.1993",
+          "distractors": [
+            "160,00 € pro Monat *",
+            "175,00 €",
+            "1989"
+          ]
+        },
+        "· Lehrgangsgebühr": {
+          "value": "160,00 € pro Monat *",
+          "distractors": [
+            "175,00 €",
+            "1989",
+            "1993"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_43",
+      "lang": "de",
+      "domain": "form",
+      "text": "Wenn Sie laufende Leistungen zum Lebensunterhalt nach dem Zwölften Buch Sozialgesetzbuch (Sozial-\nhilfe) beziehen und den aktuellen Bescheid einschließlich des Berechnungsbogens vollständig beifügen,\nmüssen Sie die Abschnitte E bis J nicht ausfüllen, es sei denn, das Gericht ordnet dies an.\nE Bruttoeinnahmen\nBelege (z. B. Lohnbescheinigung, Steuerbescheid, Bewilligungsbescheid mit Berechnungsbogen) müssen in Kopie beigefügt werden.\n1. Haben Sie Einnahmen aus (bitte die monatlichen Bruttobeträge in EUR angeben)\nBeleg Nummer\nBeleg\nNummer\n1\nNichtselbständiger Arbeit?\n12\n123,00\nX Nein\n428,00\nX Ja:\n□ Nein\nUnterhalt?\n□ Ja\nmtl. EUR brutto\nmtl EUR brutto\nArbeit/\nSelbständiger\n12\n31\n3.819,00\n3.189,00\n□ Nein\n□ Nein\n□ Ja:\nJa:\nGewerbebetrieb/ Land-\nRente/Pension?\nund Forstwirtschaft?\nmtl. EUR brutto\nnti EUR brutto\n3189\nVermietung und Verpachtung?\n3.819,00\n313\n□ Nein\n3.819,00\n□ Ja:\nJa:\nNein\nArbeitslosengeld?\nmtl EUR brutto\nmtl. EUR brutto\n319\n3\n3.819,00\n□ Nein\n□ Ja:\n3.189,00\nKapitalvermögen?\nNein\nArbeitslosengeld II?\nJa:\nmtl. EUR brutto\nmtl. EUR brutto\n78\nKindergeld/Kinderzuschlag?\n7832\n784,00\n728,00\n□ Ja:\n□ Nein\nKrankengeld?\nNein\nJa:\nntl EUR brutto\nmtl. EUR brutto\n278\n323\n3.728,00\n2.837,00\n□ Nein\n□ Ja:\nWohngeld?\n□ Ja:\nElterngeld?\nNein\nmtl EUR brutto\nmtl. EUR brutto\n2. Haben Sie andere Einnahmen? auch einmalige oder unregelmäßige\n□ Nein\n□ Ja\nWenn Ja, bitte Art, Bezugszeitraum und Höhe angeben z.B. Weihnachts-/Urlaubsgeld jährlich, Steuererstattung jährlich, BAföG mtl.\nBeleg\nNummer\n42124\nEUR brutto\n123.123,00\nEUR brutto\n3.Hat Ihr Ehegatte/eingetragener Lebenspartner bzw.Ihre Ehegattin/eingetragene Lebenspartnerin Einnahmen aus (bitte die monatlichen Bruttobeträge in EUR angeben)\nBeleg Nummer\nBeleg Nummer\nNichtselbständiger Arbeit?\n□ Nein\nHELP.GV.AT/M\nSeite 1 vo\n□ Ja:\n□ Nein\nUnterhalt?\n☒ Ja:\nntl EUR brutto\nmtl EUR brutto\nSelbständiger Arbeit/ Gewerbebetrieb/Land- und Forstwirtschaft?\n329\n3489\n42\n58\n□ Nein\nNein\n□ Ja:\n□ Ja:\nRente/Pension?\nntl. EUR brutto\nmtl EUR brutto\nVermietung und Verpachtung?\n787\n489\n□ Nein\n24\n4829\n□ Ja:\n□ Nein\n□ Ja:\nArbeitslosengeld?\nmtl EUR brutto\nmtl EUR brutto\n2489\n□ Nein\n787\n34\n98\n□ Ja:\nKapitalvermögen?\n□ Nein\nArbeitslosengeld II?\n□ Ja:\nmtl EUR brutto\nmtl EUR brutto\n53\nKindergeld/ Kinderzuschlag?\n42\n532,00\n492,00\n□ Nein\n□ Ja:\n□ Ja:\nKrankengeld?\n□ Nein\nmtl. EUR brutto\nmtl EUR brutto\n42\n4.289,00\n24\n294,00\n□ Ja:\nWohngeld?\n□ Nein\nElterngeld?\n□ Ja:\n□ Nein\nmtl. EUR brutto\nmtl EUR brutto\n4. Hat Ihr Ehegatteningetragener Lebenspartner bzw. Ihre Ehegattin/eingetragene Lebenspartnerin andere Einnahmen? auch einmalige oder unregelmäßige\n□ Nein\n□ Ja\nWenn Ja, bitte Art, Bezugszeitraum und Höhe angeben z.B. Weihnachts-/Urlaubsgeld jährlich, Steuererstattung jährlich, BAFÖG mtl.\nBeleg\nNummer\n4.324,00\nEUR brutto\n64.345,00\nEUR brutto\n5. Falls zu den Einnahmen alle Fragen verneint werden: Auf welche Umstände ist dies zurückzuführen? Wie bestreiten Sie\nIhren Lebensunterhalt? Angaben hierzu sind auf einem gesonderten Blatt beizufügen!\n2",
+      "fields": {
+        "Nichtselbständiger Arbeit?": {
+          "value": "X Nein",
+          "distractors": [
+            "3489",
+            "Ja:",
+            "Nein"
+          ]
+        },
+        "Unterhalt?": {
+          "value": "□ Nein",
+          "distractors": [
+            "3489",
+            "Ja:",
+            "Nein"
+          ]
+        },
+        "Selbständiger": {
+          "value": "□ Nein",
+          "distractors": [
+            "3489",
+            "Ja:",
+            "Nein"
+          ]
+        },
+        "Rente/Pension?": {
+          "value": "Ja:",
+          "distractors": [
+            "3489",
+            "Nein",
+            "X Nein"
+          ]
+        },
+        "Vermietung und Verpachtung?": {
+          "value": "□ Nein",
+          "distractors": [
+            "3489",
+            "Ja:",
+            "Nein"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_44",
+      "lang": "de",
+      "domain": "form",
+      "text": "F Abzüge Art der Abzüge bitte kurz bezeichnen (z. B. Lohnsteuer, Pflichtbeiträge, Lebensversicherung). Belege müssen in Kopie beigefügt werden.\n2. Welche Abzüge hat Ihr Ehegatteneing. Lebenspartner bzw. Ihre Ehegattin/eingetragene Lebenspartnerin?\nBeleg\n1. Welche Abzüge haben Sie?\nBeleg\nNummer\nNummer\n231,00\n21,00\nSteuern/Solidaritätszuschlag\nEUR mtl.\nSteuern/Solidaritätszuschlag\nEUR mtl.\n123,00\n32,00\nSozialversicherungsbeiträge\nEUR mtl\nSozialversicherungsbeiträge\nEUR mtl.\n213,00\n31,00\nSonstige Versicherungen\nEUR mtl.\nSonstige Versicherungen\nEUR mtl.\n43,00\n232,00\nFahrt zur Arbeit (Kosten für öffentliche Verkehrs- mittel oder einfache Entfernung bei KFZ-Nutzung)|\nFahrt zur Arbeit (Kosten für öffentliche Verkehrs- mittel oder einfache Entfernung bei KFZ-Nutzung)\nEUR mtl./KM\nEUR mtl./KM\n234,00\n4.232,00\nSonstige Werbungskosten/Betriebsausgaben\nEUR mtl.\nSonstige Werbungskosten/Betriebsausgaben\nEUR mtl.\nG Bankkonten/Grundeigentum/Kraftfahrzeuge/Bargeld/Vermögenswerte\nVerfügen Sie oder Ihr Ehegattenre Ehegattin bzw. Ihr eingetragener Lebenspartner/Ihre eingetragene Lebenspartnerin\nallein oder gemeinsam über ...\n1. Bank -, Giro -, Sparkonten oder dergleichen? Angaben zu allen Konten sind auch bei fehlendem Guthaben erforderlich.\nBeleg\nNummer\n□Ja:\n□Nein\n3.412,00\nArt des Kontos, Kontoinhaber, Kreditinstitut\nKontostand in EUR\n2. Grundeigentum? z. B. Grundstück, Haus, Eigentumswohnung, Erbbaurecht\nBeleg\nNummer\n□Ja\n□Nein\n2.313,00\nGröße, Anschrift/Grundbuchbezeichnung, Allein- oder Miteigentum, Zahl der Wohneinheiten\nVerkehrswert in EUR\n3. Kraftfahrzeuge?\nBeleg\nNummer\n□Ja\n□Nein\n132,00\nMarke, Typ, Baujahr, Anschaffungsjahr, Allein- oder Miteigentum, Kilometerstand\nVerkehrswert in EUR\n4. Bargeld oder Wertgegenstände? z. B. wertvoller Schmuck, Antiquitäten, hochwertige elektronische Geräte\nBeleg\nNummer\n□Nein\n□Ja\nEmma Schwarz\nBargeldbetrag in EUR, Bezeichnung der Wertgegenstände, Allein- oder Miteigentum\nVerkehrswert in EUR\n5. Lebens- oder Rentenversicherungen?\nBeleg\nNummer\n□Nein\n□Ja:\n4.213,00\nVersicherung, Versicherungsnehmer, Datum des Vertrages/Handelt es sich um eine zusätzliche\nAltersvorsorge gem. Einkommensteuergesetz, die staatlich gefördert wurde („Riester-Rente“)?\nRückkaufswert in EUR\n6. sonstige Vermögenswerte? z. B. Bausparverträge, Wertpapiere, Beteiligungen, Forderungen\nBeleg\nNummer\n□Nein\n□Ja:\n1.231,00\nBezeichnung, Allein- oder Miteigentum\nVerkehrswert in EUR\n3",
+      "fields": {
+        "Steuern/Solidaritätszuschlag": {
+          "value": "231,00",
+          "distractors": [
+            "123,00",
+            "21,00",
+            "213,00"
+          ]
+        },
+        "Sozialversicherungsbeiträge": {
+          "value": "123,00",
+          "distractors": [
+            "21,00",
+            "213,00",
+            "231,00"
+          ]
+        },
+        "Sonstige Versicherungen": {
+          "value": "213,00",
+          "distractors": [
+            "123,00",
+            "21,00",
+            "231,00"
+          ]
+        },
+        "Fahrt zur Arbeit (Kosten für öffentliche Verkehrs- mittel od": {
+          "value": "43,00",
+          "distractors": [
+            "123,00",
+            "21,00",
+            "213,00"
+          ]
+        },
+        "Sonstige Werbungskosten/Betriebsausgaben": {
+          "value": "234,00",
+          "distractors": [
+            "123,00",
+            "21,00",
+            "213,00"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "de_train_45",
+      "lang": "de",
+      "domain": "form",
+      "text": "Fachhochschule\nDortmund\nUniversity of Applied Sciences and Arts\nBewerbungsformular für ein Stipendium\nder Fachhochschule Dortmund\n(bitte am PC ausfüllen. Unvollständig oder unleserlich ausgefüllte Anträge werden nicht berücksichtigt.)\nFür\nbitte zurück an:\nInternational Office\nC Auslandsstudium\nC Abschlussarbeit\nz.Hd. Dagmar Hosch\nSonnenstr 96\nC Auslandspraktikum\n44139 Dortmund\nim WS\noder SS\n2019\n2020\nZielort / Zielland\nDeutschland\nChina\nAufnehmende Institution\nGoethe Inititut\nAnschrift\n56068 Koblenz, Neversstraße 5\nEckdaten der Studien- bzw. Praktikazeiten (tt/mm/j)\nVon\nbis\n29/08/2001\n28/09/2000\nDauer in Monaten:\n12\nStudien - oder Arbeitssprache\nDeutsch\nAngaben zur Person\nName:\nMax Weber\nGeburtsdatum:\n07.08.2008\nVorname:\nGeschlecht:\nm ○ w ○\nMax\nStaatsangehörigkeit:\nDeutschland\nE-Mail\nnvakn@gmail.de\nStudiengang:\n3\nMatrikelnummer:\n1283910\nPostanschrift\nHeimatadresse\nStrasse, Nr. Neversstraße 5\nStrasse, Nr. Neversstraße 5\nPLZ, Ort 56068 Koblenza\nPLZ, Ort 56068 Koblenz\nTelefon 15734893234\nTelefon 15748989123\nBAfoG Empfänger/in\nja @ nein C\nja @ nein C\nAntrag für Auslands-BAFÖG\nAndere Forderung beantragt?\nnein @ ja ( Bewerbung um\nKreditinstitut:\nSparkasse\nBankverbindung:\nBIC:\n24123132\nIBAN:\nDE56ZZZ00000266584",
+      "fields": {
+        "Für": {
+          "value": "C Auslandsstudium",
+          "distractors": [
+            "07.08.2008",
+            "1283910",
+            "2019"
+          ]
+        },
+        "bitte zurück an": {
+          "value": "International Office",
+          "distractors": [
+            "07.08.2008",
+            "1283910",
+            "2019"
+          ]
+        },
+        "im WS": {
+          "value": "2019",
+          "distractors": [
+            "07.08.2008",
+            "1283910",
+            "2020"
+          ]
+        },
+        "oder SS": {
+          "value": "2020",
+          "distractors": [
+            "07.08.2008",
+            "1283910",
+            "2019"
+          ]
+        },
+        "Zielort / Zielland": {
+          "value": "Deutschland",
+          "distractors": [
+            "07.08.2008",
+            "1283910",
+            "2019"
+          ]
+        },
+        "Name": {
+          "value": null
+        }
+      }
+    }
+  ]
+}
