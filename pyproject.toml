@@ -9,7 +9,7 @@ description = "Decoding-time constraint that forces generated fields to be verba
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Bartłomiej Nawara" }]
+authors = [{ name = "th00masml" }]
 keywords = ["constrained-decoding", "hallucination", "information-extraction", "llm", "mlx"]
 classifiers = [
     "Intended Audience :: Science/Research",

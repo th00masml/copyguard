@@ -1,7 +1,7 @@
 # Verbatim-Constrained Decoding for Faithful Information Extraction
 
 **Technical report and research proposal**
-Bartłomiej Nawara
+th00masml
 
 ---
 

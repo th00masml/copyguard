@@ -22,8 +22,7 @@ credentials.*
 .netrc
 
 # Agent / API tooling
-.claude/
-.anthropic/
+**/settings.local.json
 .mcp.json
 .aider*
 .cursor/

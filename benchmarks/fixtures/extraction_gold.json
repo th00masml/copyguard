@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "provenance": {
-    "origin": "Synthetic. Authored by hand (via Claude) for this benchmark; no real people, organisations, or account identifiers.",
+    "origin": "Synthetic and model-authored for this benchmark; no real people, organisations, or account identifiers.",
     "caveat": "Documents are model-authored and then extracted from by a model. That coupling can flatter results on free prose. It is mitigated here by the record-like shape (fields are lifted, not paraphrased) and by adversarial distractors, but it is NOT eliminated. Any headline number from this fixture must be reported as synthetic-corpus accuracy. Replication on a human-annotated set (CORD, FUNSD, SROIE, or a clinical corpus) is required before the result carries weight.",
     "design": {
       "distractors": "Spans that genuinely occur in the document and are plausible-but-wrong for the field. Present so that misselection (copying a real but contextually wrong span) is measurable separately from invention.",
