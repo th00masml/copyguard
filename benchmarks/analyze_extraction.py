@@ -19,13 +19,7 @@ MASKED = ["constrained", "constrained-tuned"]
 
 
 def mcnemar_exact(fixes: int, breaks: int) -> float:
-    """Two-sided exact binomial on the discordant pairs.
-
-    Paired, because the arms run identical trials: what matters is how often one
-    fixes a trial the other got wrong versus breaks one it got right. "Fixed 8,
-    broke 0" and "fixed 30, broke 22" can share a rate delta. Exact rather than
-    chi-square because the counts are small.
-    """
+    """Two-sided exact binomial on discordant pairs; paired because the arms share trials."""
     n = fixes + breaks
     if n == 0:
         return 1.0

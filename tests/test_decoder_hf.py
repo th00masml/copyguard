@@ -43,11 +43,7 @@ def ids(*pieces):
 
 
 def drive(g, *pieces):
-    """Replay the transformers contract: full `input_ids`, prompt included.
-
-    This is the opposite of mlx_lm's convention, which is the point -- the same
-    baseline-measuring class has to be correct under both.
-    """
+    """Replay the transformers contract: full input_ids -- the opposite of mlx_lm."""
     toks = list(PROMPT)
     masks = [g(torch.tensor([toks]), scores())]
     for p in pieces:
@@ -78,8 +74,7 @@ def test_allowed_scores_are_preserved():
 
 
 def test_anchored_span_forbids_substrings_from_elsewhere():
-    """The span must advance, not merely accept any source substring. Otherwise
-    'Kowal' + 'Jan' passes: both occur in the source, their concatenation does not."""
+    """The span must advance: else 'Kowal' + 'Jan' passes, though the join is absent."""
     live = unmasked(drive(guard(), "Kowal")[-1])
     for piece in ("Jan", "J", "Kow", "Kowal"):
         assert ids(piece)[0] not in live, f"{piece!r} does not continue 'Kowal'"
@@ -104,8 +99,7 @@ def test_stop_token_is_not_accepted_into_span():
 
 
 def test_ids_past_the_output_width_are_dropped():
-    """Output layers are wider than the tokenizer vocabulary; a stop id past the
-    edge of `scores` must not raise."""
+    """Output layers are wider than the vocabulary; a stop id past the edge must not raise."""
     g = CopyGuardHF(SRC, VOCAB, TOY, {9999})
     out = g(torch.tensor([PROMPT]), scores())
     assert out.shape == (1, V)

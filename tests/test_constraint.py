@@ -3,8 +3,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from copyguard.constraint import VocabTrie, CopySpan
 
-# A toy vocabulary with deliberately awkward pieces: overlapping prefixes,
-# multi-char tokens, and single chars -- the shapes that break token-level tries.
+# Overlapping prefixes, multi-char and single-char tokens: the shapes that break tries.
 TOY = {
     0: "Kow", 1: "Kowal", 2: "ski", 3: "s", 4: "ki", 5: " ", 6: "Jan",
     7: "J", 8: "an", 9: "\"", 10: "Kowalskl", 11: "owalski", 12: "z",
@@ -38,8 +37,7 @@ def test_copies_real_substring():
 
 
 def test_blocks_plausible_lookalike():
-    """The whole point: 'Kowalskl' is a believable OCR-ish variant, but it is not
-    in the source, so the constraint must never let the model reach it."""
+    """'Kowalskl' is a believable OCR variant not in the source; it must stay unreachable."""
     span = CopySpan(SRC, VOCAB)
     assert TOY_id("Kowalskl") not in span.allowed()
     span.accept("Kow")
@@ -63,8 +61,7 @@ def test_span_can_start_anywhere():
 
 
 def test_distinct_ids_sharing_a_decoded_string_are_all_returned():
-    """Qwen2.5 maps 1336 byte-fragment ids to U+FFFD. A scalar per node would
-    shadow all but one, masking out legal tokens."""
+    """1336 Qwen2.5 ids share U+FFFD; a scalar per node would shadow all but one."""
     dup = VocabTrie({0: "ab", 1: "ab", 2: "abc"})
     assert sorted(dup.matches("abc", 0)) == [0, 1, 2]
 

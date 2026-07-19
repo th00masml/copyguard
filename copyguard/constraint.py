@@ -4,20 +4,14 @@ from __future__ import annotations
 
 
 class VocabTrie:
-    """Character trie over the decoded vocabulary.
+    """Which token ids match `text` at `start`. O(longest token), any vocabulary size."""
 
-    Which token ids match `text` at `start`? Costs O(longest token) regardless of
-    vocabulary size. Keyed on decoded strings rather than source tokens because
-    tokenization is context-dependent -- a token-level trie dead-ends on text that
-    demonstrably occurs in the source.
-    """
+    # Keyed on decoded strings, not source tokens: tokenization is context-dependent.
 
     __slots__ = ("_children", "_ids", "_root")
 
     def __init__(self, decoded_vocab: dict[int, str]):
-        # Node layout: [children dict, token_ids or None]. Ids are a list because
-        # distinct tokens can decode to the same string -- 1336 of them in Qwen2.5,
-        # all byte fragments rendering as U+FFFD -- and a scalar would shadow them.
+        # [children, ids]. Ids are a list: 1336 Qwen2.5 tokens share the string U+FFFD.
         self._root: list = [{}, None]
         for tid, s in decoded_vocab.items():
             if not s:
@@ -51,12 +45,7 @@ class VocabTrie:
 
 
 class CopySpan:
-    """Tracks one verbatim field mid-generation.
-
-    Maintains the set of source offsets consistent with what's been emitted so far.
-    Empty output => every offset is a candidate start. Each accepted token advances
-    the surviving offsets and prunes the rest.
-    """
+    """One verbatim field mid-generation: the source offsets still consistent with it."""
 
     __slots__ = ("source", "_vocab", "_ends", "_text", "_fold")
 
@@ -96,9 +85,5 @@ class CopySpan:
         self._text += piece
 
     def is_valid(self) -> bool:
-        """True when the emitted text is a genuine substring of the source.
-
-        The empty span counts as valid -- it encodes 'the model declined to copy',
-        which is the honest answer when the field isn't present.
-        """
+        """True when the text is a real substring. Empty counts as valid: declined to copy."""
         return bool(self._ends)

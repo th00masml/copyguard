@@ -12,16 +12,7 @@ __all__ = ["CopyGuard", "copy_field", "decoded_vocab"]
 
 
 class CopyGuard:
-    """Logits processor that confines generation to substrings of `source`.
-
-    Replays new tokens into the span, then masks the vocabulary to those that keep
-    it literal. Stop tokens stay unmasked so the model can abstain.
-
-    mlx_lm passes `[last prompt token] + generated-so-far`, not the full prompt, so
-    the baseline is measured on the first call rather than derived from prompt
-    length. Deriving it leaves the span permanently unanchored, which degrades the
-    guarantee to "concatenation of substrings" without failing anywhere visible.
-    """
+    """Confines generation to substrings of `source`. Stop tokens stay unmasked."""
 
     def __init__(
         self,
@@ -40,7 +31,8 @@ class CopyGuard:
     def __call__(self, tokens: mx.array, logits: mx.array) -> mx.array:
         n = tokens.size
         if self._base is None:
-            self._base = self._seen = n  # prompt context, not ours to replay
+            # mlx_lm sends [last prompt token] + generated: measure the baseline, never derive.
+            self._base = self._seen = n
         if n > self._seen:
             new = tokens[self._seen : n].tolist()
             for t in new:

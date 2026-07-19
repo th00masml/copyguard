@@ -10,8 +10,7 @@ except ImportError:  # MLX is Apple-silicon only; the core constraint is portabl
 from copyguard.constraint import VocabTrie
 from copyguard.decoder import CopyGuard
 
-# Same toy vocabulary as test_constraint, plus an explicit stop id so we can check
-# that the abstain escape hatch survives masking.
+# Same toy vocabulary as test_constraint, plus a stop id to check the abstain hatch.
 TOY = {
     0: "Kow", 1: "Kowal", 2: "ski", 3: "s", 4: "ki", 5: " ", 6: "Jan",
     7: "J", 8: "an", 9: "\"", 10: "Kowalskl", 11: "owalski", 12: "z",
@@ -30,9 +29,7 @@ def guard(case_insensitive=False):
 
 
 def drive(g, *pieces):
-    """Replay mlx_lm's call sequence: `[last prompt token] + generated-so-far`,
-    not the whole prompt. Feeding the full prompt matches the binding's own wrong
-    assumption and passes against a span that never advances."""
+    """Replay mlx_lm's contract: [last prompt token] + generated, not the whole prompt."""
     toks = [CTX]
     masks = [g(mx.array(toks), logits())]
     for p in pieces:
@@ -98,8 +95,7 @@ def test_prompt_context_is_not_replayed_into_the_span():
 
 
 def test_anchored_span_forbids_substrings_from_elsewhere():
-    """The span must advance, not merely accept any source substring. Otherwise
-    'Kowal' + 'Jan' passes: both occur in the source, their concatenation does not."""
+    """The span must advance: else 'Kowal' + 'Jan' passes, though the join is absent."""
     g = guard()
     live = unmasked(drive(g, "Kowal")[-1])
     for piece in ("Jan", "J", "Kow", "Kowal"):

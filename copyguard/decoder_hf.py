@@ -12,18 +12,7 @@ __all__ = ["CopyGuardHF", "copy_field_hf", "decoded_vocab"]
 
 
 class CopyGuardHF(LogitsProcessor):
-    """Confines generation to substrings of `source`.
-
-    transformers passes the full `input_ids` including the prompt, where mlx_lm
-    passes only `[last prompt token] + generated-so-far`. The baseline is measured
-    on the first call rather than derived from prompt length, which is correct
-    under either convention.
-
-    Holds one span, so it serves one sequence. Beam search and
-    `num_return_sequences > 1` interleave rows from different hypotheses through a
-    single processor, and replaying them into one span would silently corrupt it --
-    hence the explicit batch check rather than a quiet `[0]`.
-    """
+    """Confines generation to substrings of `source`. One span, so one sequence."""
 
     def __init__(
         self,
@@ -40,6 +29,7 @@ class CopyGuardHF(LogitsProcessor):
         self._seen = 0
 
     def __call__(self, input_ids: torch.LongTensor, scores: torch.FloatTensor) -> torch.FloatTensor:
+        # Beam rows from different hypotheses would be replayed into one span.
         if input_ids.shape[0] != 1:
             raise ValueError(
                 f"CopyGuardHF tracks a single span but received a batch of "
@@ -47,9 +37,10 @@ class CopyGuardHF(LogitsProcessor):
                 f"num_return_sequences=1, or build one processor per sequence."
             )
 
+        # transformers sends full input_ids, mlx_lm sends [last prompt token] + generated.
         n = int(input_ids.shape[1])
         if self._base is None:
-            self._base = self._seen = n  # prompt, not ours to replay
+            self._base = self._seen = n
         if n > self._seen:
             for t in input_ids[0, self._seen : n].tolist():
                 if t in self.stop_ids:
@@ -61,8 +52,7 @@ class CopyGuardHF(LogitsProcessor):
         if not allowed:
             return scores
 
-        # The output layer is usually wider than the tokenizer vocabulary; drop any
-        # id past its edge rather than letting the index raise.
+        # The output layer is wider than the tokenizer vocabulary; drop ids past its edge.
         width = scores.shape[-1]
         idx = torch.tensor(
             [i for i in sorted(allowed) if i < width],
@@ -103,7 +93,6 @@ def copy_field_hf(
         pad_token_id=tokenizer.eos_token_id,
     )
 
-    # Decode the sequence, not each token: joining per-token strings renders byte
-    # fragments as U+FFFD.
+    # Decode the sequence, not each token: per-token joins render byte fragments as U+FFFD.
     ids = [t for t in out[0, prompt.shape[1] :].tolist() if t not in stop_ids]
     return tokenizer.decode(ids).strip() if ids else ""

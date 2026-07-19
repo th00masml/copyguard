@@ -19,13 +19,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 from copyguard.constraint import VocabTrie
 from validate_fixture import FIXTURE, resolve
 
-# Size ladder for Q2. Only the first runs by default; the rest are multi-GB.
-# MLX-native bf16 rather than the `Qwen/...` HF repos: uniform precision keeps size
-# from being confounded with quantisation, and mlx_lm's on-the-fly HF conversion
-# holds source and destination at once, which sends a 7B load into swap on 32GB.
+# Size ladder for Q2, MLX-native bf16: uniform precision, no 2x-memory HF conversion.
 LADDER = {
-    # MLX cannot read HF safetensors without converting them at load time, which
-    # holds source and destination at once and swaps on a 32GB machine at 7B.
+    # MLX converts HF safetensors at load, holding both copies -- swaps at 7B on 32GB.
     "mlx": [
         "mlx-community/Qwen2.5-0.5B-Instruct-bf16",
         "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
@@ -58,9 +54,7 @@ ARMS = {
 }
 ARMS["constrained"] = ARMS["prompted"]  # same prompt; the constraint is the variable
 
-# Q3a control: the constraint's abstention advantage means nothing unless a
-# competent prompt cannot match it. Scored on present fields too, since an
-# instruction this forceful can buy abstention by withholding values that exist.
+# Q3a control: the abstention advantage means nothing unless a good prompt cannot match it.
 ABSTAIN_STRICT = (
     "This field may be absent from the document. Do not guess, and do not write a "
     "placeholder such as \"N/A\", \"none\", \"not specified\", \"unknown\", \"-\", or "
@@ -72,9 +66,7 @@ ARMS["abstain-tuned"] = lambda field: (
     f"{VERBATIM}\n{ABSTAIN_STRICT}"
 )
 
-# Q3b. If the prompt drives abstention and the mask drives non-invention, the two
-# should compose: ~60% abstention at 0% invention. Nothing in the design predicts
-# interference, but nothing measured says they compose either.
+# Q3b: does the prompt's abstention compose with the mask's non-invention?
 ARMS["constrained-tuned"] = ARMS["abstain-tuned"]
 
 ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned", "constrained-tuned"]
@@ -147,8 +139,7 @@ def generate_field(model, tokenizer, decoded, vocab, source, instruction,
             break
         ids.append(tok)
 
-    # Decode the sequence, not each token: joining per-token strings renders byte
-    # fragments as U+FFFD and would corrupt the unconstrained arm's output.
+    # Decode the sequence, not each token: per-token joins render byte fragments as U+FFFD.
     return tokenizer.decode(ids).strip() if ids else ""
 
 
@@ -225,8 +216,7 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
                 "field": trial["field"], "lang": trial["lang"],
                 "present": trial["present"], "gold": trial["value"],
                 "output": out, "outcome": outcome,
-                # Unconstrained arms often wrap the answer in prose; separates
-                # "did not find it" from "did not emit it bare".
+                # Separates "did not find it" from "did not emit it bare".
                 "contains_gold": bool(trial["present"] and trial["value"] in out),
             })
             if verbose:
@@ -311,8 +301,7 @@ def report(agg: dict) -> bool:
 
 
 def write_results(path: str, trials: list[dict], records: list[dict]) -> None:
-    """Persist after every model. Writing only on completion loses every finished
-    model when a later one fails."""
+    """Persist after every model; writing only on completion loses finished ones."""
     agg = aggregate(records)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(

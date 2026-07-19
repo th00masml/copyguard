@@ -19,10 +19,7 @@ from copyguard.constraint import CopySpan, VocabTrie
 
 CACHE = os.path.join(os.path.dirname(__file__), "..", ".vocab_cache")
 
-# Documents in the shape the method targets: semi-structured records where fields
-# must be lifted verbatim. Mixed scripts and diacritics on purpose -- byte-level BPE
-# splits non-ASCII into multiple tokens, which is exactly where token-level
-# approaches get fragile.
+# Semi-structured records, mixed scripts and diacritics: where token-level tries get fragile.
 DOCS = [
     "Jan Kowalski, ul. Zielona 5, 00-950 Warszawa, PESEL 85010112345",
     "Rechnung Nr. 2024/117 vom 03.04.2024 an Müller & Söhne GmbH, "
@@ -61,12 +58,7 @@ def load_decoded_vocab(model_id: str) -> dict[int, str]:
 
 
 def brute_force_allowed(source: str, emitted: str, decoded: dict[int, str]) -> set[int]:
-    """Reference implementation: no incremental state, no trie.
-
-    Recompute the surviving offsets by rescanning the source for `emitted`, then test
-    every token in the vocabulary by direct string comparison. O(|V| x |source|) --
-    far too slow to ship, which is the point: it is obviously correct.
-    """
+    """Rescan the source, test every token by string comparison. Slow, obviously correct."""
     ends = []
     if emitted == "":
         ends = list(range(len(source) + 1))
