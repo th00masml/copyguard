@@ -72,10 +72,8 @@ def main() -> int:
             return 1e9
     models = sorted(data, key=size)
 
-    print("=" * 76)
-    print("EXACT MATCH, present fields")
-    print("=" * 76)
-    print(f"{'model':<10} {'n':>4}  {'naive':>8} {'prompted':>9} {'constrained':>12}  {'Δ vs prompted':>14}")
+    print("[1] exact match, present fields")
+    print(f"    {'model':<10} {'n':>4}  {'naive':>8} {'prompted':>9} {'constrained':>12}  {'Δ vs prompted':>14}")
     for m in models:
         arms = data[m]
         if not all(a in arms for a in CORE):
@@ -89,14 +87,11 @@ def main() -> int:
         if "abstain-tuned" in arms:
             t = sum(arms["abstain-tuned"][k]["outcome"] == "exact" for k in keys) / len(keys)
             extra = f"   abstain-tuned {t:.1%}"
-        print(f"{short(m):<10} {len(keys):>4}  {rates[0]:>7.1%} {rates[1]:>9.1%} "
+        print(f"    {short(m):<10} {len(keys):>4}  {rates[0]:>7.1%} {rates[1]:>9.1%} "
               f"{rates[2]:>12.1%}  {rates[2]-rates[1]:>+13.1%}{extra}")
 
-    print()
-    print("=" * 76)
-    print("PAIRED TEST -- prompted vs constrained (McNemar, exact binomial)")
-    print("=" * 76)
-    print(f"{'model':<10} {'fixes':>6} {'breaks':>7} {'p':>9}   verdict")
+    print("\n[2] paired test: prompted vs constrained (McNemar, exact binomial)")
+    print(f"    {'model':<10} {'fixes':>6} {'breaks':>7} {'p':>9}   verdict")
     for m in models:
         arms = data[m]
         if not all(a in arms for a in CORE):
@@ -107,13 +102,10 @@ def main() -> int:
         breaks = sum(1 for k in keys if ex("prompted", k) and not ex("constrained", k))
         p = mcnemar_exact(fixes, breaks)
         verdict = "significant" if p < 0.05 else "not significant"
-        print(f"{short(m):<10} {fixes:>6} {breaks:>7} {p:>9.4f}   {verdict}")
+        print(f"    {short(m):<10} {fixes:>6} {breaks:>7} {p:>9.4f}   {verdict}")
 
-    print()
-    print("=" * 76)
-    print("ERROR COMPOSITION, present fields (constrained arm)")
-    print("=" * 76)
-    print(f"{'model':<10} {'exact':>8} {'missel':>8} {'halluc':>8}   "
+    print("\n[3] error composition, present fields (constrained arm)")
+    print(f"    {'model':<10} {'exact':>8} {'missel':>8} {'halluc':>8}   "
           f"{'halluc->exact':>14} {'halluc->missel':>15}")
     for m in models:
         arms = data[m]
@@ -126,14 +118,11 @@ def main() -> int:
                       and arms["constrained"][k]["outcome"] == "exact")
         moved = sum(1 for k in keys if arms["prompted"][k]["outcome"] == "hallucinated"
                     and arms["constrained"][k]["outcome"] == "misselected")
-        print(f"{short(m):<10} {c['exact']/n:>7.1%} {c['misselected']/n:>8.1%} "
+        print(f"    {short(m):<10} {c['exact']/n:>7.1%} {c['misselected']/n:>8.1%} "
               f"{c['hallucinated']/n:>8.1%}   {rescued:>14} {moved:>15}")
 
-    print()
-    print("=" * 76)
-    print("ABSENT FIELDS -- correct answer is an empty span")
-    print("=" * 76)
-    print(f"{'model':<10} {'arm':<12} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}")
+    print("\n[4] absent fields (correct answer is an empty span)")
+    print(f"    {'model':<10} {'arm':<12} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}")
     for m in models:
         arms = data[m]
         for a in ARM_ORDER:
@@ -144,15 +133,12 @@ def main() -> int:
                 continue
             c = collections.Counter(arms[a][k]["outcome"] for k in keys)
             n = len(keys)
-            print(f"{short(m):<10} {a:<12} {c['correct']/n:>7.1%} "
+            print(f"    {short(m):<10} {a:<12} {c['correct']/n:>7.1%} "
                   f"{c['spurious_grounded']/n:>10.1%} {c['spurious_invented']/n:>9.1%}")
 
     q3a = [m for m in models if "abstain-tuned" in data[m] or "constrained-tuned" in data[m]]
     if q3a:
-        print()
-        print("=" * 76)
-        print("Q3a -- can a hardened prompt buy abstention without the constraint?")
-        print("=" * 76)
+        print("\n[5] can a hardened prompt buy abstention without the constraint?")
         print(f"{'model':<10} {'arm':<14} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}"
               f"   {'exact (present)':>16}")
         for m in q3a:
@@ -164,14 +150,11 @@ def main() -> int:
                 pr = [k for k, r in arms[a].items() if r["present"]]
                 c = collections.Counter(arms[a][k]["outcome"] for k in ab)
                 ex = sum(arms[a][k]["outcome"] == "exact" for k in pr) / len(pr)
-                print(f"{short(m):<10} {a:<14} {c['correct']/len(ab):>7.1%} "
+                print(f"    {short(m):<10} {a:<14} {c['correct']/len(ab):>7.1%} "
                       f"{c['spurious_grounded']/len(ab):>10.1%} "
                       f"{c['spurious_invented']/len(ab):>9.1%}   {ex:>15.1%}")
 
-    print()
-    print("=" * 76)
-    print("STRUCTURAL GUARANTEE -- constrained output must always be verbatim")
-    print("=" * 76)
+    print("\n[6] structural guarantee: constrained output must always be verbatim")
     ok = True
     for m in models:
         arms = data[m]
@@ -181,7 +164,7 @@ def main() -> int:
         h, s = c["hallucinated"], c["spurious_invented"]
         if h or s:
             ok = False
-        print(f"  {short(m):<10} hallucinated={h:<3} spurious_invented={s:<3} "
+        print(f"    {short(m):<10} hallucinated={h:<3} spurious_invented={s:<3} "
               f"-> {'HOLDS' if not (h or s) else 'VIOLATED'}")
 
     return 0 if ok else 1

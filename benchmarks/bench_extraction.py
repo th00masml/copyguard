@@ -287,36 +287,30 @@ def report(agg: dict) -> bool:
     models = sorted({m for m, _ in agg})
     ok = True
 
-    print("\n" + "=" * 78)
-    print("PRESENT FIELDS (n per cell shown once per model)")
-    print("=" * 78)
-    print(f"{'model':<28} {'arm':<12} {'exact':>7} {'missel':>7} {'halluc':>7} "
+    print("\n[1] present fields")
+    print(f"    {'model':<28} {'arm':<12} {'exact':>7} {'missel':>7} {'halluc':>7} "
           f"{'absta':>7} {'has-gold':>9}")
     for m in models:
         for arm in ARM_ORDER:
             a = agg.get((m, arm))
             if not a:
                 continue
-            print(f"{m.split('/')[-1]:<28} {arm:<12} "
+            print(f"    {m.split('/')[-1]:<28} {arm:<12} "
                   f"{a['exact']:>6.1%} {a['misselected']:>7.1%} {a['hallucinated']:>7.1%} "
                   f"{a['abstained_wrongly']:>7.1%} {a['contains_gold']:>9.1%}")
 
-    print("\n" + "=" * 78)
-    print("ABSENT FIELDS -- correct answer is an empty span (§2.4)")
-    print("=" * 78)
-    print(f"{'model':<28} {'arm':<12} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}")
+    print("\n[2] absent fields (correct answer is an empty span, §2.4)")
+    print(f"    {'model':<28} {'arm':<12} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}")
     for m in models:
         for arm in ARM_ORDER:
             a = agg.get((m, arm))
             if not a:
                 continue
-            print(f"{m.split('/')[-1]:<28} {arm:<12} "
+            print(f"    {m.split('/')[-1]:<28} {arm:<12} "
                   f"{a['abstention_correct']:>7.1%} {a['spurious_grounded']:>10.1%} "
                   f"{a['spurious_invented']:>9.1%}")
 
-    print("\n" + "=" * 78)
-    print("STRUCTURAL GUARANTEE (§2.1) -- constrained output must always be verbatim")
-    print("=" * 78)
+    print("\n[3] structural guarantee (§2.1): constrained output must be verbatim")
     for m in models:
         a = agg.get((m, "constrained"))
         if not a:
@@ -326,7 +320,7 @@ def report(agg: dict) -> bool:
         verdict = "HOLDS" if h == 0 and s == 0 else "VIOLATED"
         if h or s:
             ok = False
-        print(f"  {m.split('/')[-1]:<30} hallucinated={h}  spurious_invented={s}  -> {verdict}")
+        print(f"    {m.split('/')[-1]:<30} hallucinated={h}  spurious_invented={s}  -> {verdict}")
 
     return ok
 
