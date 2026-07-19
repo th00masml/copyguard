@@ -8,3 +8,31 @@ dist/
 build/
 .pytest_cache/
 .DS_Store
+
+# Credentials and local tooling config. Nothing here has ever been committed --
+# these are a guard against future accidents, not a cleanup.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+secrets.*
+credentials.*
+.netrc
+
+# Agent / API tooling
+.claude/
+.anthropic/
+.mcp.json
+.aider*
+.cursor/
+*api_key*
+*apikey*
+*_token.txt
+
+# Model weights and downloaded artifacts (large, reproducible from the model id)
+*.safetensors
+*.gguf
+*.bin
+models/
