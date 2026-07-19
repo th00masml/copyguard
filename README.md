@@ -2,7 +2,9 @@
 
 **A decoding-time constraint that makes verbatim extraction a structural guarantee rather than a behaviour we hope for.**
 
-When an LLM extracts a field from a document — a name, an invoice number, a diagnosis code — nothing stops it from producing a *plausible* answer instead of the *correct* one. `Kowalski` becomes `Kowalskl`; an invoice total is silently rounded; a date is normalised into a format that never appeared in the source. Prompting ("copy exactly, do not paraphrase") reduces this but cannot rule it out, and post-hoc validation can only reject a bad answer after it has been generated.
+When an LLM extracts a field from a document — a name, an invoice number, a diagnosis code — nothing stops it from producing a *plausible* answer instead of the *correct* one. `Käßmann` becomes `Kassmann`; `1.249,90 EUR` is silently renormalised to `1,249.90 EUR`; `Kowalski` becomes `Kowalskl`, a single-character corruption that survives spell-check.
+
+The method is language-agnostic — it operates on the source string, not on any lexicon — and is evaluated here across English, German and Polish. Prompting ("copy exactly, do not paraphrase") reduces this but cannot rule it out, and post-hoc validation can only reject a bad answer after it has been generated.
 
 CopyGuard removes the failure mode at its source. While a field marked `verbatim` is being decoded, the logit vector is masked down to exactly those tokens that keep the emitted text a literal substring of the source document. The model still decides *what* to copy and *when to stop*; it becomes structurally incapable of emitting anything the source does not contain.
 
@@ -137,7 +139,7 @@ python -m pytest              # or: python tests/test_constraint.py
 
 Masking logits to the tokens that keep generation a contiguous substring of a per-request source document was published by DeepMind in 2022 — [GopherCite](https://arxiv.org/abs/2203.11147), Appendix J — and ships today as `guidance.substring()` and llguidance's `substring_chars`. The vocabulary-indexing machinery is standard: [Outlines](https://arxiv.org/abs/2307.09702) precomputes automaton-state→token-set indices, and [XGrammar](https://arxiv.org/abs/2411.15100) and llguidance both build tries over decoded vocabulary strings. llguidance's byte-level `TokTrie` plus pluggable recognizer is architecturally what `constraint.py` implements at character level — and byte-level is the better choice.
 
-What is left is the application and the evaluation: the constraint applied per-field under an extraction schema, abstention as a first-class design element for absent fields, and the question of how the benefit scales with model size. **That evaluation is what this repository now contains** — no published one for this constraint on structured extraction turned up in the survey. Its findings are below and in [`REPORT.md` §4.3](REPORT.md); its limits are stated in §4.5 rather than buried.
+What is left is the application and the evaluation: the constraint applied per-field under an extraction schema, abstention as a first-class design element for absent fields, and the question of how the benefit scales with model size. **That evaluation is what this repository now contains** — no published one for this constraint on structured extraction turned up in the survey. Its findings are below and in [`REPORT.md` §4.3](REPORT.md); its limits are stated in §4.6 rather than buried.
 
 ## Status and limitations
 
