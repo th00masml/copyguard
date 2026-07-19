@@ -325,7 +325,41 @@ The first live run failed the guarantee outright: the constrained arm produced n
 
 This is worth recording because of what did *not* catch it. The differential test of §4.1 exercises `CopySpan` and never touches the binding. The eight decoder unit tests fed the processor `[prompt…, generated…]` — the same wrong contract the implementation assumed — so they were self-consistent with the bug and passed. A guarantee that holds in the method can be lost in the fifty lines that connect it to a decoder, and neither a correctness proof over the algorithm nor unit tests written from the implementation's own assumptions will reveal it. `CopyGuard` now measures its baseline from the first call rather than trusting a caller-supplied prompt length, and the regression test asserts the property that actually failed: once a span is anchored, a token that begins a substring *elsewhere* in the document must be masked.
 
-### 4.5 What is still not evaluated
+### 4.5 Replication on a human-annotated corpus
+
+Everything above rests on a corpus authored for this benchmark. The replication uses **CORD** (`naver-clova-ix/cord-v2`): 50 human-annotated receipts, 239 field extractions, 189 present and 50 absent. Gold values come from CORD's own `gt_parse`; they were kept only where they occur literally in the rendered OCR text, and **811 of 811 annotations passed that check**, so nothing was dropped and the sample is not selected on the property under test. Absent fields are genuine — the receipt carries no such line — and distractors are other price lines from the same receipt.
+
+**Exact match, present fields.**
+
+| Model | naive | prompted | constrained | McNemar (fixes / breaks) |
+|---|---|---|---|---|
+| 0.5B | 57.7% | 51.9% | 51.9% | 0 / 0 |
+| 1.5B | 66.1% | 65.6% | 65.6% | 0 / 0 |
+| 3B | 58.2% | 71.4% | 72.5% | 2 / 0, p = 0.50 |
+| 7B | 60.3% | 75.7% | 75.7% | 0 / 0 |
+
+**The §4.3 accuracy finding does not replicate.** The one statistically significant result in this study — +5.4 points at 0.5B, 8 fixes and 0 breaks, p = 0.0078 — becomes zero discordant pairs. The constraint changes no answer at any size on CORD; the single non-zero cell (3B, 2 fixes) is not significant.
+
+The reason is visible in the error composition: under prompting, models barely invent on receipts. Across 189 present trials the constraint removes 2, 1, 1 and 6 hallucinations at the four sizes. There is almost nothing for it to eliminate. The errors that dominate are misselections — the wrong one of a dozen prices — which the mask does not address.
+
+**Abstention, 7B, all four arms.**
+
+| Arm | Correct abstention | Spurious, invented | Exact match |
+|---|---|---|---|
+| prompted | 0.0% | 24.0% | 75.7% |
+| abstain-tuned | 14.0% | 8.0% | 68.3% |
+| constrained | 2.0% | **0.0%** | 75.7% |
+| constrained-tuned | **16.0%** | **0.0%** | 73.0% |
+
+The *ordering* survives — combined above prompt-only above mask-only above plain, as on the synthetic corpus — but the magnitudes collapse: 80.0% becomes 16.0%, and 36.7% becomes 2.0%. With 50 absent trials, the 16.0% against 14.0% margin separating the combined arm from the prompt alone is **eight trials against seven**. That is noise, and Q3b should not be read as replicated on the strength of it.
+
+**What does replicate.** The structural guarantee holds on every model and both masked arms: zero hallucinations, zero invented values, on both corpora. And the accuracy cost of the combined arm carries over almost exactly — 2.7 points on CORD against 2.8 on the synthetic corpus.
+
+**What this most likely means, stated as a hypothesis rather than a conclusion.** The synthetic corpus is Polish and German with diacritics and long multi-word entities; its 0.5B gain was +11.6 points on Polish against +2.2 on English. CORD is short English receipts (140 characters mean) whose fields are mostly numeric. The plausible reading is that the constraint helps where copying is *hard* — diacritics, long entities, non-Latin-1 scripts — and has nothing to contribute on short numeric fields, where models already copy reliably.
+
+This explanation was formed **after** seeing the CORD result, not before. It fits both corpora, but a post-hoc account that fits is weak evidence; §6 records the test that would settle it.
+
+### 4.6 What is still not evaluated
 
 The numbers above are a **first-pass result on a synthetic corpus and one model family**, and should be read as such:
 
