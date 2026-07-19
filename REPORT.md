@@ -256,7 +256,46 @@ Of 36 hallucinations under prompting, 8 became correct and **28 became grounded-
 | German | 38.8% | 59.2% | 61.2% | +2.0 |
 | **Polish** | 19.2% | 26.9% | **38.5%** | **+11.6** |
 
-The constraint helps most exactly where the model is weakest. That is the *shape* of the §6 Q2 hypothesis — value inversely proportional to model reliability — observed along the difficulty axis rather than the model-size axis.
+The constraint helps most exactly where the model is weakest. That is the *shape* of the §6 Q2 hypothesis — value inversely proportional to model reliability — observed along the difficulty axis. The size axis is measured directly below.
+
+**The size ladder (Q2).** The same 177 trials across Qwen2.5 at 0.5B, 1.5B, 3B and 7B, all MLX-native bf16 so precision is uniform and quantisation cannot be confounded with size.
+
+| Model | naive | prompted | **constrained** | Δ over prompted | McNemar (fixes / breaks) |
+|---|---|---|---|---|---|
+| 0.5B | 40.1% | 50.3% | **55.8%** | **+5.4** | 8 / 0, p = 0.0078 |
+| 1.5B | 78.9% | 78.2% | 78.2% | 0.0 | **0 / 0** |
+| 3B | 76.9% | 81.6% | 81.6% | 0.0 | **0 / 0** |
+| 7B | 80.3% | 91.2% | **91.2%** | **0.0** | **0 / 0** |
+
+**The benefit does not decay with scale — it falls off a cliff.** At 1.5B and above there is not a single discordant pair in 147 trials: the constrained arm reproduces the prompted arm's exact-match outcome on *every* trial. The constraint is still active (it removes hallucinations at every size, below), but it no longer changes any answer the model would otherwise have got right or wrong.
+
+The mechanism is visible in what happens to the hallucinations it removes:
+
+| Model | hallucinated → **exact** | hallucinated → misselected |
+|---|---|---|
+| 0.5B | **8** | 28 |
+| 1.5B | 0 | 2 |
+| 3B | 0 | 8 |
+| 7B | 0 | 2 |
+
+Only at 0.5B does constraining ever *rescue* an answer. From 1.5B up, every hallucination it eliminates becomes a misselection instead — the constraint's remaining effect on accuracy is to convert errors a downstream substring check would have caught into errors it cannot.
+
+**Abstention reverses at 7B (Q3).** The absent-field results do not follow the same pattern, and this is the most surprising finding in the study:
+
+| Model | arm | Correct abstention | Spurious, grounded | Spurious, invented |
+|---|---|---|---|---|
+| 0.5B | prompted | 0.0% | 53.3% | 46.7% |
+| 0.5B | constrained | 0.0% | 100.0% | 0.0% |
+| 3B | prompted | 0.0% | 43.3% | 56.7% |
+| 3B | constrained | 0.0% | 100.0% | 0.0% |
+| **7B** | prompted | **0.0%** | 6.7% | **93.3%** |
+| **7B** | **constrained** | **36.7%** | 63.3% | **0.0%** |
+
+Two things happen as models grow. Unconstrained, they get *worse* at absent fields, not better — invention rises from 46.7% at 0.5B to 93.3% at 7B, and the verbatim prompt does nothing about it (93.3% both arms). A larger model is more confident about supplying an answer like `N/A` or `not specified` that is nowhere in the document.
+
+And under constraint, 7B is the first model that *abstains*: 0% → **36.7%**. The plausible mechanism is that the model wants to emit a "not present" phrase, the constraint masks every such phrase out because none of them occur in the source, and the only remaining way to express "nothing here" is the stop token — which §2.4 deliberately leaves reachable. The constraint does not teach abstention; it removes the fluent alternatives to it.
+
+*Assessment.* The constraint's value does not vanish with scale, it **migrates**. Below 1.5B it buys exact-match accuracy. At 7B it buys nothing on accuracy and instead buys the one thing prompting completely fails at — not inventing a value for a field that isn't there.
 
 ### 4.4 The binding was broken, and only a live model could show it
 
@@ -266,12 +305,12 @@ This is worth recording because of what did *not* catch it. The differential tes
 
 ### 4.5 What is still not evaluated
 
-The numbers above are a **first-pass result on one small model and a synthetic corpus**, and should be read as such:
+The numbers above are a **first-pass result on a synthetic corpus and one model family**, and should be read as such:
 
-- **One model.** Q2 asks how the benefit scales with model size; the ladder (1.5B, 3B, 7B) has not been run. The language gradient is suggestive, not a substitute.
-- **Synthetic documents.** The corpus was authored for this benchmark. Its record-like shape limits the coupling risk — fields are lifted, not paraphrased — but does not eliminate it. Replication on a human-annotated set (CORD, FUNSD, SROIE, or a clinical corpus) is required before these numbers carry weight.
-- **Underpowered for small effects.** 147 present trials detects the effects reported above; it would not reliably detect a 2–3 point difference.
-- **One prompt per arm.** No sensitivity analysis over instruction phrasing, and the prompted arm is a single reasonable phrasing rather than a tuned one.
+- **Synthetic documents.** The corpus was authored for this benchmark. Its record-like shape limits the coupling risk — fields are lifted, not paraphrased — but does not eliminate it. Replication on a human-annotated set (CORD, FUNSD, SROIE, or a clinical corpus) is required before these numbers carry weight. This is the single most important gap.
+- **One model family.** The ladder is Qwen2.5 throughout. Whether the 0.5B→1.5B cliff and the 7B abstention reversal are properties of scale or of this family's training is unresolved; a second family (Llama, Gemma, Phi) would separate them.
+- **Underpowered for small effects.** 147 present and 30 absent trials detect the effects reported above. The 0/0 discordant-pair results at 1.5B and up are genuinely zero rather than merely non-significant, so those are strong — but the 36.7% abstention figure rests on 30 trials and has a wide interval.
+- **One prompt per arm.** No sensitivity analysis over instruction phrasing. This matters most for the 7B absent-field result, where prompting failed completely (93.3% invented); a better-tuned abstention instruction might close some of the gap the constraint is currently credited with.
 
 ## 5. Limitations
 
@@ -293,11 +332,17 @@ The numbers above are a **first-pass result on one small model and a synthetic c
 
 The prototype establishes feasibility, and §3 establishes that feasibility was never in doubt — the mechanism is known and shipped. What §3 could not find is any published evaluation of this constraint as a faithfulness intervention for structured extraction. The open questions are therefore empirical, and they are the contribution a thesis would make.
 
-**Q1 — Does constraint help or hurt accuracy? Preliminary answer: it helps, and it never hurts, but it fixes less than it relocates.** §4.3 finds the constraint strictly dominant over prompting on exact match (8 fixes, 0 breaks, p = 0.0078) — the interesting half of the original worry, that constraining might force a confused model into a confidently wrong real substring, is *confirmed but not at the expense of correct answers*: of 36 hallucinations, 8 were rescued and 28 became misselections. Open: whether this holds on human-annotated corpora, at larger model sizes, and under prompt variation (§4.5).
+**Q1 — Does constraint help or hurt accuracy? Answered: it helps at 0.5B, and is exactly neutral above.** It never hurts — across all four model sizes the constrained arm broke zero answers the prompted arm got right. But it only *helps* at the smallest size (+5.4 points, 8 fixes / 0 breaks, p = 0.0078). From 1.5B up there is not one discordant pair in 147 trials. The original worry — that constraining might force a confused model into a confidently wrong real substring — is confirmed as the dominant effect: of 36 hallucinations at 0.5B, 8 were rescued and 28 relocated; at every larger size the rescue count is zero and every removed hallucination becomes a misselection.
 
-**Q2 — How does the benefit scale with model size?** Hypothesis unchanged: constraint is most valuable for *small* models, which corrupt verbatim copying most often, and asymptotically less valuable as models grow reliable. §4.3 supplies indirect support along the difficulty axis — the gain over prompting is +2.2 points on English and +11.6 on Polish, i.e. largest exactly where the model is least reliable. The direct test is the size ladder (1.5B, 3B, 7B), which the harness supports via `--models` and which has not been run. If it holds, it makes small local models viable for high-stakes extraction, which is the deployment claim worth having.
+**Q2 — How does the benefit scale with model size? Answered, and the shape is sharper than the hypothesis.** The hypothesis said "asymptotically less valuable as models grow reliable" — a decay. The measurement says a **cliff**: +5.4 points at 0.5B, then exactly 0.0 at 1.5B, 3B and 7B alike. The practical reading of §6 as originally written — that this makes small local models viable for high-stakes extraction — survives only in a narrow form: it applies to sub-1B models, and only for accuracy. Anything from 1.5B up gets no accuracy benefit whatsoever.
 
-**Q3 — Does the constraint improve or degrade abstention? Preliminary answer: neither, because the model never abstains at all.** Correct abstention was **0% in all three arms** across 30 absent fields — the always-available stop token was never taken. Worse, the constraint moved every spurious answer from invented to grounded, so the errors that remain are exactly the ones a verbatim check cannot detect (§5). On this evidence the abstention design of §2.4 is *sound but inert*: it makes the empty span expressible without making it reachable in practice. Whether that is a property of 0.5B models, of the prompt, or of the constraint's collapsed decision space is the open question, and it is now the most practically urgent one — a field-extraction system that cannot say "absent" is not deployable regardless of its accuracy on present fields.
+**Q3 — Does the constraint improve or degrade abstention? Answered, and it reverses with scale. This is the most consequential finding.** At 0.5B, 1.5B and 3B correct abstention is **0% in every arm** — the always-reachable stop token is never taken, and the constraint merely converts invented spurious answers into grounded ones. That was the basis for the earlier reading of §2.4 as *sound but inert*, and it was wrong at scale.
+
+At 7B, constraining takes abstention from **0% to 36.7%**. Unconstrained, larger models are *worse* on absent fields, not better: invention climbs to 93.3%, and the verbatim prompt does not move it at all. The constraint appears to work by elimination — it masks out every "not present" phrase, because none of them occur in the source, leaving the stop token as the only expressible way to say nothing.
+
+That inverts the practical conclusion. The constraint's value does not disappear with scale, it **migrates from accuracy to abstention** — and abstention is the harder problem, the one prompting failed at completely, and the one that decides whether a field-extraction system is deployable at all.
+
+**Q3a — Is the abstention effect real, or an artifact of one weak prompt?** The most urgent follow-up. The 7B prompted arm invented a value 93.3% of the time despite an explicit instruction to return nothing; a better-tuned abstention prompt might recover much of the 36.7%. Until that is tested, the honest claim is that the constraint beats *this* prompt, not that it beats prompting.
 
 **Q4 — Composition with schema constraints.** Extending to whole structured records requires intersecting verbatim and grammar constraints (§5). This is where the method becomes practically deployable — but it is no longer an open engineering problem: llguidance composes a substring primitive inside a Lark grammar today (§3.4). The useful version of Q4 is therefore empirical rather than architectural — whether a decoder under *both* constraints simultaneously degrades, and how often the intersection empties and stalls it — and the sensible path is to build on that stack rather than reimplement it.
 
