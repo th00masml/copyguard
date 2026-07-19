@@ -2,42 +2,13 @@
 
 from __future__ import annotations
 
-import json
-import os
-
 import mlx.core as mx
 
 from .constraint import CopySpan, VocabTrie
+from .vocab import decoded_vocab  # re-exported: `from copyguard.decoder import ...` still works
 
-_CACHE_DIR = os.path.join(os.path.dirname(__file__), "..", ".vocab_cache")
+__all__ = ["CopyGuard", "copy_field", "decoded_vocab"]
 
-
-def decoded_vocab(tokenizer, model_id: str) -> dict[int, str]:
-    """Map every token id to the literal string it emits.
-
-    Decoding the whole vocabulary one id at a time is slow (tens of seconds), so the
-    result is cached per model. Going through `decode` rather than reading the raw
-    vocab matters: it resolves byte-level BPE artifacts (the Ġ/Ċ markers) into the
-    actual characters the model will produce.
-    """
-    os.makedirs(_CACHE_DIR, exist_ok=True)
-    path = os.path.join(_CACHE_DIR, model_id.replace("/", "__") + ".json")
-    if os.path.exists(path):
-        with open(path) as f:
-            return {int(k): v for k, v in json.load(f).items()}
-
-    size = tokenizer.vocab_size
-    out = {}
-    for i in range(size):
-        try:
-            s = tokenizer.decode([i])
-        except Exception:
-            continue
-        if s:
-            out[i] = s
-    with open(path, "w") as f:
-        json.dump(out, f)
-    return out
 
 
 class CopyGuard:

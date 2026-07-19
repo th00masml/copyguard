@@ -24,6 +24,7 @@ dependencies = []
 # it is pure Python over strings, so it can be ported to any inference stack.
 # Only the MLX logits-processor binding needs a runtime.
 mlx = ["mlx>=0.20", "mlx-lm>=0.20"]
+hf = ["torch>=2.2", "transformers>=4.40", "accelerate>=0.30"]
 bench = ["transformers>=4.40"]
 dev = ["pytest>=7.0"]
 

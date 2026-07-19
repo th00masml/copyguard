@@ -5,6 +5,8 @@
 # Everything below is needed only for the MLX binding, the benchmarks, or the notebooks.
 
 # --- MLX binding (copyguard/decoder.py) -- Apple silicon only ---
+# Off Apple silicon these two will not install. Use the CUDA/CPU path instead:
+#     pip install -e ".[hf,bench,dev]"
 mlx>=0.20
 mlx-lm>=0.20
 

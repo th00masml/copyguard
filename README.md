@@ -58,11 +58,14 @@ Or install only what you need:
 ```bash
 pip install -e .            # core constraint, zero dependencies
 pip install -e ".[mlx]"     # + MLX logits-processor binding (Apple silicon)
+pip install -e ".[hf]"      # + transformers binding (CUDA / CPU)
 pip install -e ".[bench]"   # + benchmarks (needs a tokenizer)
 pip install -e ".[dev]"     # + pytest
 ```
 
-The core constraint is pure Python over strings and has **no dependencies**, so it ports to any inference stack that exposes a logits hook (vLLM, HF `transformers`, llama.cpp). Only the binding in `decoder.py` is MLX-specific.
+The core constraint is pure Python over strings and has **no dependencies**, so it ports to any inference stack that exposes a logits hook. Two bindings ship: `decoder.py` (MLX, Apple silicon) and `decoder_hf.py` (transformers, CUDA/CPU). Select with `--backend {mlx,hf}` in the extraction benchmark.
+
+The two backends pass a logits processor different things — transformers sends the full `input_ids`, mlx_lm sends `[last prompt token] + generated-so-far` — so both bindings measure their baseline on the first call rather than deriving it from prompt length. **Results from the two are not interchangeable:** greedy decoding is deterministic within a backend, but CUDA and Metal kernels reduce in different orders and can flip a near-tied token, so a ladder re-run on the other backend must be regenerated rather than appended to.
 
 ## Usage
 
@@ -102,10 +105,13 @@ Stop tokens are never masked. The model can always end the field, so when the re
 ```
 copyguard/
   constraint.py   VocabTrie + CopySpan — the method, dependency-free
-  decoder.py      MLX logits-processor binding
+  vocab.py        decoded-vocabulary construction, backend-neutral
+  decoder.py      MLX logits-processor binding (Apple silicon)
+  decoder_hf.py   transformers binding (CUDA / CPU)
 tests/
   test_constraint.py   8 tests  — trie matching, span state, abstention
   test_decoder.py      11 tests — masking, token replay, stop-token handling
+  test_decoder_hf.py   9 tests  — the same contract under transformers
 benchmarks/
   bench_constraint.py  differential correctness + selectivity/latency
   bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained

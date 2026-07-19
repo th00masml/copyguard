@@ -38,12 +38,23 @@ from validate_fixture import FIXTURE, resolve
 # MLX-native bf16 rather than the `Qwen/...` HF repos: uniform precision keeps size
 # from being confounded with quantisation, and mlx_lm's on-the-fly HF conversion
 # holds source and destination at once, which sends a 7B load into swap on 32GB.
-LADDER = [
-    "mlx-community/Qwen2.5-0.5B-Instruct-bf16",
-    "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
-    "mlx-community/Qwen2.5-3B-Instruct-bf16",
-    "mlx-community/Qwen2.5-7B-Instruct-bf16",
-]
+LADDER = {
+    # MLX cannot read HF safetensors without converting them at load time, which
+    # holds source and destination at once and swaps on a 32GB machine at 7B.
+    "mlx": [
+        "mlx-community/Qwen2.5-0.5B-Instruct-bf16",
+        "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
+        "mlx-community/Qwen2.5-3B-Instruct-bf16",
+        "mlx-community/Qwen2.5-7B-Instruct-bf16",
+    ],
+    # transformers cannot read the mlx-community repos: same weights, MLX layout.
+    "hf": [
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "Qwen/Qwen2.5-3B-Instruct",
+        "Qwen/Qwen2.5-7B-Instruct",
+    ],
+}
 
 ABSTAIN = "If the document does not contain this field, reply with nothing at all."
 VERBATIM = (
@@ -84,9 +95,37 @@ def humanize(field_name: str) -> str:
     return field_name.replace("_", " ")
 
 
+def generate_field_hf(model, tokenizer, decoded, vocab, source, instruction,
+                      constrained: bool, max_tokens: int) -> str:
+    """One field extraction under transformers. Greedy; the processor is the variable."""
+    from transformers import LogitsProcessorList
+
+    from copyguard.decoder_hf import CopyGuardHF
+
+    messages = [{"role": "user", "content": f"{instruction}\n\n---\n{source}\n---"}]
+    prompt = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, return_tensors="pt"
+    ).to(model.device)
+    eos = tokenizer.eos_token_id
+    stop_ids = set(eos if isinstance(eos, (list, tuple)) else [eos])
+
+    processors = None
+    if constrained:
+        processors = LogitsProcessorList(
+            [CopyGuardHF(source, vocab, decoded, stop_ids)]
+        )
+
+    out = model.generate(
+        prompt, max_new_tokens=max_tokens, do_sample=False, num_beams=1,
+        logits_processor=processors, pad_token_id=tokenizer.eos_token_id,
+    )
+    ids = [t for t in out[0, prompt.shape[1]:].tolist() if t not in stop_ids]
+    return tokenizer.decode(ids).strip() if ids else ""
+
+
 def generate_field(model, tokenizer, decoded, vocab, source, instruction,
                    constrained: bool, max_tokens: int) -> str:
-    """One field extraction. Greedy decoding; the only variable is the logits processor."""
+    """One field extraction under MLX. Greedy; the processor is the variable."""
     import mlx.core as mx
     from mlx_lm.generate import generate_step
     from mlx_lm.sample_utils import make_sampler
@@ -149,18 +188,31 @@ def classify(output: str, trial: dict, source: str) -> str:
     return "spurious_grounded" if out in source else "spurious_invented"
 
 
+def load_backend(model_id: str, backend: str):
+    """Return (model, tokenizer, generate_fn) for the requested backend."""
+    if backend == "mlx":
+        from mlx_lm import load
+        model, tokenizer = load(model_id)
+        return model, tokenizer, generate_field
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, dtype="bfloat16", device_map="auto"
+    )
+    model.eval()
+    return model, tokenizer, generate_field_hf
+
+
 def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
               max_tokens: int, verbose: bool, position: str = "",
-              arms: list[str] | None = None) -> list[dict]:
-    from mlx_lm import load
-
-    from copyguard.decoder import decoded_vocab
+              arms: list[str] | None = None, backend: str = "mlx") -> list[dict]:
+    from copyguard.vocab import decoded_vocab
 
     tty = sys.stdout.isatty()
     print(f"\n=== {model_id} {position} ===")
     t0 = time.perf_counter()
-    model, tokenizer = load(model_id)
-    print(f"  loaded in {time.perf_counter() - t0:.1f}s")
+    model, tokenizer, generate = load_backend(model_id, backend)
+    print(f"  loaded in {time.perf_counter() - t0:.1f}s  [{backend}]")
 
     decoded = decoded_vocab(tokenizer, model_id)
     vocab = VocabTrie(decoded)
@@ -172,7 +224,7 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
         for i, trial in enumerate(trials, 1):
             source = texts[trial["doc"]]
             instruction = ARMS[arm](humanize(trial["field"]))
-            out = generate_field(
+            out = generate(
                 model, tokenizer, decoded, vocab, source, instruction,
                 constrained=(arm == "constrained"), max_tokens=max_tokens,
             )
@@ -287,8 +339,10 @@ def write_results(path: str, trials: list[dict], records: list[dict]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="+", default=LADDER[:1],
-                    help=f"model ids; ladder is {LADDER}")
+    ap.add_argument("--backend", choices=("mlx", "hf"), default="mlx",
+                    help="mlx (Apple silicon) or hf (CUDA/CPU via transformers)")
+    ap.add_argument("--models", nargs="+",
+                    help="model ids; defaults to the first rung of the backend's ladder")
     ap.add_argument("--limit", type=int, help="first N trials only (smoke test)")
     ap.add_argument("--max-tokens", type=int, default=64)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results_extraction.json"))
@@ -299,6 +353,8 @@ def main() -> int:
                     help="merge into an existing --out file, replacing only the "
                          "models named in --models (lets one model be re-run alone)")
     args = ap.parse_args()
+    if not args.models:
+        args.models = LADDER[args.backend][:1]
 
     with open(FIXTURE, encoding="utf-8") as f:
         fixture = json.load(f)
@@ -316,6 +372,7 @@ def main() -> int:
           f"({sum(t['present'] for t in trials)} present, "
           f"{sum(not t['present'] for t in trials)} absent)")
     print(f"arms    : {', '.join(ARM_ORDER)}   (greedy, temp=0)")
+    print(f"backend : {args.backend}")
     print(f"models  : {', '.join(args.models)}")
 
     records = []
@@ -333,7 +390,7 @@ def main() -> int:
     for n, model_id in enumerate(args.models, 1):
         pos = f"[model {n}/{len(args.models)}]" if len(args.models) > 1 else ""
         records += run_model(model_id, trials, texts, args.max_tokens,
-                             not args.quiet, pos, args.arms)
+                             not args.quiet, pos, args.arms, args.backend)
         write_results(args.out, trials, records)
         print(f"  checkpoint -> {os.path.relpath(args.out)} ({len(records)} records)")
 
