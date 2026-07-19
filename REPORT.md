@@ -295,7 +295,22 @@ Two things happen as models grow. Unconstrained, they get *worse* at absent fiel
 
 And under constraint, 7B is the first model that *abstains*: 0% → **36.7%**. The plausible mechanism is that the model wants to emit a "not present" phrase, the constraint masks every such phrase out because none of them occur in the source, and the only remaining way to express "nothing here" is the stop token — which §2.4 deliberately leaves reachable. The constraint does not teach abstention; it removes the fluent alternatives to it.
 
-*Assessment.* The constraint's value does not vanish with scale, it **migrates**. Below 1.5B it buys exact-match accuracy. At 7B it buys nothing on accuracy and instead buys the one thing prompting completely fails at — not inventing a value for a field that isn't there.
+**Q3a — the control, which refutes the obvious reading of that result.** The comparison above is only evidence for the constraint if a *competent* abstention prompt also fails. It does not. A fourth arm, unconstrained, with a hardened instruction that names the placeholder strings models actually reach for (`N/A`, `none`, `not specified`, `unknown`, `-`, `not found`) and states the empty output as a positive instruction rather than a conditional:
+
+| 7B, arm | Correct abstention | Spurious, invented | Exact match (present fields) |
+|---|---|---|---|
+| prompted | 0.0% | 93.3% | 91.2% |
+| **abstain-tuned** | **60.0%** | 23.3% | **87.8%** |
+| constrained | 36.7% | **0.0%** | 91.2% |
+
+**The prompt beats the constraint on abstention, 60.0% against 36.7%.** The earlier framing of this section — that the constraint buys the one thing prompting fails at — was wrong, and it was wrong because it was measured against a weak instruction rather than against prompting.
+
+What survives the control is a genuine trade with no dominant option:
+
+- **Only the constraint reaches 0% invention**, and it does so at *no cost* to present-field accuracy (91.2%, identical to the prompted arm).
+- **The tuned prompt abstains more often but keeps inventing** — 23.3% of absent fields still get a fabricated value — and it **costs 3.4 points of present-field accuracy** (91.2% → 87.8%), because an instruction forceful enough to buy abstention also makes the model withhold values that are genuinely there.
+
+*Assessment.* The constraint's value does not vanish with scale, it **narrows to its guarantee**. Below 1.5B it buys exact-match accuracy. At 7B it buys neither accuracy nor the highest abstention rate; what it uniquely buys is the elimination of invention, for free. Whether that is worth having depends entirely on whether the downstream consumer can detect a fabricated value — which is the same question §5 raises about misselection, and it has no general answer.
 
 ### 4.4 The binding was broken, and only a live model could show it
 
@@ -340,9 +355,13 @@ The prototype establishes feasibility, and §3 establishes that feasibility was 
 
 At 7B, constraining takes abstention from **0% to 36.7%**. Unconstrained, larger models are *worse* on absent fields, not better: invention climbs to 93.3%, and the verbatim prompt does not move it at all. The constraint appears to work by elimination — it masks out every "not present" phrase, because none of them occur in the source, leaving the stop token as the only expressible way to say nothing.
 
-That inverts the practical conclusion. The constraint's value does not disappear with scale, it **migrates from accuracy to abstention** — and abstention is the harder problem, the one prompting failed at completely, and the one that decides whether a field-extraction system is deployable at all.
+**Q3a — Is that effect real, or an artifact of one weak prompt? Answered: substantially an artifact, and this refutes the obvious reading of Q3.** A hardened abstention prompt, unconstrained, reaches **60.0%** correct abstention against the constraint's 36.7%. Prompting can buy abstention; the instruction it was measured against simply was not trying.
 
-**Q3a — Is the abstention effect real, or an artifact of one weak prompt?** The most urgent follow-up. The 7B prompted arm invented a value 93.3% of the time despite an explicit instruction to return nothing; a better-tuned abstention prompt might recover much of the 36.7%. Until that is tested, the honest claim is that the constraint beats *this* prompt, not that it beats prompting.
+The corrected claim is narrower and has no dominant option. Only the constraint reaches **0% invention**, and uniquely it costs nothing on present fields (91.2%, identical to prompted). The tuned prompt abstains more but still fabricates a value for 23.3% of absent fields, and pays **3.4 points of present-field accuracy** for it — an instruction forceful enough to buy silence also silences answers that exist.
+
+So the honest formulation is not "the constraint solves abstention". It is: *the constraint is the only intervention that makes invention impossible rather than merely rarer, and it is free; every prompting route to comparable abstention trades accuracy for it and still leaves invention on the table.* Whether that trade is worth taking depends on whether a fabricated value is detectable downstream — the same unresolved question §5 raises about misselection.
+
+**Q3b — Does the two combine?** Untested and the obvious next step: the hardened abstention prompt *plus* the constraint. If abstention behaviour is driven by the prompt and invention by the mask, the combination should reach ~60% abstention at 0% invention with the accuracy penalty unresolved. Nothing in the design predicts they interfere, but nothing measured says they compose either.
 
 **Q4 — Composition with schema constraints.** Extending to whole structured records requires intersecting verbatim and grammar constraints (§5). This is where the method becomes practically deployable — but it is no longer an open engineering problem: llguidance composes a substring primitive inside a Lark grammar today (§3.4). The useful version of Q4 is therefore empirical rather than architectural — whether a decoder under *both* constraints simultaneously degrades, and how often the intersection empties and stalls it — and the sensible path is to build on that stack rather than reimplement it.
 

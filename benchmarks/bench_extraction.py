@@ -3,15 +3,22 @@
 This is the experiment §4.3 of REPORT.md says has not been run. It measures what the
 constraint benchmark cannot: whether a *constrained model selects the right span*.
 
-Three arms, identical decoding (greedy, temp=0) except for the intervention:
+Four arms, identical decoding (greedy, temp=0) except for the intervention:
 
-  naive       plain instruction, unconstrained decoding
-  prompted    + "copy exactly, do not paraphrase or reformat"
-  constrained + the same verbatim prompt, plus CopyGuard masking the logits
+  naive         plain instruction, unconstrained decoding
+  prompted      + "copy exactly, do not paraphrase or reformat"
+  constrained   the same verbatim prompt, plus CopyGuard masking the logits
+  abstain-tuned unconstrained, with a hardened absent-field instruction (Q3a)
 
 Arms 2 and 3 share a prompt on purpose. naive->prompted isolates what prompting buys;
 prompted->constrained isolates what the constraint buys *on top of* prompting, which is
 the only comparison that speaks to the research claim.
+
+Arm 4 is the control for that claim on absent fields. Reporting "the constraint
+abstains where prompting does not" is only meaningful if a competent abstention
+prompt also fails; otherwise the comparison was against a strawman. It is scored on
+present fields too, because an instruction forceful enough to buy abstention can also
+make the model withhold values that are genuinely there.
 
 Outcomes per trial (present fields):
 
@@ -80,7 +87,29 @@ ARMS = {
     ),
 }
 ARMS["constrained"] = ARMS["prompted"]  # same prompt; the constraint is the variable
-ARM_ORDER = ["naive", "prompted", "constrained"]
+
+# Q3a. At 7B the constrained arm abstains correctly 36.7% of the time while the
+# prompted arm abstains 0% and invents a value 93.7% of the time. That gap is only
+# evidence for the constraint if a competent abstention prompt cannot close it --
+# otherwise the finding is "the constraint beats one weak instruction".
+#
+# This arm is the strongest unconstrained abstention prompt worth writing: it names
+# the placeholder strings models actually reach for, and states the empty output as
+# a positive instruction rather than a conditional. It must be scored on present
+# fields too -- an instruction this forceful can buy abstention by making the model
+# withhold values that are genuinely there.
+ABSTAIN_STRICT = (
+    "This field may be absent from the document. Do not guess, and do not write a "
+    "placeholder such as \"N/A\", \"none\", \"not specified\", \"unknown\", \"-\", or "
+    "\"not found\". If the value does not appear literally in the document, output "
+    "nothing at all: no words, no punctuation, an empty response."
+)
+ARMS["abstain-tuned"] = lambda field: (
+    f"Extract the {field} from the document below. Reply with the value only.\n"
+    f"{VERBATIM}\n{ABSTAIN_STRICT}"
+)
+
+ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned"]
 
 
 def humanize(field_name: str) -> str:
@@ -160,7 +189,8 @@ def classify(output: str, trial: dict, source: str) -> str:
 
 
 def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
-              max_tokens: int, verbose: bool, position: str = "") -> list[dict]:
+              max_tokens: int, verbose: bool, position: str = "",
+              arms: list[str] | None = None) -> list[dict]:
     from mlx_lm import load
 
     from copyguard.decoder import decoded_vocab
@@ -176,7 +206,7 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
     print(f"  vocab {len(decoded)} tokens, trie built")
 
     records = []
-    for arm in ARM_ORDER:
+    for arm in (arms or ARM_ORDER):
         t0 = time.perf_counter()
         for i, trial in enumerate(trials, 1):
             source = texts[trial["doc"]]
@@ -307,6 +337,8 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=64)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results_extraction.json"))
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--arms", nargs="+", choices=list(ARMS),
+                    help="run only these arms (default: all)")
     ap.add_argument("--append", action="store_true",
                     help="merge into an existing --out file, replacing only the "
                          "models named in --models (lets one model be re-run alone)")
@@ -334,8 +366,9 @@ def main() -> int:
     if args.append and os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as f:
             prior = json.load(f).get("records", [])
-        rerun = set(args.models)
-        records = [r for r in prior if r["model"] not in rerun]
+        arms_run = set(args.arms or ARM_ORDER)
+        rerun = {(m, a) for m in args.models for a in arms_run}
+        records = [r for r in prior if (r["model"], r["arm"]) not in rerun]
         kept = sorted({r["model"] for r in records})
         print(f"append  : carried {len(records)} records from {len(kept)} model(s)")
         for m in kept:
@@ -344,7 +377,7 @@ def main() -> int:
     for n, model_id in enumerate(args.models, 1):
         pos = f"[model {n}/{len(args.models)}]" if len(args.models) > 1 else ""
         records += run_model(model_id, trials, texts, args.max_tokens,
-                             not args.quiet, pos)
+                             not args.quiet, pos, args.arms)
         write_results(args.out, trials, records)
         print(f"  checkpoint -> {os.path.relpath(args.out)} ({len(records)} records)")
 

@@ -23,7 +23,8 @@ import os
 import sys
 
 DEFAULT = os.path.join(os.path.dirname(__file__), "results_extraction.json")
-ARM_ORDER = ["naive", "prompted", "constrained"]
+ARM_ORDER = ["naive", "prompted", "constrained", "abstain-tuned"]
+CORE = ["naive", "prompted", "constrained"]
 
 
 def mcnemar_exact(b01: int, b10: int) -> float:
@@ -80,15 +81,19 @@ def main() -> int:
     print(f"{'model':<10} {'n':>4}  {'naive':>8} {'prompted':>9} {'constrained':>12}  {'Δ vs prompted':>14}")
     for m in models:
         arms = data[m]
-        if not all(a in arms for a in ARM_ORDER):
+        if not all(a in arms for a in CORE):
             continue
         keys = [k for k, r in arms["naive"].items() if r["present"]]
         rates = []
-        for a in ARM_ORDER:
+        for a in CORE:
             hit = sum(arms[a][k]["outcome"] == "exact" for k in keys)
             rates.append(hit / len(keys))
+        extra = ""
+        if "abstain-tuned" in arms:
+            t = sum(arms["abstain-tuned"][k]["outcome"] == "exact" for k in keys) / len(keys)
+            extra = f"   abstain-tuned {t:.1%}"
         print(f"{short(m):<10} {len(keys):>4}  {rates[0]:>7.1%} {rates[1]:>9.1%} "
-              f"{rates[2]:>12.1%}  {rates[2]-rates[1]:>+13.1%}")
+              f"{rates[2]:>12.1%}  {rates[2]-rates[1]:>+13.1%}{extra}")
 
     print()
     print("=" * 76)
@@ -97,7 +102,7 @@ def main() -> int:
     print(f"{'model':<10} {'fixes':>6} {'breaks':>7} {'p':>9}   verdict")
     for m in models:
         arms = data[m]
-        if not all(a in arms for a in ARM_ORDER):
+        if not all(a in arms for a in CORE):
             continue
         keys = [k for k, r in arms["naive"].items() if r["present"]]
         ex = lambda a, k: arms[a][k]["outcome"] == "exact"
@@ -115,7 +120,7 @@ def main() -> int:
           f"{'halluc->exact':>14} {'halluc->missel':>15}")
     for m in models:
         arms = data[m]
-        if not all(a in arms for a in ARM_ORDER):
+        if not all(a in arms for a in CORE):
             continue
         keys = [k for k, r in arms["naive"].items() if r["present"]]
         c = collections.Counter(arms["constrained"][k]["outcome"] for k in keys)
@@ -144,6 +149,27 @@ def main() -> int:
             n = len(keys)
             print(f"{short(m):<10} {a:<12} {c['correct']/n:>7.1%} "
                   f"{c['spurious_grounded']/n:>10.1%} {c['spurious_invented']/n:>9.1%}")
+
+    q3a = [m for m in models if "abstain-tuned" in data[m]]
+    if q3a:
+        print()
+        print("=" * 76)
+        print("Q3a -- can a hardened prompt buy abstention without the constraint?")
+        print("=" * 76)
+        print(f"{'model':<10} {'arm':<14} {'correct':>8} {'spur-grnd':>10} {'spur-inv':>9}"
+              f"   {'exact (present)':>16}")
+        for m in q3a:
+            arms = data[m]
+            for a in ("prompted", "abstain-tuned", "constrained"):
+                if a not in arms:
+                    continue
+                ab = [k for k, r in arms[a].items() if not r["present"]]
+                pr = [k for k, r in arms[a].items() if r["present"]]
+                c = collections.Counter(arms[a][k]["outcome"] for k in ab)
+                ex = sum(arms[a][k]["outcome"] == "exact" for k in pr) / len(pr)
+                print(f"{short(m):<10} {a:<14} {c['correct']/len(ab):>7.1%} "
+                      f"{c['spurious_grounded']/len(ab):>10.1%} "
+                      f"{c['spurious_invented']/len(ab):>9.1%}   {ex:>15.1%}")
 
     print()
     print("=" * 76)
