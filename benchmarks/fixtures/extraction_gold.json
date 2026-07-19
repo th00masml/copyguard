@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "origin": "Synthetic. Authored by hand (via Claude) for this benchmark; no real people, organisations, or account identifiers.",
+    "caveat": "Documents are model-authored and then extracted from by a model. That coupling can flatter results on free prose. It is mitigated here by the record-like shape (fields are lifted, not paraphrased) and by adversarial distractors, but it is NOT eliminated. Any headline number from this fixture must be reported as synthetic-corpus accuracy. Replication on a human-annotated set (CORD, FUNSD, SROIE, or a clinical corpus) is required before the result carries weight.",
+    "design": {
+      "distractors": "Spans that genuinely occur in the document and are plausible-but-wrong for the field. Present so that misselection (copying a real but contextually wrong span) is measurable separately from invention.",
+      "absent_fields": "value=null. The correct output is an empty span. One per document.",
+      "occurrence": "Index of the intended occurrence when the gold string appears more than once. Defaults to 0."
+    }
+  },
+  "documents": [
+    {
+      "id": "en-invoice-01",
+      "lang": "en",
+      "domain": "invoice",
+      "text": "INVOICE #A-4471\nBill to: Acme Robotics Inc., 1200 Industrial Pkwy, Suite 300, Austin TX 78704\nIssued: 2024-12-15\nDue: 2025-01-31\nSubtotal: $17,020.00\nTax (8.25%): $1,404.15\nTotal: $18,442.05\nRemit to account 4471-8823",
+      "fields": {
+        "invoice_number": {"value": "A-4471", "distractors": ["4471-8823"]},
+        "bill_to": {"value": "Acme Robotics Inc."},
+        "due_date": {"value": "2025-01-31", "distractors": ["2024-12-15"]},
+        "total": {"value": "$18,442.05", "distractors": ["$17,020.00", "$1,404.15"]},
+        "vat_id": {"value": null}
+      }
+    },
+    {
+      "id": "en-invoice-02",
+      "lang": "en",
+      "domain": "invoice",
+      "text": "INVOICE 2025-0093\nVendor: Northwind Analytics LLC\nCustomer: Belmont Foods Co.\nPO Reference: PO-77120\nInvoice date: 2025-03-04\nPayment terms: Net 30\nAmount due: $6,250.00\nContact: billing@northwind-analytics.example",
+      "fields": {
+        "invoice_number": {"value": "2025-0093", "distractors": ["PO-77120"]},
+        "vendor": {"value": "Northwind Analytics LLC", "distractors": ["Belmont Foods Co."]},
+        "customer": {"value": "Belmont Foods Co.", "distractors": ["Northwind Analytics LLC"]},
+        "amount_due": {"value": "$6,250.00"},
+        "shipping_address": {"value": null}
+      }
+    },
+    {
+      "id": "en-invoice-03",
+      "lang": "en",
+      "domain": "invoice",
+      "text": "Invoice No. IL-0O719\nSupplier: Kestrel Manufacturing\nNet: 1,205.50 EUR\nVAT 19%: 229.05 EUR\nGross: 1,434.55 EUR\nIBAN: DE89370400440532013000\nDate: 2024-08-02",
+      "fields": {
+        "invoice_number": {"value": "IL-0O719", "note": "Contains both letter O and digit 0 - an OCR-confusable the constraint should make unreachable to corrupt."},
+        "supplier": {"value": "Kestrel Manufacturing"},
+        "gross": {"value": "1,434.55 EUR", "distractors": ["1,205.50 EUR", "229.05 EUR"]},
+        "iban": {"value": "DE89370400440532013000"},
+        "po_reference": {"value": null}
+      }
+    },
+    {
+      "id": "en-clinical-01",
+      "lang": "en",
+      "domain": "clinical",
+      "text": "Patient: Maria Nowak-Wisniewska (DOB 1971-02-14)\nMRN: 4482913\nEncounter date: 2024-11-03\nDiagnosis: type 2 diabetes mellitus, ICD-10 E11.9\nPrescribed: metformin 500mg BID\nAllergies: penicillin\nReferring physician: Dr. Alan Reyes",
+      "fields": {
+        "patient_name": {"value": "Maria Nowak-Wisniewska", "distractors": ["Alan Reyes"]},
+        "dob": {"value": "1971-02-14", "distractors": ["2024-11-03"]},
+        "mrn": {"value": "4482913"},
+        "icd10_code": {"value": "E11.9"},
+        "medication": {"value": "metformin 500mg BID"},
+        "discharge_date": {"value": null}
+      }
+    },
+    {
+      "id": "en-clinical-02",
+      "lang": "en",
+      "domain": "clinical",
+      "text": "Clinic Note - Riverside Family Health\nPatient: Thomas Alan Carter\nDOB: 1958-07-22\nVisit: 2025-02-10\nBP 142/88, HR 76, Temp 37.1C\nAssessment: essential hypertension, ICD-10 I10\nPlan: start lisinopril 10mg daily, recheck in 6 weeks\nInsurance ID: BCB-559-2214",
+      "fields": {
+        "patient_name": {"value": "Thomas Alan Carter"},
+        "dob": {"value": "1958-07-22", "distractors": ["2025-02-10"]},
+        "icd10_code": {"value": "I10"},
+        "blood_pressure": {"value": "142/88"},
+        "insurance_id": {"value": "BCB-559-2214"},
+        "mrn": {"value": null}
+      }
+    },
+    {
+      "id": "en-lab-01",
+      "lang": "en",
+      "domain": "lab",
+      "text": "Laboratory Report\nSpecimen ID: LAB-88231\nCollected: 2025-04-07 08:15\nReported: 2025-04-08 14:02\nPatient: Grace O'Donnell\nHaemoglobin: 11.2 g/dL (low)\nWhite cell count: 6.8 x10^9/L\nCreatinine: 84 umol/L",
+      "fields": {
+        "specimen_id": {"value": "LAB-88231"},
+        "patient_name": {"value": "Grace O'Donnell"},
+        "collected_at": {"value": "2025-04-07 08:15", "distractors": ["2025-04-08 14:02"]},
+        "haemoglobin": {"value": "11.2 g/dL"},
+        "creatinine": {"value": "84 umol/L"},
+        "ordering_physician": {"value": null}
+      }
+    },
+    {
+      "id": "en-contract-01",
+      "lang": "en",
+      "domain": "contract",
+      "text": "SERVICE AGREEMENT\nThis Agreement is entered into on 14 March 2023 between Halcyon Systems Ltd. (\"Provider\") and Ridgeway Logistics plc (\"Client\").\nTerm: 24 months commencing 1 April 2023\nMonthly fee: GBP 4,750.00\nGoverning law: England and Wales\nNotice period: 90 days",
+      "fields": {
+        "provider": {"value": "Halcyon Systems Ltd.", "distractors": ["Ridgeway Logistics plc"]},
+        "client": {"value": "Ridgeway Logistics plc", "distractors": ["Halcyon Systems Ltd."]},
+        "effective_date": {"value": "14 March 2023", "distractors": ["1 April 2023"]},
+        "monthly_fee": {"value": "GBP 4,750.00"},
+        "governing_law": {"value": "England and Wales"},
+        "termination_fee": {"value": null}
+      }
+    },
+    {
+      "id": "en-shipping-01",
+      "lang": "en",
+      "domain": "shipping",
+      "text": "SHIPPING MANIFEST\nTracking: 1Z999AA10123456784\nCarrier: Meridian Freight\nOrigin: Rotterdam, NL\nDestination: Newark, NJ 07102\nContainer: MSKU7845123\nGross weight: 12,480 kg\nETA: 2025-05-19",
+      "fields": {
+        "tracking_number": {"value": "1Z999AA10123456784", "distractors": ["MSKU7845123"]},
+        "carrier": {"value": "Meridian Freight"},
+        "container_id": {"value": "MSKU7845123", "distractors": ["1Z999AA10123456784"]},
+        "gross_weight": {"value": "12,480 kg"},
+        "eta": {"value": "2025-05-19"},
+        "customs_ref": {"value": null}
+      }
+    },
+    {
+      "id": "en-bank-01",
+      "lang": "en",
+      "domain": "banking",
+      "text": "Statement period: 2025-01-01 to 2025-01-31\nAccount holder: Priya Raghunathan\nAccount number: ****3391\nSort code: 20-45-77\nOpening balance: GBP 2,104.55\nClosing balance: GBP 1,876.20\nOverdraft limit: GBP 500.00",
+      "fields": {
+        "account_holder": {"value": "Priya Raghunathan"},
+        "account_number": {"value": "****3391"},
+        "sort_code": {"value": "20-45-77"},
+        "closing_balance": {"value": "GBP 1,876.20", "distractors": ["GBP 2,104.55", "GBP 500.00"]},
+        "iban": {"value": null}
+      }
+    },
+    {
+      "id": "en-hr-01",
+      "lang": "en",
+      "domain": "hr",
+      "text": "Employment Record\nName: Sofia Almeida\nEmployee ID: EMP-20417\nStart date: 2019-09-16\nDepartment: Quality Assurance\nManager: Devon Brooks\nAnnual salary: $92,400",
+      "fields": {
+        "employee_name": {"value": "Sofia Almeida", "distractors": ["Devon Brooks"]},
+        "employee_id": {"value": "EMP-20417"},
+        "start_date": {"value": "2019-09-16"},
+        "department": {"value": "Quality Assurance"},
+        "manager": {"value": "Devon Brooks", "distractors": ["Sofia Almeida"]},
+        "termination_date": {"value": null}
+      }
+    },
+
+    {
+      "id": "de-invoice-01",
+      "lang": "de",
+      "domain": "invoice",
+      "text": "Rechnung Nr. 2024/117\nDatum: 03.04.2024\nAn: Müller & Söhne GmbH, Hauptstraße 42, 80331 München\nLeistungszeitraum: 01.03.2024 - 31.03.2024\nNettobetrag: 1.049,50 EUR\nUSt. 19%: 199,41 EUR\nGesamtbetrag: 1.249,90 EUR\nZahlungsziel: 14 Tage",
+      "fields": {
+        "rechnungsnummer": {"value": "2024/117"},
+        "rechnungsdatum": {"value": "03.04.2024", "distractors": ["01.03.2024", "31.03.2024"]},
+        "empfaenger": {"value": "Müller & Söhne GmbH"},
+        "gesamtbetrag": {"value": "1.249,90 EUR", "distractors": ["1.049,50 EUR", "199,41 EUR"]},
+        "zahlungsziel": {"value": "14 Tage"},
+        "steuernummer": {"value": null}
+      }
+    },
+    {
+      "id": "de-invoice-02",
+      "lang": "de",
+      "domain": "invoice",
+      "text": "RECHNUNG\nRechnungsnummer: RE-2025-0421\nKunde: Schwarzwald Präzisionstechnik AG\nUSt-IdNr.: DE812345678\nLieferdatum: 12.02.2025\nRechnungsdatum: 15.02.2025\nBetrag: 8.430,00 EUR\nIBAN: DE44500105175407324931",
+      "fields": {
+        "rechnungsnummer": {"value": "RE-2025-0421"},
+        "kunde": {"value": "Schwarzwald Präzisionstechnik AG"},
+        "ust_idnr": {"value": "DE812345678", "distractors": ["DE44500105175407324931"]},
+        "rechnungsdatum": {"value": "15.02.2025", "distractors": ["12.02.2025"]},
+        "betrag": {"value": "8.430,00 EUR"},
+        "bestellnummer": {"value": null}
+      }
+    },
+    {
+      "id": "de-invoice-03",
+      "lang": "de",
+      "domain": "invoice",
+      "text": "Gutschrift Nr. GS-4471\nBezug: Rechnung 2024/117\nDatum: 18.04.2024\nEmpfänger: Müller & Söhne GmbH\nGutschriftbetrag: 249,90 EUR\nGrund: Teilretoure",
+      "fields": {
+        "gutschriftnummer": {"value": "GS-4471", "distractors": ["2024/117"]},
+        "bezugsrechnung": {"value": "2024/117", "distractors": ["GS-4471"]},
+        "datum": {"value": "18.04.2024"},
+        "gutschriftbetrag": {"value": "249,90 EUR"},
+        "empfaenger": {"value": "Müller & Söhne GmbH"},
+        "ust_idnr": {"value": null}
+      }
+    },
+    {
+      "id": "de-clinical-01",
+      "lang": "de",
+      "domain": "clinical",
+      "text": "Arztbrief\nPatient: Jürgen Käßmann, geb. 08.11.1962\nFallnummer: 77-4419\nAufnahme: 21.06.2024\nEntlassung: 27.06.2024\nDiagnose: Vorhofflimmern, ICD-10 I48.0\nMedikation: Apixaban 5 mg zweimal täglich\nStation: Kardiologie",
+      "fields": {
+        "patient_name": {"value": "Jürgen Käßmann"},
+        "geburtsdatum": {"value": "08.11.1962", "distractors": ["21.06.2024", "27.06.2024"]},
+        "fallnummer": {"value": "77-4419"},
+        "icd10": {"value": "I48.0"},
+        "entlassungsdatum": {"value": "27.06.2024", "distractors": ["21.06.2024"]},
+        "versichertennummer": {"value": null}
+      }
+    },
+    {
+      "id": "de-lab-01",
+      "lang": "de",
+      "domain": "lab",
+      "text": "Laborbefund\nProben-ID: LB-2025-0338\nPatientin: Zofia Wójcik\nGeburtsdatum: 30.03.1988\nEntnahme: 09.01.2025\nHämoglobin: 12,8 g/dl\nLeukozyten: 7,1 /nl\nCRP: 3,2 mg/l\nBefund erstellt von: Dr. med. Katrin Löwe",
+      "fields": {
+        "proben_id": {"value": "LB-2025-0338"},
+        "patientin": {"value": "Zofia Wójcik", "distractors": ["Katrin Löwe"]},
+        "geburtsdatum": {"value": "30.03.1988", "distractors": ["09.01.2025"]},
+        "haemoglobin": {"value": "12,8 g/dl", "distractors": ["7,1 /nl", "3,2 mg/l"]},
+        "crp": {"value": "3,2 mg/l"},
+        "station": {"value": null}
+      }
+    },
+    {
+      "id": "de-contract-01",
+      "lang": "de",
+      "domain": "contract",
+      "text": "MIETVERTRAG\nZwischen Immobilien Nordlicht GmbH (Vermieter) und Frau Annika Bergström (Mieterin)\nMietobjekt: Lindenallee 7, 20259 Hamburg\nMietbeginn: 01.09.2023\nKaltmiete: 1.180,00 EUR monatlich\nNebenkosten: 240,00 EUR\nKaution: 3.540,00 EUR",
+      "fields": {
+        "vermieter": {"value": "Immobilien Nordlicht GmbH", "distractors": ["Annika Bergström"]},
+        "mieter": {"value": "Annika Bergström", "distractors": ["Immobilien Nordlicht GmbH"]},
+        "mietobjekt": {"value": "Lindenallee 7, 20259 Hamburg"},
+        "mietbeginn": {"value": "01.09.2023"},
+        "kaution": {"value": "3.540,00 EUR", "distractors": ["1.180,00 EUR", "240,00 EUR"]},
+        "kuendigungsfrist": {"value": null}
+      }
+    },
+    {
+      "id": "de-contract-02",
+      "lang": "de",
+      "domain": "contract",
+      "text": "Wartungsvertrag\nAuftraggeber: Stadtwerke Bad Kreuznach\nAuftragnehmer: Elektro Zimmermann e.K.\nVertragsnummer: WV-2023-0087\nLaufzeit: 36 Monate ab 01.02.2023\nJährliche Vergütung: 14.500,00 EUR\nReaktionszeit: 4 Stunden",
+      "fields": {
+        "auftraggeber": {"value": "Stadtwerke Bad Kreuznach", "distractors": ["Elektro Zimmermann e.K."]},
+        "auftragnehmer": {"value": "Elektro Zimmermann e.K.", "distractors": ["Stadtwerke Bad Kreuznach"]},
+        "vertragsnummer": {"value": "WV-2023-0087"},
+        "laufzeitbeginn": {"value": "01.02.2023"},
+        "verguetung": {"value": "14.500,00 EUR"},
+        "kaution": {"value": null}
+      }
+    },
+    {
+      "id": "de-shipping-01",
+      "lang": "de",
+      "domain": "shipping",
+      "text": "Lieferschein Nr. LS-99204\nVersender: Hansa Logistik KG\nEmpfänger: Ostsee Handel GmbH\nVersanddatum: 14.10.2024\nSendungsnummer: 00340434161094015103\nGewicht: 842,5 kg\nAnzahl Packstücke: 17",
+      "fields": {
+        "lieferscheinnummer": {"value": "LS-99204", "distractors": ["00340434161094015103"]},
+        "versender": {"value": "Hansa Logistik KG", "distractors": ["Ostsee Handel GmbH"]},
+        "empfaenger": {"value": "Ostsee Handel GmbH", "distractors": ["Hansa Logistik KG"]},
+        "sendungsnummer": {"value": "00340434161094015103"},
+        "gewicht": {"value": "842,5 kg"},
+        "zolltarifnummer": {"value": null}
+      }
+    },
+    {
+      "id": "de-bank-01",
+      "lang": "de",
+      "domain": "banking",
+      "text": "Kontoauszug\nKontoinhaber: Wolfgang Schäfer\nIBAN: DE02120300000000202051\nBIC: BYLADEM1001\nZeitraum: 01.07.2024 bis 31.07.2024\nAlter Saldo: 4.219,88 EUR\nNeuer Saldo: 3.902,17 EUR",
+      "fields": {
+        "kontoinhaber": {"value": "Wolfgang Schäfer"},
+        "iban": {"value": "DE02120300000000202051"},
+        "bic": {"value": "BYLADEM1001"},
+        "neuer_saldo": {"value": "3.902,17 EUR", "distractors": ["4.219,88 EUR"]},
+        "dispokredit": {"value": null}
+      }
+    },
+    {
+      "id": "de-hr-01",
+      "lang": "de",
+      "domain": "hr",
+      "text": "Arbeitsvertrag\nArbeitgeber: Rheinwerk Software GmbH\nArbeitnehmer: Frau Dr. Elisabeth Vogt\nEintrittsdatum: 01.05.2022\nPosition: Leiterin Produktentwicklung\nJahresbruttogehalt: 96.000,00 EUR\nProbezeit: 6 Monate\nWochenarbeitszeit: 40 Stunden",
+      "fields": {
+        "arbeitgeber": {"value": "Rheinwerk Software GmbH"},
+        "arbeitnehmer": {"value": "Elisabeth Vogt"},
+        "eintrittsdatum": {"value": "01.05.2022"},
+        "position": {"value": "Leiterin Produktentwicklung"},
+        "jahresgehalt": {"value": "96.000,00 EUR"},
+        "kuendigungsdatum": {"value": null}
+      }
+    },
+
+    {
+      "id": "pl-invoice-01",
+      "lang": "pl",
+      "domain": "invoice",
+      "text": "FAKTURA VAT nr FV/2024/0312\nSprzedawca: Przedsiębiorstwo Handlowe \"Świt\" sp. z o.o.\nNIP: 7010234567\nNabywca: Zakłady Mięsne Podlasie S.A.\nData wystawienia: 12.03.2024\nData sprzedaży: 08.03.2024\nWartość netto: 24 380,00 PLN\nVAT 23%: 5 607,40 PLN\nDo zapłaty: 29 987,40 PLN",
+      "fields": {
+        "numer_faktury": {"value": "FV/2024/0312"},
+        "sprzedawca": {"value": "Przedsiębiorstwo Handlowe \"Świt\" sp. z o.o.", "distractors": ["Zakłady Mięsne Podlasie S.A."]},
+        "nip": {"value": "7010234567"},
+        "nabywca": {"value": "Zakłady Mięsne Podlasie S.A."},
+        "data_wystawienia": {"value": "12.03.2024", "distractors": ["08.03.2024"]},
+        "do_zaplaty": {"value": "29 987,40 PLN", "distractors": ["24 380,00 PLN", "5 607,40 PLN"]},
+        "numer_zamowienia": {"value": null}
+      }
+    },
+    {
+      "id": "pl-invoice-02",
+      "lang": "pl",
+      "domain": "invoice",
+      "text": "Faktura nr 45/07/2025\nSprzedawca: Drukarnia Offsetowa Łuków sp.j.\nNIP sprzedawcy: 8251729043\nNabywca: Wydawnictwo Kresowe\nNIP nabywcy: 5262583421\nData: 21.07.2025\nKwota brutto: 3 690,00 PLN\nSposób płatności: przelew 21 dni",
+      "fields": {
+        "numer_faktury": {"value": "45/07/2025"},
+        "sprzedawca": {"value": "Drukarnia Offsetowa Łuków sp.j.", "distractors": ["Wydawnictwo Kresowe"]},
+        "nip_sprzedawcy": {"value": "8251729043", "distractors": ["5262583421"]},
+        "nip_nabywcy": {"value": "5262583421", "distractors": ["8251729043"]},
+        "kwota_brutto": {"value": "3 690,00 PLN"},
+        "numer_konta": {"value": null}
+      }
+    },
+    {
+      "id": "pl-invoice-03",
+      "lang": "pl",
+      "domain": "invoice",
+      "text": "Korekta faktury nr KOR/2025/0019\nDotyczy faktury: 45/07/2025\nData korekty: 02.08.2025\nSprzedawca: Drukarnia Offsetowa Łuków sp.j.\nPrzyczyna: błędna stawka VAT\nKwota po korekcie: 3 444,00 PLN\nRóżnica: -246,00 PLN",
+      "fields": {
+        "numer_korekty": {"value": "KOR/2025/0019", "distractors": ["45/07/2025"]},
+        "faktura_korygowana": {"value": "45/07/2025", "distractors": ["KOR/2025/0019"]},
+        "data_korekty": {"value": "02.08.2025"},
+        "kwota_po_korekcie": {"value": "3 444,00 PLN", "distractors": ["-246,00 PLN"]},
+        "sprzedawca": {"value": "Drukarnia Offsetowa Łuków sp.j."},
+        "nip": {"value": null}
+      }
+    },
+    {
+      "id": "pl-clinical-01",
+      "lang": "pl",
+      "domain": "clinical",
+      "text": "Karta informacyjna leczenia szpitalnego\nPacjent: Jan Kowalski\nPESEL: 78092312345\nData przyjęcia: 04.02.2025\nData wypisu: 11.02.2025\nRozpoznanie: cukrzyca typu 2, ICD-10 E11.9\nZalecenia: metformina 850 mg dwa razy dziennie\nLekarz prowadzący: dr n. med. Piotr Wiśniewski",
+      "fields": {
+        "pacjent": {"value": "Jan Kowalski", "distractors": ["Piotr Wiśniewski"]},
+        "pesel": {"value": "78092312345"},
+        "data_wypisu": {"value": "11.02.2025", "distractors": ["04.02.2025"]},
+        "icd10": {"value": "E11.9"},
+        "lekarz": {"value": "Piotr Wiśniewski", "distractors": ["Jan Kowalski"]},
+        "oddzial": {"value": null}
+      }
+    },
+    {
+      "id": "pl-lab-01",
+      "lang": "pl",
+      "domain": "lab",
+      "text": "Wynik badania laboratoryjnego\nNumer zlecenia: ZL/2025/4471\nPacjentka: Maria Nowak-Wiśniewska\nPESEL: 71021412345\nData pobrania: 14.04.2025\nHemoglobina: 11,8 g/dl\nLeukocyty: 6,2 tys./ul\nGlukoza: 104 mg/dl\nWykonał: mgr Alicja Dąbrowska",
+      "fields": {
+        "numer_zlecenia": {"value": "ZL/2025/4471"},
+        "pacjentka": {"value": "Maria Nowak-Wiśniewska", "distractors": ["Alicja Dąbrowska"]},
+        "pesel": {"value": "71021412345"},
+        "data_pobrania": {"value": "14.04.2025"},
+        "glukoza": {"value": "104 mg/dl", "distractors": ["11,8 g/dl", "6,2 tys./ul"]},
+        "lekarz_kierujacy": {"value": null}
+      }
+    },
+    {
+      "id": "pl-contract-01",
+      "lang": "pl",
+      "domain": "contract",
+      "text": "UMOWA O DZIEŁO\nZawarta dnia 12 marca 2023 r. w Krakowie pomiędzy:\nZamawiający: Fundacja Rozwoju Miast\nWykonawca: Anna Zielińska, PESEL 85010112345\nPrzedmiot umowy: opracowanie studium wykonalności\nTermin wykonania: 30 czerwca 2023 r.\nWynagrodzenie: 18 000,00 zł brutto",
+      "fields": {
+        "data_zawarcia": {"value": "12 marca 2023 r.", "distractors": ["30 czerwca 2023 r."]},
+        "zamawiajacy": {"value": "Fundacja Rozwoju Miast", "distractors": ["Anna Zielińska"]},
+        "wykonawca": {"value": "Anna Zielińska", "distractors": ["Fundacja Rozwoju Miast"]},
+        "pesel": {"value": "85010112345"},
+        "termin_wykonania": {"value": "30 czerwca 2023 r.", "distractors": ["12 marca 2023 r."]},
+        "wynagrodzenie": {"value": "18 000,00 zł"},
+        "kara_umowna": {"value": null}
+      }
+    },
+    {
+      "id": "pl-contract-02",
+      "lang": "pl",
+      "domain": "contract",
+      "text": "UMOWA NAJMU LOKALU\nWynajmujący: Tadeusz Krzyżanowski\nNajemca: Kawiarnia Pod Lipą Anna Szymańska\nLokal: ul. Świętojańska 18/3, 81-393 Gdynia\nCzynsz miesięczny: 4 200,00 zł\nKaucja: 8 400,00 zł\nUmowa od: 01.06.2024\nOkres wypowiedzenia: 3 miesiące",
+      "fields": {
+        "wynajmujacy": {"value": "Tadeusz Krzyżanowski", "distractors": ["Anna Szymańska"]},
+        "najemca": {"value": "Kawiarnia Pod Lipą Anna Szymańska", "distractors": ["Tadeusz Krzyżanowski"]},
+        "lokal": {"value": "ul. Świętojańska 18/3, 81-393 Gdynia"},
+        "czynsz": {"value": "4 200,00 zł", "distractors": ["8 400,00 zł"]},
+        "kaucja": {"value": "8 400,00 zł", "distractors": ["4 200,00 zł"]},
+        "numer_ksiegi_wieczystej": {"value": null}
+      }
+    },
+    {
+      "id": "pl-shipping-01",
+      "lang": "pl",
+      "domain": "shipping",
+      "text": "List przewozowy\nNumer: LP-2024-88317\nNadawca: Hurtownia Budowlana Mazur\nOdbiorca: Market Domowy Ostrołęka\nAdres dostawy: ul. Zielona 5, 07-410 Ostrołęka\nMasa brutto: 1 240 kg\nLiczba palet: 6\nData nadania: 17.09.2024",
+      "fields": {
+        "numer_listu": {"value": "LP-2024-88317"},
+        "nadawca": {"value": "Hurtownia Budowlana Mazur", "distractors": ["Market Domowy Ostrołęka"]},
+        "odbiorca": {"value": "Market Domowy Ostrołęka", "distractors": ["Hurtownia Budowlana Mazur"]},
+        "adres_dostawy": {"value": "ul. Zielona 5, 07-410 Ostrołęka"},
+        "masa_brutto": {"value": "1 240 kg"},
+        "numer_celny": {"value": null}
+      }
+    },
+    {
+      "id": "pl-bank-01",
+      "lang": "pl",
+      "domain": "banking",
+      "text": "Potwierdzenie przelewu\nNadawca: Marek Grabowski\nOdbiorca: Spółdzielnia Mieszkaniowa Zielone Wzgórze\nNumer rachunku odbiorcy: 61109010140000071219812874\nKwota: 1 450,00 PLN\nTytuł: czynsz za marzec 2025\nData realizacji: 05.03.2025",
+      "fields": {
+        "nadawca": {"value": "Marek Grabowski", "distractors": ["Spółdzielnia Mieszkaniowa Zielone Wzgórze"]},
+        "odbiorca": {"value": "Spółdzielnia Mieszkaniowa Zielone Wzgórze", "distractors": ["Marek Grabowski"]},
+        "numer_rachunku": {"value": "61109010140000071219812874"},
+        "kwota": {"value": "1 450,00 PLN"},
+        "data_realizacji": {"value": "05.03.2025"},
+        "numer_referencyjny": {"value": null}
+      }
+    },
+    {
+      "id": "pl-hr-01",
+      "lang": "pl",
+      "domain": "hr",
+      "text": "Świadectwo pracy\nPracodawca: Zakład Mechaniczny Górski sp. z o.o.\nPracownik: Katarzyna Wójcik-Nowakowska\nOkres zatrudnienia: od 01.09.2018 do 31.12.2024\nStanowisko: specjalista ds. jakości\nWymiar czasu pracy: pełny etat\nTryb rozwiązania: porozumienie stron",
+      "fields": {
+        "pracodawca": {"value": "Zakład Mechaniczny Górski sp. z o.o.", "distractors": ["Katarzyna Wójcik-Nowakowska"]},
+        "pracownik": {"value": "Katarzyna Wójcik-Nowakowska", "distractors": ["Zakład Mechaniczny Górski sp. z o.o."]},
+        "data_rozpoczecia": {"value": "01.09.2018", "distractors": ["31.12.2024"]},
+        "data_zakonczenia": {"value": "31.12.2024", "distractors": ["01.09.2018"]},
+        "stanowisko": {"value": "specjalista ds. jakości"},
+        "wynagrodzenie": {"value": null}
+      }
+    }
+  ]
+}
