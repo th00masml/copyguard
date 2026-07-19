@@ -43,10 +43,21 @@ def decoded_vocab(tokenizer, model_id: str) -> dict[int, str]:
 class CopyGuard:
     """Logits processor that confines generation to substrings of `source`.
 
-    mlx_lm hands the processor every token generated so far; we replay whatever is
-    new into the span, then mask the vocabulary down to tokens that keep the span
-    literal. Stop tokens stay unmasked so the model can always end the field --
-    that escape hatch is what lets it abstain instead of padding with noise.
+    On each step mlx_lm hands the processor the tokens it has produced so far; we
+    replay whatever is new into the span, then mask the vocabulary down to tokens
+    that keep the span literal. Stop tokens stay unmasked so the model can always
+    end the field -- that escape hatch is what lets it abstain instead of padding
+    with noise.
+
+    The baseline is measured, not assumed. mlx_lm passes `[last prompt token] +
+    generated-so-far`, not the full prompt, so a processor that computes its offset
+    from `len(prompt)` never advances the span: every step then reports the
+    empty-span allowed set, and the guarantee silently weakens from "output is a
+    contiguous substring" to "output is a *concatenation* of substrings". That is a
+    real bug this class shipped with, invisible to both the differential benchmark
+    (which never touches the binding) and the unit tests (which encoded the same
+    wrong contract). Taking the first call's width as the baseline is correct under
+    either convention.
     """
 
     def __init__(
@@ -55,17 +66,20 @@ class CopyGuard:
         vocab: VocabTrie,
         decoded: dict[int, str],
         stop_ids: set[int],
-        prompt_len: int,
         case_insensitive: bool = False,
     ):
         self.span = CopySpan(source, vocab, case_insensitive)
         self.decoded = decoded
         self.stop_ids = stop_ids
-        self.prompt_len = prompt_len
-        self._seen = prompt_len
+        self._base: int | None = None
+        self._seen = 0
 
     def __call__(self, tokens: mx.array, logits: mx.array) -> mx.array:
         n = tokens.size
+        if self._base is None:
+            # Whatever context is present before we have generated anything belongs
+            # to the prompt, not to the span.
+            self._base = self._seen = n
         # Replay tokens generated since the last call into the span.
         if n > self._seen:
             new = tokens[self._seen : n].tolist()
@@ -108,9 +122,7 @@ def copy_field(
     prompt_arr = mx.array(prompt)
 
     stop_ids = set(tokenizer.eos_token_ids or [tokenizer.eos_token_id])
-    guard = CopyGuard(
-        source, vocab, decoded, stop_ids, len(prompt), case_insensitive
-    )
+    guard = CopyGuard(source, vocab, decoded, stop_ids, case_insensitive)
 
     pieces = []
     for tok, _ in generate_step(
