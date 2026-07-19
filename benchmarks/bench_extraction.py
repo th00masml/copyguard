@@ -51,11 +51,17 @@ from validate_fixture import FIXTURE, resolve
 
 # The size ladder for Q2 (does the benefit shrink as models get reliable?).
 # Only the first is run by default -- the rest are multi-GB downloads, opt in explicitly.
+#
+# MLX-native bf16 builds, not the `Qwen/...` HF repos. Two reasons. Uniform precision
+# across the ladder keeps Q2 clean: a quantised top end would confound quantisation
+# with size. And mlx_lm converts HF safetensors to MLX format at load time, holding
+# source and destination simultaneously -- roughly 2x the model in memory, which on a
+# 32GB machine sends the 7B load into swap and never returns.
 LADDER = [
-    "Qwen/Qwen2.5-0.5B-Instruct",
-    "Qwen/Qwen2.5-1.5B-Instruct",
-    "Qwen/Qwen2.5-3B-Instruct",
-    "Qwen/Qwen2.5-7B-Instruct",
+    "mlx-community/Qwen2.5-0.5B-Instruct-bf16",
+    "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
+    "mlx-community/Qwen2.5-3B-Instruct-bf16",
+    "mlx-community/Qwen2.5-7B-Instruct-bf16",
 ]
 
 ABSTAIN = "If the document does not contain this field, reply with nothing at all."
@@ -121,6 +127,25 @@ def generate_field(model, tokenizer, decoded, vocab, source, instruction,
     return tokenizer.decode(ids).strip() if ids else ""
 
 
+def progress(i: int, total: int, label: str, t0: float, tty: bool) -> None:
+    """Per-arm progress with an ETA.
+
+    Falls back to periodic lines when stdout is not a terminal. The background and
+    piped invocations this benchmark is usually run under are not TTYs, and a
+    carriage-return bar written into a pipe produces one unreadable line.
+    """
+    frac = i / total
+    elapsed = time.perf_counter() - t0
+    eta = (elapsed / i) * (total - i) if i else 0.0
+    if tty:
+        filled = int(24 * frac)
+        bar = "#" * filled + "." * (24 - filled)
+        print(f"\r  {label:<30} [{bar}] {i:>4}/{total} {frac:>4.0%}  eta {eta:>4.0f}s",
+              end="", flush=True)
+    elif i % 25 == 0 or i == total:
+        print(f"  {label:<30} {i:>4}/{total} {frac:>4.0%}  eta {eta:>4.0f}s", flush=True)
+
+
 def classify(output: str, trial: dict, source: str) -> str:
     out = output.strip()
     if trial["present"]:
@@ -135,12 +160,13 @@ def classify(output: str, trial: dict, source: str) -> str:
 
 
 def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
-              max_tokens: int, verbose: bool) -> list[dict]:
+              max_tokens: int, verbose: bool, position: str = "") -> list[dict]:
     from mlx_lm import load
 
     from copyguard.decoder import decoded_vocab
 
-    print(f"\n=== {model_id} ===")
+    tty = sys.stdout.isatty()
+    print(f"\n=== {model_id} {position} ===")
     t0 = time.perf_counter()
     model, tokenizer = load(model_id)
     print(f"  loaded in {time.perf_counter() - t0:.1f}s")
@@ -170,10 +196,13 @@ def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
                 # from "found it but did not emit it bare".
                 "contains_gold": bool(trial["present"] and trial["value"] in out),
             })
-            if verbose and i % 25 == 0:
-                print(f"    {arm}: {i}/{len(trials)}")
+            if verbose:
+                progress(i, len(trials), arm, t0, tty)
         dt = time.perf_counter() - t0
-        print(f"  {arm:12} {len(trials)} trials in {dt:.0f}s ({dt/len(trials):.2f}s/trial)")
+        if verbose and tty:
+            print("\r" + " " * 78, end="\r")  # clear the bar before the summary line
+        print(f"  {arm:12} {len(trials)} trials in {dt:.0f}s ({dt/len(trials):.2f}s/trial)",
+              flush=True)
 
     return records
 
@@ -254,6 +283,22 @@ def report(agg: dict) -> bool:
     return ok
 
 
+def write_results(path: str, trials: list[dict], records: list[dict]) -> None:
+    """Persist after every model, not once at the end.
+
+    A run that only writes on completion loses every finished model when the last one
+    fails -- which is exactly what happened here: a 7B load thrashed swap for twenty
+    minutes and took three completed models down with it when killed.
+    """
+    agg = aggregate(records)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(
+            {"trials": len(trials), "arms": ARM_ORDER, "records": records,
+             "aggregate": {f"{m}|{a}": v for (m, a), v in agg.items()}},
+            f, ensure_ascii=False, indent=2,
+        )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=LADDER[:1],
@@ -262,6 +307,9 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=64)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results_extraction.json"))
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--append", action="store_true",
+                    help="merge into an existing --out file, replacing only the "
+                         "models named in --models (lets one model be re-run alone)")
     args = ap.parse_args()
 
     with open(FIXTURE, encoding="utf-8") as f:
@@ -283,19 +331,25 @@ def main() -> int:
     print(f"models  : {', '.join(args.models)}")
 
     records = []
-    for model_id in args.models:
-        records += run_model(model_id, trials, texts, args.max_tokens, not args.quiet)
+    if args.append and os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as f:
+            prior = json.load(f).get("records", [])
+        rerun = set(args.models)
+        records = [r for r in prior if r["model"] not in rerun]
+        kept = sorted({r["model"] for r in records})
+        print(f"append  : carried {len(records)} records from {len(kept)} model(s)")
+        for m in kept:
+            print(f"          {m}")
 
-    agg = aggregate(records)
-    ok = report(agg)
+    for n, model_id in enumerate(args.models, 1):
+        pos = f"[model {n}/{len(args.models)}]" if len(args.models) > 1 else ""
+        records += run_model(model_id, trials, texts, args.max_tokens,
+                             not args.quiet, pos)
+        write_results(args.out, trials, records)
+        print(f"  checkpoint -> {os.path.relpath(args.out)} ({len(records)} records)")
 
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(
-            {"trials": len(trials), "arms": ARM_ORDER, "records": records,
-             "aggregate": {f"{m}|{a}": v for (m, a), v in agg.items()}},
-            f, ensure_ascii=False, indent=2,
-        )
-    print(f"\nper-trial records written to {os.path.relpath(args.out)}")
+    ok = report(aggregate(records))
+    print(f"\nper-trial records in {os.path.relpath(args.out)}")
     return 0 if ok else 1
 
 
