@@ -1,17 +1,4 @@
-"""Empirical validation of the copy constraint against a real subword vocabulary.
-
-Two things are measured, both without model weights -- the constraint is a property
-of the tokenizer vocabulary and the source text, not of the network:
-
-  1. CORRECTNESS (differential test). `CopySpan` maintains its candidate offsets
-     incrementally. We check it against a deliberately naive brute-force reference
-     that recomputes the answer from scratch by rescanning the source at every step.
-     Any divergence is a bug in the incremental logic.
-
-  2. COST AND SELECTIVITY. Trie build time, per-step masking latency, and how far
-     the constraint actually narrows a 151k-token vocabulary. Selectivity is the
-     number that matters for the research claim: if the surviving set were large,
-     the constraint would barely bind.
+"""Differential correctness and selectivity against a real subword vocabulary.
 
 Run:  python benchmarks/bench_constraint.py [--model MODEL_ID] [--trials N]
 """

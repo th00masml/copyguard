@@ -1,8 +1,4 @@
-"""Decoded-vocabulary construction, shared by every backend binding.
-
-Kept out of `decoder.py` because that module imports MLX at load time, which makes
-it unimportable off Apple silicon -- and nothing here depends on a tensor library.
-"""
+"""Decoded-vocabulary construction, shared by every backend binding."""
 
 from __future__ import annotations
 

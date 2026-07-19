@@ -1,13 +1,4 @@
-"""Validate the extraction gold fixture before anything is measured against it.
-
-Gold values are stored as strings and resolved to offsets here, so a hand-typed
-offset cannot drift from the text.
-
-Checks that every present value occurs at its stated occurrence, that declared
-distractors occur and differ from the gold, that absent fields carry no value,
-and that ids are unique. Warns when a value occurs more than once without an
-explicit occurrence -- the model may legally copy either, so an unlabelled
-ambiguity is a scoring bug in waiting.
+"""Check the gold fixture before anything is measured against it.
 
 Run:  python benchmarks/validate_fixture.py [--json] [--show DOC_ID]
 """

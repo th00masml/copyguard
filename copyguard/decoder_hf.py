@@ -1,13 +1,4 @@
-"""Wires CopySpan into a HuggingFace `generate()` loop as a LogitsProcessor.
-
-The CUDA/CPU counterpart to `decoder.py`. All the span logic is shared; only the
-tensor type and the processor contract differ.
-
-transformers passes the full `input_ids` including the prompt; mlx_lm passes only
-`[last prompt token] + generated-so-far`. Both bindings measure the baseline on the
-first call rather than deriving it from prompt length, so the same approach is
-correct under either convention.
-"""
+"""CopySpan as a transformers LogitsProcessor. The MLX counterpart is decoder.py."""
 
 from __future__ import annotations
 
@@ -22,6 +13,11 @@ __all__ = ["CopyGuardHF", "copy_field_hf", "decoded_vocab"]
 
 class CopyGuardHF(LogitsProcessor):
     """Confines generation to substrings of `source`.
+
+    transformers passes the full `input_ids` including the prompt, where mlx_lm
+    passes only `[last prompt token] + generated-so-far`. The baseline is measured
+    on the first call rather than derived from prompt length, which is correct
+    under either convention.
 
     Holds one span, so it serves one sequence. Beam search and
     `num_return_sequences > 1` interleave rows from different hypotheses through a

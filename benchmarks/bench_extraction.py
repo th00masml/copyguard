@@ -1,22 +1,7 @@
-"""End-to-end extraction accuracy: does the constraint help, hurt, or neither?
+"""End-to-end extraction accuracy: naive, prompted, constrained, abstain-tuned,
+constrained-tuned. Arms differ only in the intervention; decoding is greedy.
 
-Four arms, greedy decoding, differing only in the intervention:
-
-  naive          plain instruction
-  prompted       + "copy exactly, do not paraphrase or reformat"
-  constrained    the prompted instruction, plus CopyGuard masking the logits
-  abstain-tuned  unconstrained, hardened absent-field instruction (Q3a control)
-
-Arms 2 and 3 share a prompt, so prompted->constrained isolates the constraint.
-Arm 4 exists because "the constraint abstains where prompting does not" means
-nothing unless a competent abstention prompt also fails.
-
-Present fields score as exact / misselected (a real span, wrong one) /
-hallucinated / abstained; absent fields as correct / spurious_grounded /
-spurious_invented. The constrained arm must show zero hallucinated and zero
-spurious_invented -- those are guarantees, and one nonzero count falsifies §2.1.
-
-Run:  python benchmarks/bench_extraction.py [--models ID ...] [--arms NAME ...]
+Run:  python benchmarks/bench_extraction.py [--backend {mlx,hf}] [--models ID ...]
 """
 
 from __future__ import annotations

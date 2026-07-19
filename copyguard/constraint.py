@@ -1,14 +1,4 @@
-"""Constrained copy decoding: force generated spans to be verbatim substrings of a source.
-
-The core idea: while decoding a field marked `verbatim`, mask the logits down to
-tokens that keep the field a literal substring of the source text. The model still
-chooses *what* to copy; it cannot invent what isn't there.
-
-Works at the character level rather than the token level. A naive token-trie built
-from the source fails because tokenization is context-dependent -- "Kowalski" tokenizes
-differently after a quote than after a space. Matching on decoded strings sidesteps
-this entirely.
-"""
+"""Force a generated span to stay a verbatim substring of a source. See REPORT.md §2."""
 
 from __future__ import annotations
 
@@ -16,8 +6,10 @@ from __future__ import annotations
 class VocabTrie:
     """Character trie over the decoded vocabulary.
 
-    Answers: which token ids match `text` starting at `start`? Walking the trie
-    against the source costs O(longest token) regardless of vocabulary size.
+    Which token ids match `text` at `start`? Costs O(longest token) regardless of
+    vocabulary size. Keyed on decoded strings rather than source tokens because
+    tokenization is context-dependent -- a token-level trie dead-ends on text that
+    demonstrably occurs in the source.
     """
 
     __slots__ = ("_children", "_ids", "_root")
