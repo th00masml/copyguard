@@ -9,8 +9,9 @@ build/
 .pytest_cache/
 .DS_Store
 
-# Credentials and local tooling config. Nothing here has ever been committed --
-# these are a guard against future accidents, not a cleanup.
+# Credentials. Nothing here has ever been committed -- a guard against future
+# accidents, not a cleanup. Editor and tooling artifacts belong in a global
+# excludes file, not in a project's ignore list.
 .env
 .env.*
 !.env.example
@@ -20,12 +21,6 @@ build/
 secrets.*
 credentials.*
 .netrc
-
-# Agent / API tooling
-**/settings.local.json
-.mcp.json
-.aider*
-.cursor/
 *api_key*
 *apikey*
 *_token.txt
