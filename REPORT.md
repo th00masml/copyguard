@@ -433,7 +433,11 @@ The accuracy penalty resolved in the mask's favour. It costs 87.8% → 88.4%, i.
 
 **Q5 — From substring to span-identity.** Addressing the misselection limitation: constrain not merely to *a* substring but to a contextually licensed one, e.g. by conditioning on attention over source positions or by restricting candidate offsets using a retrieval or tagging prior.
 
-**Q6 — Does the constraint help where copying is hard?** The question §4.5 leaves open, and the most informative one remaining. The synthetic corpus gained +11.6 points on Polish against +2.2 on English at 0.5B; CORD, short English receipts with numeric fields, gained nothing at any size. The hypothesis is that the constraint pays off in proportion to how hard the span is to copy — diacritics, long multi-word entities, scripts the tokenizer splits badly — and contributes nothing where models already copy reliably. It was formed after seeing the CORD result, so it needs a corpus chosen in advance: a human-annotated non-English set with diacritics. If the effect appears there, the method is real but narrow; if it does not, the 0.5B result was an artifact of a corpus written for it.
+**Q6 — Does the constraint help where copying is hard? Answered: yes, and the prediction held on a corpus chosen in advance (§4.6).** German XFUND forms — diacritics, long multi-word values, same task shape as CORD — restore the effect CORD failed to reproduce: +3.2 points at 0.5B, 7 fixes and 0 breaks, p = 0.0156, with fixes at every rung rather than CORD's flat nothing. The account §4.5 offered after the fact turned out to be predictive, which is the only thing that redeems a post-hoc explanation.
+
+What this does **not** establish is which property is responsible. XFUND differs from CORD in language, document length and field type simultaneously. FUNSD — English forms of comparable length — would separate language from format, and is the obvious next corpus.
+
+It also sharpens the cost. On hard material the constraint has far more to remove and correspondingly more to relocate: at 0.5B it eliminates 86 hallucinations, of which 7 become correct and 79 become misselections. The benefit and the damage both scale with difficulty, and the damage scales faster.
 
 ## 7. Reproducibility
 
