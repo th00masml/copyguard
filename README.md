@@ -1,0 +1,140 @@
+# CopyGuard
+
+**A decoding-time constraint that makes verbatim extraction a structural guarantee rather than a behaviour we hope for.**
+
+When an LLM extracts a field from a document — a name, an invoice number, a diagnosis code — nothing stops it from producing a *plausible* answer instead of the *correct* one. `Kowalski` becomes `Kowalskl`; an invoice total is silently rounded; a date is normalised into a format that never appeared in the source. Prompting ("copy exactly, do not paraphrase") reduces this but cannot rule it out, and post-hoc validation can only reject a bad answer after it has been generated.
+
+CopyGuard removes the failure mode at its source. While a field marked `verbatim` is being decoded, the logit vector is masked down to exactly those tokens that keep the emitted text a literal substring of the source document. The model still decides *what* to copy and *when to stop*; it becomes structurally incapable of emitting anything the source does not contain.
+
+```
+source:  "Jan Kowalski, ul. Zielona 5"
+emitted: "Kowal"
+                 ↓  vocabulary masked to continuations of "Kowal" in the source
+allowed: "ski"  "s"                    ← the only literal continuations
+blocked: "Kowalskl"  "z"  "ki"  …      ← unreachable, not merely unlikely
+```
+
+## Why character-level, not token-level
+
+The obvious implementation — build a trie over the *tokens* of the source document — does not work. Tokenization is context-dependent: `Kowalski` is segmented differently after a quotation mark than after a space, and byte-level BPE splits diacritics (`ś`, `ü`) across multiple tokens. A token-level trie built from one segmentation of the source will reject valid continuations that arise under another.
+
+CopyGuard therefore matches on **decoded strings**. Every token id is mapped to the literal text it emits, and those strings are inserted into a character trie. Matching walks the trie against the raw source text, so tokenization boundaries stop mattering entirely. The cost is one vocabulary decode per model (cached) and a trie build measured in milliseconds.
+
+## Results
+
+Measured against the full 151,643-token Qwen2.5 vocabulary, on semi-structured documents in English, German and Polish. Reproduce with `python benchmarks/bench_constraint.py`.
+
+| Property | Measurement |
+|---|---|
+| Correctness vs. brute-force reference | **0 mismatches / 658 decode steps** |
+| Vocabulary surviving the mask (anchored span) | **2.1 tokens — 0.001%** of vocabulary |
+| Vocabulary surviving at span start | 154 tokens — 0.10% |
+| Masking latency per decode step | **0.004 ms** mean, 0.025 ms p95 |
+| Trie build (one-off, amortized) | 101 ms |
+
+The correctness figure is a *differential test*: `CopySpan` tracks candidate source offsets incrementally, and is checked at every step against a deliberately naive reference that rescans the source and tests all 151k tokens by direct string comparison. The selectivity figure is the one that carries the research claim — once a span is anchored, roughly two tokens in the entire vocabulary remain legal, so the constraint binds hard rather than nominally.
+
+Masking cost is ~4µs against a forward pass measured in milliseconds, i.e. the constraint is effectively free relative to inference.
+
+## Start here
+
+The two notebooks are the fastest way in — both ship **with outputs already executed**, so
+they can be read without running anything:
+
+| Notebook | What it shows |
+|---|---|
+| [`notebooks/01_how_it_works.ipynb`](notebooks/01_how_it_works.ipynb) | The mechanism on a 13-token toy vocabulary — every step inspectable |
+| [`notebooks/02_at_scale.ipynb`](notebooks/02_at_scale.ipynb) | The same against the real 151,643-token Qwen2.5 vocabulary: correctness, selectivity, cost |
+
+## Install
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt      # everything: tests, benchmarks, notebooks
+```
+
+Or install only what you need:
+
+```bash
+pip install -e .            # core constraint, zero dependencies
+pip install -e ".[mlx]"     # + MLX logits-processor binding (Apple silicon)
+pip install -e ".[bench]"   # + benchmarks (needs a tokenizer)
+pip install -e ".[dev]"     # + pytest
+```
+
+The core constraint is pure Python over strings and has **no dependencies**, so it ports to any inference stack that exposes a logits hook (vLLM, HF `transformers`, llama.cpp). Only the binding in `decoder.py` is MLX-specific.
+
+## Usage
+
+```python
+from copyguard.constraint import VocabTrie, CopySpan
+
+vocab = VocabTrie(decoded_vocab)          # {token_id: decoded_string}
+span  = CopySpan("Jan Kowalski, ul. Zielona 5", vocab)
+
+span.allowed()      # -> set of token ids that keep the span a literal substring
+span.accept("Kow")  # advance state by the chosen token's string
+span.text           # "Kow"
+span.is_valid()     # True
+```
+
+End-to-end with MLX:
+
+```python
+from copyguard.decoder import copy_field, decoded_vocab
+from copyguard.constraint import VocabTrie
+
+decoded = decoded_vocab(tokenizer, "Qwen/Qwen2.5-0.5B-Instruct")
+vocab   = VocabTrie(decoded)
+
+name = copy_field(model, tokenizer, decoded, vocab,
+                  source=document,
+                  instruction="Extract the full name of the person.")
+# `name` is guaranteed to occur verbatim in `document`
+```
+
+### Abstention
+
+Stop tokens are never masked. The model can always end the field, so when the requested information is absent it can return empty rather than being forced to emit *something*. An empty span is treated as valid — it encodes "the model declined to copy", which is the honest answer for a missing field. This matters: a constraint that forced non-empty output would convert hallucination into a different error rather than eliminating it.
+
+## Layout
+
+```
+copyguard/
+  constraint.py   VocabTrie + CopySpan — the method, dependency-free
+  decoder.py      MLX logits-processor binding
+tests/
+  test_constraint.py   7 tests — trie matching, span state, abstention
+  test_decoder.py      8 tests — masking, token replay, stop-token handling
+benchmarks/
+  bench_constraint.py  differential correctness + selectivity/latency
+notebooks/
+  01_how_it_works.ipynb  the mechanism, on a toy vocabulary
+  02_at_scale.ipynb      the same at 151k vocabulary scale
+REPORT.md         technical report: method, evaluation, limitations, research plan
+                  (related-work section pending citation verification)
+requirements.txt  pinned floors for tests, benchmarks and notebooks
+```
+
+Run the tests:
+
+```bash
+python -m pytest              # or: python tests/test_constraint.py
+```
+
+## Status and limitations
+
+This is a **research prototype**. What is and is not established:
+
+- **Verified:** the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above).
+- **Not yet evaluated:** end-to-end extraction accuracy with a live model. No model weights were run in producing the results above, and no accuracy or F1 numbers are claimed.
+- **Known limitation — substring, not span-identity.** The constraint guarantees the output occurs *somewhere* in the source; it does not guarantee the model copied the *contextually correct* occurrence. If a document contains two names, the constraint permits either.
+- **Known limitation — no normalisation.** Fields that legitimately require reformatting (dates to ISO, currency parsing) cannot be produced under a verbatim constraint and must be handled as a separate post-processing stage.
+- **Known limitation — single field per span.** Structured multi-field output requires composing CopyGuard with a schema constraint; the interaction is not yet implemented.
+- The MLX binding assumes the 1-D token array that `mlx_lm.generate_step` passes to logits processors. Batched decoding would need the replay logic revisited.
+
+See `REPORT.md` for the full treatment.
+
+## License
+
+MIT

@@ -1,0 +1,22 @@
+# Runtime dependencies.
+#
+# The core constraint (copyguard/constraint.py) is pure Python over strings and has
+# NO dependencies by design -- it ports to any inference stack exposing a logits hook.
+# Everything below is needed only for the MLX binding, the benchmarks, or the notebooks.
+
+# --- MLX binding (copyguard/decoder.py) -- Apple silicon only ---
+mlx>=0.20
+mlx-lm>=0.20
+
+# --- benchmarks + notebooks: real tokenizer vocabulary ---
+transformers>=4.40
+
+# --- tests ---
+pytest>=7.0
+
+# --- notebooks ---
+jupyter>=1.0
+nbformat>=5.9
+nbconvert>=7.0
+ipykernel>=6.0
+matplotlib>=3.7
