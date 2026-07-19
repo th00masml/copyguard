@@ -16,7 +16,7 @@ blocked: "Kowalskl"  "z"  "ki"  …      ← unreachable, not merely unlikely
 
 ## Why character-level, not token-level
 
-The obvious implementation — build a trie over the *tokens* of the source document — does not work. Tokenization is context-dependent: `Kowalski` is segmented differently after a quotation mark than after a space, and byte-level BPE splits diacritics (`ś`, `ü`) across multiple tokens. A token-level trie built from one segmentation of the source will reject valid continuations that arise under another.
+The obvious implementation — build a trie over the *tokens* of the source document — does not work. Tokenization is context-dependent: `Kowalski` is segmented differently after a quotation mark than after a space, and byte-level BPE splits diacritics — the `ś` in `Wiśniewski`, the `ü` in `Müller` — across multiple tokens wherever the vocabulary has no precomposed token for them. A token-level trie built from one segmentation of the source will reject valid continuations that arise under another.
 
 CopyGuard therefore matches on **decoded strings**. Every token id is mapped to the literal text it emits, and those strings are inserted into a character trie. Matching walks the trie against the raw source text, so tokenization boundaries stop mattering entirely. The cost is one vocabulary decode per model (cached) and a trie build measured in milliseconds.
 
