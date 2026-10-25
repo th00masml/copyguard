@@ -87,7 +87,7 @@ def generate_field_hf(model, tokenizer, decoded, vocab, source, instruction,
 
     messages = [{"role": "user", "content": f"{instruction}\n\n---\n{source}\n---"}]
     prompt = tokenizer.apply_chat_template(
-        messages, add_generation_prompt=True, return_tensors="pt"
+        messages, add_generation_prompt=True, return_tensors="pt", return_dict=False
     ).to(model.device)
     eos = tokenizer.eos_token_id
     stop_ids = set(eos if isinstance(eos, (list, tuple)) else [eos])
@@ -376,3 +376,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
