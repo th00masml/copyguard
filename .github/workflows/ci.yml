@@ -1,0 +1,22 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      # mlx and torch are not installed: test_decoder.py and test_decoder_hf.py skip, the rest runs.
+      - run: python -m pytest -q
+      - run: python benchmarks/validate_fixture.py
+      # exit 1 if any masked output in a cached results file is not verbatim
+      - run: |
+          for f in benchmarks/results_mlx.json benchmarks/results_cord.json benchmarks/results_xfund_de.json benchmarks/results_hf_1.5b.json; do
+            python benchmarks/analyze_extraction.py --results "$f" > /dev/null || exit 1
+          done
+      - run: python benchmarks/analyze_lenient.py > /dev/null

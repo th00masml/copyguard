@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "CopyGuard: verbatim-constrained decoding for faithful information extraction"
+type: software
+authors:
+  - family-names: Nawara
+    given-names: Bartłomiej
+license: MIT
+repository-code: "https://github.com/th00masml/copyguard"
+version: 0.1.0
+date-released: 2026-10-27
