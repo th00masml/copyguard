@@ -22,15 +22,15 @@ CopyGuard therefore matches on decoded strings. Every token id is mapped to the 
 
 ## Results
 
-Measured against the full 151,643-token Qwen2.5 vocabulary, on semi-structured documents in English, German and Polish. Reproduce with `python benchmarks/bench_constraint.py`.
+Measured against the full 151,643-token Qwen2.5 vocabulary, on five semi-structured documents in English, German and Polish. The numbers are the executed outputs committed in `notebooks/02_at_scale.ipynb` (seed 0; 40 walks for correctness, 150 for selectivity); `python benchmarks/bench_constraint.py` re-runs the same checks with 150 walks for both.
 
 | Property | Measurement |
 | --- | --- |
-| Correctness vs. brute-force reference | 0 mismatches / 658 decode steps |
-| Vocabulary surviving the mask (anchored span) | 2.1 tokens, 0.001% of vocabulary |
-| Vocabulary surviving at span start | 154 tokens, 0.10% |
-| Masking latency per decode step | 0.005 ms mean, 0.028 ms p95 |
-| Trie build (one-off, amortised) | 109 ms |
+| Correctness vs. brute-force reference | 0 mismatches / 171 decode steps |
+| Vocabulary surviving the mask (anchored span) | 2.2 tokens mean, 0.001% of vocabulary (median 1, max 36) |
+| Vocabulary surviving at span start | 145.6 tokens, 0.096% |
+| Masking latency per decode step | 0.0046 ms mean, 0.0244 ms p95 |
+| Trie build (one-off, amortised) | 98 ms |
 
 The correctness figure is a differential test. `CopySpan` tracks candidate source offsets incrementally and is checked at every step against a deliberately naive reference that rescans the source and tests all 151k tokens by direct string comparison.
 
@@ -104,14 +104,22 @@ Stop tokens are never masked. The model can always end the field, so when the re
 copyguard/
   constraint.py   VocabTrie + CopySpan, the method, dependency-free
   decoder.py      MLX logits-processor binding
+  decoder_hf.py   transformers (CUDA/CPU) binding
 tests/
   test_constraint.py   8 tests:  trie matching, span state, abstention
-  test_decoder.py      11 tests: masking, token replay, stop-token handling
+  test_decoder.py      11 tests: masking, token replay, stop-token handling (skipped without mlx)
+  test_decoder_hf.py   9 tests:  the same for the transformers binding (skipped without torch)
+  test_results.py      8 tests:  every number REPORT.md §4.3–4.6 quotes, pinned to results_*.json
 benchmarks/
   bench_constraint.py  differential correctness + selectivity/latency
-  bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained
+  bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained (+ tuned arms)
+  analyze_extraction.py  McNemar and per-model tables over a results file
+  analyze_lenient.py   contains-gold scoring, what 'invented' outputs are, hallucination removals
   validate_fixture.py  gold-span invariants; run before trusting any number
-  fixtures/            30 annotated documents, 177 field extractions
+  build_cord_fixture.py / build_xfund_fixture.py   the two human-annotated fixtures
+  fixtures/            extraction_gold.json: 30 model-authored documents, 177 field extractions;
+                       extraction_cord.json (239), extraction_xfund_de.json (265)
+  results_*.json       cached per-trial records: mlx ladder, cord, xfund_de, hf_1.5b
 notebooks/
   01_how_it_works.ipynb  the mechanism, on a toy vocabulary
   02_at_scale.ipynb      the same at 151k vocabulary scale
@@ -123,7 +131,7 @@ requirements.txt  pinned floors for tests, benchmarks and notebooks
 Run the tests:
 
 ```
-python -m pytest              # or: python tests/test_constraint.py
+python -m pytest              # 36 tests (39 pytest items; one is parametrised over the four results files); the 20 in test_decoder*.py skip without mlx / torch
 ```
 
 ## Prior work
@@ -140,7 +148,7 @@ This is a research prototype. What is and is not established:
 
 - Verified: the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above).
 - Measured end-to-end over 177 field extractions across the Qwen2.5 ladder (0.5B to 7B). Hallucination is 0% under constraint at every size. Exact-match benefit exists only at 0.5B (+5.4 points, 8 fixes / 0 breaks, p = 0.0078); at 1.5B, 3B and 7B there is not one discordant pair in 147 trials. See [`REPORT.md` §4.3](REPORT.md).
-- The value narrows to the guarantee. At 7B the constraint buys nothing on accuracy. It takes abstention from 0% to 36.7%, but a hardened abstention prompt reaches 60.0% unconstrained, so the constraint does not beat prompting on abstention, only the weak instruction it was first measured against. What survives the control: only the constraint reaches 0% invention, and only it does so at zero cost to present-field accuracy. The tuned prompt still fabricates 23.3% of absent fields and pays 3.4 accuracy points.
+- The value narrows to the guarantee. At 7B the constraint buys nothing on accuracy. It takes abstention from 0% to 36.7%, but a hardened abstention prompt reaches 60.0% unconstrained, so the constraint does not beat prompting on abstention, only the weak instruction it was first measured against. What survives the control: only the constraint reaches 0% invention, and only it does so at zero cost to present-field accuracy. The tuned prompt still answers 23.3% of absent fields with a placeholder (`---` on six of seven; none is a fabricated value) and pays 3.4 accuracy points. The constraint's abstention itself does not replicate on CORD receipts (2.0%, one trial in 50; [`REPORT.md` §4.5](REPORT.md)), and the tuned arms were not run there.
 - Known limitation, substring and not span-identity, and it dominates. The guarantee is that the output occurs somewhere in the source, not that it is the right occurrence. From 1.5B up, every hallucination the constraint removes becomes a misselection instead. It converts errors a downstream substring check would catch into errors it cannot.
 - Known limitation, no normalisation. Fields that legitimately require reformatting (dates to ISO, currency parsing) cannot be produced under a verbatim constraint and must be handled as a separate post-processing stage.
 - Known limitation, byte-fragment tokens are unreachable. Tokens holding part of a multi-byte UTF-8 character decode to U+FFFD in isolation and are permanently masked (0.96% of the Qwen2.5 vocabulary). This costs legal routes and never admits illegal ones, so the guarantee holds. Inert for Latin-script text; may bind for scripts relying on byte fallback.

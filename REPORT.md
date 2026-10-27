@@ -180,7 +180,7 @@ Recorded instead of asserted, in keeping with the standard this section was held
 
 Four things are evaluated. §4.1 and §4.2 cover correctness of the incremental constraint logic and its cost and selectivity against a production-scale vocabulary; both are measured without model weights, because those properties belong to the tokenizer vocabulary and the source text and not to the network. §4.3 measures end-to-end field accuracy on a synthetic corpus across four model sizes. §4.5 and §4.6 replicate that on two human-annotated corpora, CORD and XFUND.
 
-Setup for §4.1 and §4.2. Full Qwen2.5 vocabulary (151,643 decodable token ids). Five semi-structured documents in English, German and Polish, chosen to include diacritics, mixed numeric conventions, and the record-like shape the method targets. 150 randomised decode walks, seed fixed. Reproduce with `python benchmarks/bench_constraint.py`.
+Setup for §4.1 and §4.2. Full Qwen2.5 vocabulary (151,643 decodable token ids). Five semi-structured documents in English, German and Polish, chosen to include diacritics, mixed numeric conventions, and the record-like shape the method targets. Randomised decode walks, seed 0. The numbers below are the executed outputs committed in `notebooks/02_at_scale.ipynb`: 40 walks of 1–8 steps for the correctness check, 150 walks of 1–10 steps for selectivity and latency. `python benchmarks/bench_constraint.py` runs the same checks with 150 walks for both and prints to stdout; no log of such a run is committed, and the figures this section gave earlier (658 steps, 154 and 2.1 tokens, 0.005 / 0.028 ms, 109 ms) had no file behind them (§8).
 
 ### 4.1 Correctness (differential testing)
 
@@ -190,8 +190,8 @@ Additionally, every accepted token is checked against the core invariant, that t
 
 | | |
 | --- | --- |
-| Decode steps checked | 658 |
-| Random walks | 150 |
+| Decode steps checked | 171 |
+| Random walks | 40 |
 | Divergences from reference | 0 |
 | Invariant violations (text escaped source) | 0 |
 
@@ -203,10 +203,10 @@ Selectivity is the measurement that carries the research claim. A constraint tha
 
 | Metric | Value | As % of vocabulary |
 | --- | --- | --- |
-| Allowed tokens, span start (may begin anywhere) | 154 | 0.10% |
-| Allowed tokens, span anchored (steps 1+) | 2.1 mean, 2 median, 23 max | 0.001% |
-| `allowed()` latency | 0.005 ms mean, 0.028 ms p95 | |
-| Trie build (one-off, amortised over all requests) | 109 ms | |
+| Allowed tokens, span start (may begin anywhere) | 145.6 | 0.096% |
+| Allowed tokens, span anchored (steps 1+) | 2.2 mean, 1 median, 36 max | 0.001% |
+| `allowed()` latency | 0.0046 ms mean, 0.0244 ms p95 | |
+| Trie build (one-off, amortised over all requests) | 98 ms | |
 
 Once a span is anchored, roughly two tokens in the entire 151k vocabulary remain legal. The constraint is not a soft preference. It collapses the decision space almost completely, and what remains is precisely the set of genuine continuations of the source.
 
@@ -214,7 +214,7 @@ Masking costs around 5µs per step against a forward pass measured in millisecon
 
 ### 4.3 End-to-end extraction accuracy
 
-Setup. 30 semi-structured documents (10 English, 10 German, 10 Polish) across invoices, contracts, clinical notes, lab reports, shipping manifests, banking and HR records; 177 field extractions, of which 147 have a gold span and 30 are deliberately absent so that abstention is measurable. 69 present fields carry explicit distractors, spans that genuinely occur in the document but are the wrong answer for that field (two NIP numbers, a credit note and the invoice it references, a sender and a recipient), so that misselection is separable from invention and not scored as success. Every gold span was verified reachable under the constraint before running, so no failure below is the constraint being unable to express the right answer.
+Setup. 30 model-authored semi-structured documents (10 English, 10 German, 10 Polish; `benchmarks/fixtures/extraction_gold.json`, whose provenance block says so and warns that model-authored text extracted from by a model can flatter results) across invoices, contracts, clinical notes, lab reports, shipping manifests, banking and HR records; 177 field extractions, of which 147 have a gold span and 30 are deliberately absent so that abstention is measurable. 69 present fields carry explicit distractors, spans that genuinely occur in the document but are the wrong answer for that field (two NIP numbers, a credit note and the invoice it references, a sender and a recipient), so that misselection is separable from invention and not scored as success. Every gold span was verified reachable under the constraint before running, so no failure below is the constraint being unable to express the right answer.
 
 Three arms, identical greedy decoding (temp 0), differing only in the intervention. Arms 2 and 3 share a prompt, so `naive→prompted` isolates what prompting buys and `prompted→constrained` isolates what the constraint buys on top of prompting. Model: Qwen2.5-0.5B-Instruct. Reproduce with `python benchmarks/bench_extraction.py`.
 
@@ -290,7 +290,7 @@ Abstention reverses at 7B (Q3). The absent-field results do not follow the same 
 | 7B | prompted | 0.0% | 6.7% | 93.3% |
 | 7B | constrained | 36.7% | 63.3% | 0.0% |
 
-Two things happen as models grow. Unconstrained, they get worse at absent fields and not better: invention rises from 46.7% at 0.5B to 93.3% at 7B, and the verbatim prompt does nothing about it (93.3% in both arms). A larger model is more confident about supplying an answer like `N/A` or `not specified` that is nowhere in the document.
+Two things happen as models grow. Unconstrained, they get worse at absent fields and not better: invention rises from 46.7% at 0.5B to 93.3% at 7B, and the verbatim prompt does nothing about it (93.3% in both arms). A larger model is more confident about supplying an answer like `N/A` or `not specified` that is nowhere in the document. The file says what those outputs are: at 7B all 28 invented outputs, in the naive and the prompted arm alike, are the literal word `nothing`. Fabricated values, an invented number, name or address, occur on 11, 5, 3 and 0 of the 30 absent fields under prompting at 0.5B, 1.5B, 3B and 7B. The rise from 46.7% to 93.3% is a rise in placeholder words; fabrication falls with size (`python benchmarks/analyze_lenient.py`, block [2]).
 
 And under constraint, 7B is the first model that abstains: 0% to 36.7%. The plausible mechanism is that the model wants to emit a "not present" phrase, the constraint masks every such phrase out because none of them occur in the source, and the only remaining way to express "nothing here" is the stop token, which §2.4 deliberately leaves reachable. The constraint does not teach abstention. It removes the fluent alternatives to it.
 
@@ -308,7 +308,7 @@ The prompt beats the constraint on abstention, 60.0% against 36.7%. The earlier 
 Neither component dominates:
 
 - Only the constraint reaches 0% invention, and it does so at no cost to present-field accuracy (91.2%, identical to the prompted arm).
-- The tuned prompt abstains more often but keeps inventing: 23.3% of absent fields still get a fabricated value. And it costs 3.4 points of present-field accuracy (91.2% to 87.8%), because an instruction forceful enough to buy abstention also makes the model withhold values that are genuinely there.
+- The tuned prompt abstains more often but still answers 23.3% of absent fields with something that is not in the document: 7 of 30, of which six are the placeholder `---` and one a sentence saying the field is absent. None is a fabricated value. And it costs 3.4 points of present-field accuracy (91.2% to 87.8%), because an instruction forceful enough to buy abstention also makes the model withhold values that are genuinely there.
 
 Q3b, the two compose, and more than additively. Applying both (`constrained-tuned`: the hardened prompt and the mask) reaches 80.0% correct abstention at 0% invention, above either component alone, 60.0% and 36.7%. The plausible mechanism is reinforcement and not addition: the prompt pushes the model toward silence, the mask removes every `N/A`-style phrase it would otherwise settle for, and the stop token is what remains reachable.
 
@@ -324,7 +324,7 @@ This is worth recording because of what did not catch it. The differential test 
 
 ### 4.5 Replication on a human-annotated corpus
 
-Everything above rests on a corpus authored for this benchmark. The replication uses CORD (`naver-clova-ix/cord-v2`): 50 human-annotated receipts, 239 field extractions, 189 present and 50 absent. Gold values come from CORD's own `gt_parse`; they were kept only where they occur literally in the rendered OCR text, and 811 of 811 annotations passed that check, so nothing was dropped and the sample is not selected on the property under test. Absent fields are genuine, the receipt carries no such line, and distractors are other price lines from the same receipt.
+Everything above rests on a corpus authored for this benchmark. The replication uses CORD (`naver-clova-ix/cord-v2`): 50 human-annotated receipts, 239 field extractions, 189 present and 50 absent. Gold values come from CORD's own `gt_parse`; they were kept only where they occur literally in the rendered OCR text. `build_cord_fixture.py` counts every annotation that fails that check under `non_verbatim` in the fixture's provenance block; the committed fixture records none, and three receipts were skipped for having fewer than two present fields or no absent one (`counts: {"too_few_fields": 3}`). The run log is not committed, so the number of annotations checked is not recoverable from the repository. Absent fields are genuine, the receipt carries no such line, and distractors are other price lines from the same receipt.
 
 Exact match, present fields.
 
@@ -337,20 +337,18 @@ Exact match, present fields.
 
 The §4.3 accuracy finding does not replicate. The one statistically significant result in this study, +5.4 points at 0.5B, 8 fixes and 0 breaks, p = 0.0078, becomes zero discordant pairs. The constraint changes no answer at any size on CORD, and the single non-zero cell (3B, 2 fixes) is not significant.
 
-The reason is visible in the error composition: under prompting, models barely invent on receipts. Across 189 present trials the constraint removes 2, 1, 1 and 6 hallucinations at the four sizes. There is almost nothing for it to eliminate. The errors that dominate are misselections, the wrong one of a dozen prices, which the mask does not address.
+The reason is visible in the error composition: under prompting, models barely invent on receipts. Across 189 present trials the constraint removes 2, 1, 3 and 8 hallucinations at the four sizes; at 3B two of the three become exact (the two fixes above), at 7B six become misselections and two abstentions, and every other one becomes a misselection. There is almost nothing for it to eliminate. The errors that dominate are misselections, the wrong one of a dozen prices, which the mask does not address.
 
-Abstention, 7B, all four arms.
+Abstention, 7B. Only the three core arms were run on CORD: `results_cord.json` holds no `abstain-tuned` or `constrained-tuned` records, so Q3a and Q3b are untested on receipts. An earlier version of this table carried rows for both tuned arms with no file behind them (§8).
 
 | Arm | Correct abstention | Spurious, invented | Exact match |
 | --- | --- | --- | --- |
 | prompted | 0.0% | 24.0% | 75.7% |
-| abstain-tuned | 14.0% | 8.0% | 68.3% |
 | constrained | 2.0% | 0.0% | 75.7% |
-| constrained-tuned | 16.0% | 0.0% | 73.0% |
 
-The ordering survives, combined above prompt-only above mask-only above plain, as on the synthetic corpus. But the magnitudes collapse: 80.0% becomes 16.0%, and 36.7% becomes 2.0%. With 50 absent trials, the 16.0% against 14.0% margin separating the combined arm from the prompt alone is eight trials against seven. That is noise, and Q3b should not be read as replicated on the strength of it.
+The constraint's abstention collapses: 36.7% on the synthetic corpus becomes 2.0%, one trial in 50. Under prompting 12 of the 50 absent fields get an output that is not in the receipt; 11 of them are the word `nothing` and one is a fabricated price.
 
-What does replicate. The structural guarantee holds on every model and both masked arms: zero hallucinations, zero invented values, on both corpora. And the accuracy cost of the combined arm carries over almost exactly, 2.7 points on CORD against 2.8 on the synthetic corpus.
+What does replicate. The structural guarantee holds on every model in the masked arm: zero hallucinations, zero invented values, on both corpora. Whether the combined arm's accuracy cost carries over cannot be said, because that arm was not run here.
 
 What this most likely means, stated as a hypothesis and not a conclusion. The synthetic corpus is Polish and German with diacritics and long multi-word entities; its 0.5B gain was +11.6 points on Polish against +2.2 on English. CORD is short English receipts (140 characters mean) whose fields are mostly numeric. The plausible reading is that the constraint helps where copying is hard (diacritics, long entities, non-Latin-1 scripts) and has nothing to contribute on short numeric fields, where models already copy reliably.
 
@@ -373,6 +371,17 @@ And it is positive at every rung here, unlike CORD: fixes of 7, 2, 1 and 4 again
 
 Never breaks, now across twelve cells. Three corpora times four sizes: the constrained arm has never once turned a correct answer wrong. That is the most robust empirical regularity in this study, and it is worth more than any of the accuracy deltas, which move with the corpus.
 
+It is a property of the strict scorer. Every table above counts an answer correct only when the output equals the gold string. `bench_extraction.py` also records a lenient flag, `contains_gold`, true when the gold string occurs anywhere in the output, which is how a reader would score a model that quotes the whole line. Under that scorer the prompted-to-constrained effect reverses on XFUND at 0.5B to 3B:
+
+| Model | strict fixes / breaks | contains-gold fixes / breaks | contains-gold rate, prompted → constrained |
+| --- | --- | --- | --- |
+| 0.5B | 7 / 0 | 5 / 11 | 39.5% → 36.8% |
+| 1.5B | 2 / 0 | 3 / 6 | 50.9% → 49.5% |
+| 3B | 1 / 0 | 2 / 8 | 40.9% → 38.2% |
+| 7B | 4 / 0 | 4 / 0 | 52.3% → 54.1% |
+
+The mechanism is the one §5 describes: an unconstrained model that copies a run of neighbouring lines still contains the gold value somewhere in its output; the constraint forces a single span and, on these forms, often the wrong one. On CORD the lenient scorer agrees with the strict one (0/0, 0/0, 2/0, 1/0), and on the synthetic corpus it shows one break at 3B (2/1). `python benchmarks/analyze_lenient.py` prints all of it. "Never breaks a field" therefore means: never under exact match. A pipeline that accepts an output because it contains the right value will see the constraint break fields.
+
 But misselection dominates hard material far more than easy. At 0.5B the constraint removes 86 hallucinations; 7 become correct and 79 become misselections. Under prompting, misselection runs 49–76% of present fields on XFUND against 23–48% on CORD. The harder the copy, the more the constraint has to remove, and the more of what it removes lands in the class a downstream substring check cannot catch.
 
 Three cautions. Absolute accuracy is low (21–50% against CORD's 52–76%), so +3.2 points sits on a weak base. The contrast is not single-variable: XFUND differs from CORD in language, document length (1349 characters against 140) and field type at once, so this shows the effect returns on hard material without isolating which property causes it; separating them needs FUNSD, English forms of comparable length. And at 3B prompting hurts (38.6% to 32.3%), which no other corpus showed and for which no explanation is offered here.
@@ -383,7 +392,7 @@ Three corpora and one model family. Replication, listed in the first draft of th
 
 - One model family. The ladder is Qwen2.5 throughout, on all three corpora. Whether the 0.5B to 1.5B cliff and the 7B abstention reversal are properties of scale or of this family's training is unresolved; a second family (Llama, Gemma, Phi) would separate them. This is now the largest gap.
 - The difficulty hypothesis is not isolated. §4.6 shows the effect returns on XFUND, but XFUND differs from CORD in language, document length and field type at once. FUNSD, English forms of comparable length, would separate language from format.
-- Underpowered for small effects on absent fields. The abstention results rest on 30 absent trials on the synthetic corpus and 50 on CORD, and the CORD margins are single-digit trial counts (§4.5). The 0/0 discordant-pair results on present fields at 1.5B and up are genuinely zero and not merely non-significant, so those are strong. The abstention numbers are not.
+- Underpowered for small effects on absent fields. The abstention results rest on 30 absent trials on the synthetic corpus and 50 on CORD, where only the three core arms were run (§4.5). The 0/0 discordant-pair results on present fields at 1.5B and up are genuinely zero and not merely non-significant, so those are strong. The abstention numbers are not.
 - One prompt per arm, apart from the hardened abstention instruction of Q3a. No sensitivity analysis over instruction phrasing, which is what turned the original Q3 reading into an artifact once a second prompt was tried.
 - No clinical or legal corpus. Both are named in §1 as the motivating domains and neither is measured.
 
@@ -417,15 +426,15 @@ At 7B, constraining takes abstention from 0% to 36.7%. Unconstrained, larger mod
 
 Q3a. Is that effect real, or an artifact of one weak prompt? Answered: substantially an artifact, and this refutes the obvious reading of Q3. (§4.5 then shows the whole abstention result is corpus-dependent.) A hardened abstention prompt, unconstrained, reaches 60.0% correct abstention against the constraint's 36.7%. Prompting can buy abstention; the instruction it was measured against simply was not trying.
 
-The corrected claim is narrower and has no dominant option. Only the constraint reaches 0% invention, and uniquely it costs nothing on present fields (91.2%, identical to prompted). The tuned prompt abstains more but still fabricates a value for 23.3% of absent fields, and pays 3.4 points of present-field accuracy for it, since an instruction forceful enough to buy silence also silences answers that exist.
+The corrected claim is narrower and has no dominant option. Only the constraint reaches 0% invention, and uniquely it costs nothing on present fields (91.2%, identical to prompted). The tuned prompt abstains more but still answers 23.3% of absent fields with a placeholder (`---` on six of the seven; none is a fabricated value), and pays 3.4 points of present-field accuracy for it, since an instruction forceful enough to buy silence also silences answers that exist.
 
-So the honest formulation is not "the constraint solves abstention". It is: the constraint is the only intervention that makes invention impossible instead of merely rarer, and it is free; every prompting route to comparable abstention trades accuracy for it and still leaves invention on the table. Whether that trade is worth taking depends on whether a fabricated value is detectable downstream, which is the same unresolved question §5 raises about misselection.
+So the honest formulation is not "the constraint solves abstention". It is: the constraint is the only intervention that makes invention impossible instead of merely rarer, and it is free; every prompting route to comparable abstention trades accuracy for it and still leaves non-empty answers on absent fields on the table. Whether that trade is worth taking depends on whether a fabricated value is detectable downstream, which is the same unresolved question §5 raises about misselection.
 
-Q3b. Do the two combine? Answered on the synthetic corpus; on CORD the margin is eight trials against seven (§4.5), which is noise. The hardened prompt plus the constraint reaches 80.0% correct abstention at 0% invention, above either component alone (60.0% prompt-only, 36.7% mask-only). The prediction that motivated the question, around 60% abstention at 0% invention, understated it. Abstention appears to be reinforced and not merely preserved: the prompt pushes toward silence, the mask removes the `N/A`-style phrases the model would otherwise settle for, and the stop token is what is left reachable.
+Q3b. Do the two combine? Answered on the synthetic corpus only; the tuned arms were not run on CORD or XFUND (§4.5), so the composition is untested on human-annotated data. The hardened prompt plus the constraint reaches 80.0% correct abstention at 0% invention, above either component alone (60.0% prompt-only, 36.7% mask-only). The prediction that motivated the question, around 60% abstention at 0% invention, understated it. Abstention appears to be reinforced and not merely preserved: the prompt pushes toward silence, the mask removes the `N/A`-style phrases the model would otherwise settle for, and the stop token is what is left reachable.
 
 The accuracy penalty resolved in the mask's favour. It costs 87.8% to 88.4%, i.e. nothing; the 2.8-point drop from the plain prompt's 91.2% is the abstention instruction's price, paid whether or not the constraint is applied.
 
-On the synthetic corpus this looked like the deployable configuration, and §4.3 recommended it. §4.5 withdraws most of that. On CORD the combined arm reaches 16.0% abstention instead of 80.0%, and its margin over the prompt alone is eight trials against seven, noise at that sample size. What survives replication is narrower: the combination is never worse than its components, it costs about 2.8 points of present-field accuracy on both corpora, and it is the only configuration that makes invention impossible. Whether it buys abstention depends on the corpus, and on receipts it does not.
+On the synthetic corpus this looked like the deployable configuration, and §4.3 recommended it. §4.5 cannot confirm it: the combined arm was not run on CORD, and the constraint alone abstains there on 1 of 50 absent fields against 11 of 30 on the synthetic corpus. What is established is narrower: on the synthetic corpus the combination is never worse than its components and costs 2.8 points of present-field accuracy, and on every corpus the masked arms are the only configurations that make invention impossible. Whether the combination buys abstention off the synthetic corpus is unmeasured.
 
 Q4. Composition with schema constraints. Extending to whole structured records requires intersecting verbatim and grammar constraints (§5). This is where the method becomes practically deployable, but it is no longer an open engineering problem: llguidance composes a substring primitive inside a Lark grammar today (§3.4). The useful version of Q4 is therefore empirical and not architectural, whether a decoder under both constraints simultaneously degrades and how often the intersection empties and stalls it, and the sensible path is to build on that stack instead of reimplementing it.
 
@@ -441,14 +450,34 @@ It also sharpens the cost. On hard material the constraint has far more to remov
 
 ```
 pip install -e ".[dev,bench,mlx]"
-python -m pytest                         # 19 tests
+python -m pytest                         # 36 tests, 39 pytest items; the 20 in test_decoder*.py skip without mlx / torch
 python benchmarks/validate_fixture.py    # gold-span invariants (§4.3 corpus)
-python benchmarks/bench_constraint.py    # regenerates §4.1 and §4.2
+python benchmarks/bench_constraint.py    # re-runs §4.1 and §4.2 (150 walks); the committed run is notebooks/02_at_scale.ipynb
 python benchmarks/bench_extraction.py    # regenerates §4.3 (downloads ~1GB of weights)
+python benchmarks/analyze_extraction.py --results benchmarks/results_mlx.json   # tables of §4.3; _cord / _xfund_de for §4.5 / §4.6
+python benchmarks/analyze_lenient.py     # contains-gold scoring, invention composition, hallucination removals
 ```
 
 The §4.5 and §4.6 runs use the same extraction benchmark against CORD (`naver-clova-ix/cord-v2`) and the German split of XFUND (`FrancophonIA/XFUND`), both pulled from HuggingFace at run time.
 
+Cached per-trial records, all greedy at temperature 0: `benchmarks/results_mlx.json` (§4.3, the MLX ladder, 0.5B–7B, the tuned arms at 7B only), `benchmarks/results_cord.json` (§4.5, three arms), `benchmarks/results_xfund_de.json` (§4.6, three arms), `benchmarks/results_hf_1.5b.json` (1.5B through the `transformers` binding, all five arms; a cross-backend check, not reported above). `tests/test_results.py` pins every number in §4.3, §4.5 and §4.6 to those files and checks that each masked output is a substring of its document. A file `results_extraction.json`, byte-identical to `results_hf_1.5b.json`, was removed on 2026-10-27.
+
 The core constraint (`copyguard/constraint.py`) has zero dependencies and is pure Python over strings, so it ports to any inference stack exposing a logits hook. Only `copyguard/decoder.py` is MLX-specific, and §4.4 is the argument for testing that layer against real weights instead of trusting it.
 
 §4.1 and §4.2 are produced under a fixed seed. §4.3 is greedy decoding at temperature 0, so it is deterministic given the same model revision; the gold corpus and its invariants are committed under `benchmarks/fixtures/`. Note that the constraint's guarantee is a property of the inference stack integration and not only of the method: the API-hosted models most teams reach for expose no logits hook at all, so this method presupposes local or self-hosted weights.
+
+## 8. Corrections (2026-10-27)
+
+Each entry: where, what the text said, what the committed files say, why. The results and ledgers themselves are unchanged apart from the re-encoding noted last.
+
+- §4.1, §4.2, README: 658 decode steps over 150 walks; 154 / 2.1 tokens (median 2, max 23); 0.005 / 0.028 ms; 109 ms trie build. No file holds that run. Replaced with the executed outputs committed in `notebooks/02_at_scale.ipynb`: 171 steps over 40 walks; 145.6 / 2.2 tokens (median 1, max 36); 0.0046 / 0.0244 ms; 98 ms.
+- §4.3: "invention rises from 46.7% to 93.3%" stood without composition. Added: at 7B all 28 invented outputs are the word `nothing`; fabricated values are 11, 5, 3, 0 of 30 at the four sizes.
+- §4.3, §6 Q3a, README: "the tuned prompt still fabricates a value for 23.3% of absent fields". The 7 outputs are six `---` and one sentence; none is a fabricated value. Reworded.
+- §4.5: "811 of 811 annotations passed that check". No file or script in the repository produces that count. Withdrawn; replaced with what the fixture's provenance block records.
+- §4.5: "removes 2, 1, 1 and 6 hallucinations". `results_cord.json` gives 2, 1, 3 and 8.
+- §4.5, §4.7, §6 Q3b: rows `abstain-tuned` 14.0% / 8.0% / 68.3% and `constrained-tuned` 16.0% / 0.0% / 73.0%, the "eight trials against seven" margin, and the "2.7 points on CORD" cost. `results_cord.json` holds no tuned arm for any model. Rows deleted, the comparisons withdrawn, the section now says the arms were not run.
+- §4.6: "never breaks a field" is stated for the strict scorer only; the contains-gold table added shows breaks on XFUND (5/11, 3/6, 2/8, 4/0).
+- §7, README: "19 tests". `tests/` held 28 (8 + 11 + 9); with `tests/test_results.py` it holds 36.
+- README: "30 annotated documents" for the §4.3 corpus, whose fixture says model-authored. Reworded in README and §4.3.
+- `benchmarks/results_mlx.json`: 339 outputs and 364 gold strings were stored as cp852 mojibake (`M├╝ller` for `Müller`). Re-saved as UTF-8 by decoding those strings; no outcome label changed, every gold string again equals the fixture value, and all 849 non-empty masked outputs are substrings of their document, as the guarantee requires. Before the repair 133 of them were not, as a reader checking the file would have found.
+- `benchmarks/results_extraction.json` was byte-identical to `results_hf_1.5b.json` and referred to nowhere. Deleted.
