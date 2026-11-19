@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "copyguard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Decoding-time constraint that forces generated fields to be verbatim substrings of a source document"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "th00masml" }]
+authors = [{ name = "Bartłomiej Nawara" }]
 keywords = ["constrained-decoding", "hallucination", "information-extraction", "llm", "mlx"]
 classifiers = [
     "Intended Audience :: Science/Research",
@@ -20,13 +20,18 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-# The core constraint (copyguard.constraint) has zero dependencies by design --
-# it is pure Python over strings, so it can be ported to any inference stack.
-# Only the MLX logits-processor binding needs a runtime.
-mlx = ["mlx>=0.20", "mlx-lm>=0.20"]
-hf = ["torch>=2.2", "transformers>=4.40", "accelerate>=0.30"]
-bench = ["transformers>=4.40"]
-dev = ["pytest>=7.0"]
+# The core constraint (copyguard.constraint) has zero dependencies by design, so the extras
+# exist only for the bindings and the benchmarks, and are pinned exactly for reproduction.
+# The pins are the versions the full suite passed on (2026-11-19); see requirements.txt.
+mlx = [
+    "mlx==0.32.4; sys_platform == 'darwin'",
+    "mlx[cpu]==0.32.4; sys_platform == 'linux'",
+    "mlx-lm==0.32.2",
+]
+hf = ["torch==2.15.0", "transformers==5.23.0", "accelerate==1.16.0"]
+bench = ["transformers==5.23.0", "tokenizers==0.23.3", "huggingface_hub==2.4.0", "datasets==5.2.0"]
+baseline = ["llguidance==1.9.1", "tokenizers==0.23.3"]
+dev = ["pytest==9.2.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

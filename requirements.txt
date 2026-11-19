@@ -1,24 +1,40 @@
-# Runtime dependencies.
+# Exact pins. These are the versions the whole suite was run against on 2026-11-19
+# (44/44 tests, none skipped: Linux x86_64, Python 3.13, CPU only). requirements-lock.txt
+# freezes every transitive dependency of that environment.
+#
+# The cached results_*.json committed up to 2026-10-27 were produced on Apple silicon with
+# package versions and model revisions that nobody recorded (REPORT.md §7). Pinning now
+# fixes the environment for every run from here on; it does not recover the old one.
+# benchmarks/provenance.py recovers what is still recoverable on the machine that ran them,
+# and bench_extraction.py now writes versions and model commit hashes into each results file.
 #
 # The core constraint (copyguard/constraint.py) is pure Python over strings and has
-# NO dependencies by design -- it ports to any inference stack exposing a logits hook.
-# Everything below is needed only for the MLX binding, the benchmarks, or the notebooks.
+# NO dependencies by design. Everything below is for the bindings, benchmarks, notebooks.
 
-# --- MLX binding (copyguard/decoder.py) -- Apple silicon only ---
-# Off Apple silicon these two will not install. Use the CUDA/CPU path instead:
-#     pip install -e ".[hf,bench,dev]"
-mlx>=0.20
-mlx-lm>=0.20
+# --- MLX binding (copyguard/decoder.py) ---
+# macOS: Metal build. Linux: CPU build, which is what the suite was verified on.
+mlx==0.32.4; sys_platform == "darwin"
+mlx[cpu]==0.32.4; sys_platform == "linux"
+mlx-lm==0.32.2
 
-# --- benchmarks + notebooks: real tokenizer vocabulary ---
-transformers>=4.40
+# --- transformers binding (copyguard/decoder_hf.py) + real tokenizer vocabularies ---
+torch==2.15.0
+transformers==5.23.0
+tokenizers==0.23.3
+accelerate==1.16.0
+huggingface_hub==2.4.0
+numpy==2.5.5
+
+# --- benchmarks: fixture builders, the llguidance baseline (REPORT.md §4.7) ---
+datasets==5.2.0
+llguidance==1.9.1
 
 # --- tests ---
-pytest>=7.0
+pytest==9.2.0
 
 # --- notebooks ---
-jupyter>=1.0
-nbformat>=5.9
-nbconvert>=7.0
-ipykernel>=6.0
-matplotlib>=3.7
+jupyter==1.1.1
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+matplotlib==3.11.2

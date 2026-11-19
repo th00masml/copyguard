@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 from copyguard.constraint import VocabTrie
+from provenance import collect
 from validate_fixture import FIXTURE, resolve
 
 # Size ladder for Q2, MLX-native bf16: uniform precision, no 2x-memory HF conversion.
@@ -35,6 +36,22 @@ LADDER = {
         "Qwen/Qwen2.5-3B-Instruct",
         "Qwen/Qwen2.5-7B-Instruct",
     ],
+}
+
+# Every MLX ladder, by family. Qwen is what REPORT.md §4 measured. The others are the
+# preregistered replication (PREREGISTRATION.md, H3): repo existence and licences were
+# checked on the Hub on 2026-11-19, and none of them has been run yet. Licences differ:
+# Llama 3.x and Gemma carry their own community licences, Phi-3.5 is MIT, and
+# Qwen2.5-3B is under the Qwen Research licence, unlike the other three Qwen rungs (Apache-2.0).
+FAMILIES = {
+    "qwen": LADDER["mlx"],
+    "llama": [
+        "mlx-community/Llama-3.2-1B-Instruct-bf16",
+        "mlx-community/Llama-3.2-3B-Instruct-bf16",
+        "mlx-community/Meta-Llama-3.1-8B-Instruct-bf16",
+    ],
+    "gemma": ["mlx-community/gemma-3-1b-it-bf16"],
+    "phi": ["mlx-community/Phi-3.5-mini-instruct-bf16"],
 }
 
 ABSTAIN = "If the document does not contain this field, reply with nothing at all."
@@ -170,16 +187,16 @@ def classify(output: str, trial: dict, source: str) -> str:
     return "spurious_grounded" if out in source else "spurious_invented"
 
 
-def load_backend(model_id: str, backend: str):
+def load_backend(model_id: str, backend: str, revision: str | None = None):
     """Return (model, tokenizer, generate_fn) for the requested backend."""
     if backend == "mlx":
         from mlx_lm import load
-        model, tokenizer = load(model_id)
+        model, tokenizer = load(model_id, revision=revision)
         return model, tokenizer, generate_field
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     model = AutoModelForCausalLM.from_pretrained(
-        model_id, dtype="bfloat16", device_map="auto"
+        model_id, dtype="bfloat16", device_map="auto", revision=revision
     )
     model.eval()
     return model, tokenizer, generate_field_hf
@@ -187,13 +204,14 @@ def load_backend(model_id: str, backend: str):
 
 def run_model(model_id: str, trials: list[dict], texts: dict[str, str],
               max_tokens: int, verbose: bool, position: str = "",
-              arms: list[str] | None = None, backend: str = "mlx") -> list[dict]:
+              arms: list[str] | None = None, backend: str = "mlx",
+              revision: str | None = None) -> list[dict]:
     from copyguard.vocab import decoded_vocab
 
     tty = sys.stdout.isatty()
     print(f"\n=== {model_id} {position} ===")
     t0 = time.perf_counter()
-    model, tokenizer, generate = load_backend(model_id, backend)
+    model, tokenizer, generate = load_backend(model_id, backend, revision)
     print(f"  loaded in {time.perf_counter() - t0:.1f}s  [{backend}]")
 
     decoded = decoded_vocab(tokenizer, model_id)
@@ -300,15 +318,16 @@ def report(agg: dict) -> bool:
     return ok
 
 
-def write_results(path: str, trials: list[dict], records: list[dict]) -> None:
+def write_results(path: str, trials: list[dict], records: list[dict],
+                  provenance: dict | None = None) -> None:
     """Persist after every model; writing only on completion loses finished ones."""
     agg = aggregate(records)
+    out = {"trials": len(trials), "arms": ARM_ORDER, "records": records,
+           "aggregate": {f"{m}|{a}": v for (m, a), v in agg.items()}}
+    if provenance:
+        out["provenance"] = provenance
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(
-            {"trials": len(trials), "arms": ARM_ORDER, "records": records,
-             "aggregate": {f"{m}|{a}": v for (m, a), v in agg.items()}},
-            f, ensure_ascii=False, indent=2,
-        )
+        json.dump(out, f, ensure_ascii=False, indent=2)
 
 
 def main() -> int:
@@ -317,6 +336,11 @@ def main() -> int:
                     help="mlx (Apple silicon) or hf (CUDA/CPU via transformers)")
     ap.add_argument("--models", nargs="+",
                     help="model ids; defaults to the first rung of the backend's ladder")
+    ap.add_argument("--family", choices=sorted(FAMILIES),
+                    help="run a whole MLX ladder (qwen, llama, gemma, phi) instead of --models")
+    ap.add_argument("--revision",
+                    help="pin the model revision (commit hash) for every model run; "
+                         "the resolved hash is recorded in the results file either way")
     ap.add_argument("--limit", type=int, help="first N trials only (smoke test)")
     ap.add_argument("--max-tokens", type=int, default=64)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results_extraction.json"))
@@ -328,6 +352,10 @@ def main() -> int:
                     help="merge into an existing --out file, replacing only the "
                          "models named in --models (lets one model be re-run alone)")
     args = ap.parse_args()
+    if args.family:
+        if args.backend != "mlx":
+            ap.error("--family names MLX ladders; use --models with --backend hf")
+        args.models = FAMILIES[args.family]
     if not args.models:
         args.models = LADDER[args.backend][:1]
 
@@ -351,9 +379,12 @@ def main() -> int:
     print(f"models  : {', '.join(args.models)}")
 
     records = []
+    prior_models: dict = {}
     if args.append and os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as f:
-            prior = json.load(f).get("records", [])
+            prior_file = json.load(f)
+        prior = prior_file.get("records", [])
+        prior_models = (prior_file.get("provenance") or {}).get("models", {})
         arms_run = set(args.arms or ARM_ORDER)
         rerun = {(m, a) for m in args.models for a in arms_run}
         records = [r for r in prior if (r["model"], r["arm"]) not in rerun]
@@ -365,8 +396,11 @@ def main() -> int:
     for n, model_id in enumerate(args.models, 1):
         pos = f"[model {n}/{len(args.models)}]" if len(args.models) > 1 else ""
         records += run_model(model_id, trials, texts, args.max_tokens,
-                             not args.quiet, pos, args.arms, args.backend)
-        write_results(args.out, trials, records)
+                             not args.quiet, pos, args.arms, args.backend, args.revision)
+        prov = collect(args.models[:n], {m: args.revision for m in args.models})
+        prov["models"] = {**prior_models, **prov["models"]}
+        prov["fixture"] = os.path.relpath(args.fixture, os.path.dirname(__file__))
+        write_results(args.out, trials, records, prov)
         print(f"  checkpoint -> {os.path.relpath(args.out)} ({len(records)} records)")
 
     ok = report(aggregate(records))
