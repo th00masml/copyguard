@@ -164,4 +164,10 @@ python benchmarks/bench_extraction.py --family qwen --fixture benchmarks/fixture
 
 ## 9. Deviations
 
-None yet.
+- 2026-11-19, the same day, before any data was built. §1 said of the synthetic corpus that
+  "6 of the 8 fixes are on short ASCII fields, all six in Polish documents". The six easy
+  fixes are four Polish, one German, one English; the two hard fixes are Polish names. Polish
+  documents hold 6 of the 8 fixes, 2 of them on hard fields. §1 is left as committed, and
+  this entry corrects it. The hypotheses, data, models and analysis are unchanged; the
+  correction does not bear on them, since H1 and H2 were already split for exactly this
+  reason. `tests/test_difficulty.py` now pins the per-fix breakdown.
