@@ -1,10 +1,18 @@
-"""Build an extraction fixture from XFUND, human-annotated forms in German.
+"""Build an extraction fixture from XFUND, human-annotated forms in seven languages.
 
 The Q6 corpus: same task shape as CORD (extract a named field), different language.
 German carries the diacritics and multi-word entities that CORD's short numeric
 receipt fields do not, which is the axis the CORD replication left open.
 
-Run:  python benchmarks/build_xfund_fixture.py [--docs N] [--out FILE]
+The defaults reproduce the committed German fixture. The other options exist for the
+preregistered per-language run (PREREGISTRATION.md): every language, both splits, more
+fields and more absent fields per form.
+
+XFUND is CC BY-NC-SA 4.0 (github.com/doc-analysis/XFUND). A fixture built here contains
+XFUND text and carries that licence, not the repository's MIT licence (DATA_LICENSES.md).
+
+Run:  python benchmarks/build_xfund_fixture.py [--lang German] [--split train|validation|all]
+                                               [--docs N] [--max-fields K] [--absent-per-doc K] [--out FILE]
 """
 
 from __future__ import annotations
@@ -20,6 +28,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 MIN_LEN = 3      # one- and two-character answers are not a copying test
 MAX_FIELDS = 5   # cap per document so long forms do not dominate the pool
+
+LANGS = {"German": "de", "French": "fr", "Spanish": "es", "Italian": "it",
+         "Portuguese": "pt", "Japanese": "ja", "Chinese": "zh"}
 
 
 def clean(label: str) -> str:
@@ -49,12 +60,29 @@ def pairs(entities: list) -> list[tuple[str, str]]:
     return out
 
 
-def build(n_docs: int) -> dict:
+def load_ids(path: str | None) -> set[str]:
+    """Document ids of an existing fixture, for --exclude."""
+    if not path:
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {d["id"] for d in json.load(f)["documents"]}
+
+
+def build(n_docs: int, lang: str = "German", split: str = "train",
+          max_fields: int = MAX_FIELDS, absent_per_doc: int = 1,
+          exclude: set[str] = frozenset()) -> dict:
     from datasets import load_dataset
 
-    row = next(iter(load_dataset("FrancophonIA/XFUND", "German",
-                                 split="train", streaming=True)))
-    raw = row["documents"]
+    raw = []
+    for sp in (("train", "validation") if split == "all" else (split,)):
+        row = next(iter(load_dataset("FrancophonIA/XFUND", lang, split=sp, streaming=True)))
+        # Ids restart per split, so with both splits they get the split as a prefix.
+        # --exclude matches either form; a bare id only in train, the split the committed
+        # German fixture was drawn from.
+        for d in row["documents"]:
+            if f"{sp}-{d['id']}" in exclude or (sp == "train" and d["id"] in exclude):
+                continue
+            raw.append(dict(d, id=d["id"] if split != "all" else f"{sp}-{d['id']}"))
 
     # Field names that recur across the corpus, so an absent one can be asked for
     # without inventing it: the form genuinely has no such line.
@@ -82,7 +110,7 @@ def build(n_docs: int) -> dict:
                 continue
             seen.add(name)
             fields[name] = {"value": a}
-            if len(fields) >= MAX_FIELDS:
+            if len(fields) >= max_fields:
                 break
 
         if len(fields) < 3:
@@ -99,11 +127,12 @@ def build(n_docs: int) -> dict:
         if not absent:
             skipped["no_absent_field"] += 1
             continue
-        fields[absent[0]] = {"value": None}
+        for name in absent[:absent_per_doc]:
+            fields[name] = {"value": None}
 
         docs.append({
             "id": doc["id"],
-            "lang": "de",
+            "lang": LANGS[lang],
             "domain": "form",
             "text": text,
             "fields": fields,
@@ -112,7 +141,8 @@ def build(n_docs: int) -> dict:
     return {
         "schema_version": 1,
         "provenance": {
-            "origin": "XFUND German (FrancophonIA/XFUND), human-annotated forms. "
+            "origin": f"XFUND {lang} (FrancophonIA/XFUND{'' if split == 'train' else ', ' + split})"
+                      ", human-annotated forms. "
                       "Document text is the annotated entity texts in reading order; "
                       "gold values are the linked answer to each question and are kept "
                       "only where they occur literally in that text.",
@@ -122,6 +152,7 @@ def build(n_docs: int) -> dict:
                       "not carry; nothing is authored. Distractors are other answers "
                       "from the same form.",
             "counts": dict(skipped),
+            "license": "CC BY-NC-SA 4.0 (XFUND); see DATA_LICENSES.md",
         },
         "documents": docs,
     }
@@ -129,22 +160,30 @@ def build(n_docs: int) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", choices=sorted(LANGS), default="German")
+    ap.add_argument("--split", choices=("train", "validation", "all"), default="train")
     ap.add_argument("--docs", type=int, default=45)
-    ap.add_argument("--out", default=os.path.join(
-        os.path.dirname(__file__), "fixtures", "extraction_xfund_de.json"))
+    ap.add_argument("--max-fields", type=int, default=MAX_FIELDS)
+    ap.add_argument("--absent-per-doc", type=int, default=1)
+    ap.add_argument("--exclude", help="drop documents whose id occurs in this fixture")
+    ap.add_argument("--out", help="default: fixtures/extraction_xfund_<lang>.json")
     args = ap.parse_args()
+    if not args.out:
+        args.out = os.path.join(os.path.dirname(__file__), "fixtures",
+                                f"extraction_xfund_{LANGS[args.lang]}.json")
 
-    fixture = build(args.docs)
+    fixture = build(args.docs, args.lang, args.split, args.max_fields, args.absent_per_doc,
+                    load_ids(args.exclude))
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(fixture, f, ensure_ascii=False, indent=2)
 
     present = sum(sum(1 for v in d["fields"].values() if v["value"]) for d in fixture["documents"])
     absent = sum(sum(1 for v in d["fields"].values() if not v["value"]) for d in fixture["documents"])
     diacritic = sum(1 for d in fixture["documents"] for v in d["fields"].values()
-                    if v["value"] and any(c in v["value"] for c in "äöüÄÖÜß"))
+                    if v["value"] and any(ord(c) > 127 for c in v["value"]))
     print(f"documents  : {len(fixture['documents'])}")
     print(f"trials     : {present + absent} ({present} present, {absent} absent)")
-    print(f"with umlaut: {diacritic} present fields")
+    print(f"non-ASCII  : {diacritic} present fields")
     print(f"skipped    : {fixture['provenance']['counts']}")
     print(f"written    : {os.path.relpath(args.out)}")
     return 0

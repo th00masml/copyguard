@@ -5,7 +5,8 @@
     "caveat": "Absent fields are genuine: the receipt carries no such line, so gt_parse has no entry. Nothing is authored. Distractors are other price lines from the same receipt.",
     "counts": {
       "too_few_fields": 3
-    }
+    },
+    "license": "CC BY 4.0 (CORD); see DATA_LICENSES.md"
   },
   "documents": [
     {

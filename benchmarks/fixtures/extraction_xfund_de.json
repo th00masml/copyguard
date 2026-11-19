@@ -6,7 +6,8 @@
     "counts": {
       "short_or_duplicate": 33,
       "too_few_fields": 1
-    }
+    },
+    "license": "CC BY-NC-SA 4.0 (XFUND); see DATA_LICENSES.md"
   },
   "documents": [
     {

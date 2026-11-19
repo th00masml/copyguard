@@ -52,7 +52,7 @@ def prices(gt: dict) -> list[str]:
     return out
 
 
-def build(n_docs: int) -> dict:
+def build(n_docs: int, absent_per_doc: int = 1, exclude: set[str] = frozenset()) -> dict:
     from datasets import load_dataset
 
     ds = load_dataset("naver-clova-ix/cord-v2", split="train", streaming=True)
@@ -61,6 +61,9 @@ def build(n_docs: int) -> dict:
     for i, sample in enumerate(itertools.islice(ds, n_docs * 3)):
         if len(docs) >= n_docs:
             break
+        if f"cord-{i:04d}" in exclude:
+            skipped["excluded"] += 1
+            continue
         gt = json.loads(sample["ground_truth"])
         text = render(gt)
         parse = gt.get("gt_parse", {})
@@ -92,8 +95,10 @@ def build(n_docs: int) -> dict:
             if others:
                 entry["distractors"] = others[:3]
             fields[name] = entry
-        # One absent field per document, chosen deterministically.
-        fields[sorted(absent)[0]] = {"value": None}
+        # Absent fields chosen deterministically. The default of one per document
+        # reproduces the committed fixture; more raises the absent-field sample (PREREGISTRATION.md).
+        for name in sorted(absent)[:absent_per_doc]:
+            fields[name] = {"value": None}
 
         docs.append({
             "id": f"cord-{i:04d}",
@@ -114,6 +119,7 @@ def build(n_docs: int) -> dict:
                       "gt_parse has no entry. Nothing is authored. Distractors are other "
                       "price lines from the same receipt.",
             "counts": dict(skipped),
+            "license": "CC BY 4.0 (CORD); see DATA_LICENSES.md",
         },
         "documents": docs,
     }
@@ -122,11 +128,18 @@ def build(n_docs: int) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--docs", type=int, default=50)
+    ap.add_argument("--absent-per-doc", type=int, default=1,
+                    help="absent fields asked per receipt (default 1 = the committed fixture)")
+    ap.add_argument("--exclude", help="drop receipts whose id occurs in this fixture")
     ap.add_argument("--out", default=os.path.join(
         os.path.dirname(__file__), "fixtures", "extraction_cord.json"))
     args = ap.parse_args()
 
-    fixture = build(args.docs)
+    exclude = set()
+    if args.exclude:
+        with open(args.exclude, encoding="utf-8") as f:
+            exclude = {d["id"] for d in json.load(f)["documents"]}
+    fixture = build(args.docs, args.absent_per_doc, exclude)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(fixture, f, ensure_ascii=False, indent=2)
 
