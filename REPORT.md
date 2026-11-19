@@ -1,7 +1,7 @@
 # Verbatim-Constrained Decoding for Field Extraction: A Structural Guarantee That Relocates Errors
 
 Bartłomiej Nawara
-[AFFILIATION TO BE CONFIRMED BY THE AUTHOR]
+Independent researcher
 
 Preprint, version 2, 2026-11-19. Not peer reviewed. Code, fixtures and every cached per-trial
 record: <https://github.com/th00masml/copyguard>. Version 1 was a technical report of

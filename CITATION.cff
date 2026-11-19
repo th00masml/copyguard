@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Nawara
     given-names: Bartłomiej
+    affiliation: Independent researcher
 license: MIT
 repository-code: "https://github.com/th00masml/copyguard"
 version: 0.2.0
