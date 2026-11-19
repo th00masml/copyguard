@@ -4,7 +4,9 @@ A decoding-time constraint that makes verbatim extraction structural instead of 
 
 When an LLM extracts a field from a document (a name, an invoice number, a diagnosis code), nothing stops it from producing a plausible answer instead of the correct one. `Almeida` becomes `Almelda`. An invoice total is silently rounded. A date is normalised into a format that never appeared in the source. Prompting ("copy exactly, do not paraphrase") reduces this but cannot rule it out, and post-hoc validation can only reject a bad answer once it exists.
 
-CopyGuard removes the failure mode at its source. While a field marked `verbatim` is being decoded, the logit vector is masked down to exactly those tokens that keep the emitted text a literal substring of the source document. The model still decides what to copy and when to stop. It becomes structurally incapable of emitting anything the source does not contain.
+CopyGuard removes one failure mode, invention, at its source. While a field marked `verbatim` is being decoded, the logit vector is masked down to exactly those tokens that keep the emitted text a literal substring of the source document. The model still decides what to copy and when to stop. It becomes structurally incapable of emitting anything the source does not contain.
+
+What the evaluation says, in one paragraph, because it is not what the mechanism suggests. The guarantee holds: no masked output in 2,901 generations left its source. But the constraint mostly moves errors instead of removing them. Most hallucinations it eliminates turn into verbatim but wrong spans, which a downstream substring check can no longer catch. It is not an accuracy intervention: the only significant gains are at 0.5B, on two of three corpora, and the headline gain of the synthetic corpus does not replicate on CORD receipts, where the constraint changes no answer at 0.5B, 1.5B or 7B. The mechanism is not new either (see Prior work below). The full account, as a preprint, is [`REPORT.md`](REPORT.md).
 
 ```
 source:  "Sofia Almeida, 41 Grange Road"
@@ -49,19 +51,29 @@ The two notebooks are the fastest way in. Both ship with outputs already execute
 
 ## Install
 
-```
+```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt      # everything: tests, benchmarks, notebooks
 ```
 
-Or install only what you need:
+```bash
+pip install -r requirements.txt
+```
 
+That installs everything (bindings, benchmarks, the llguidance baseline, notebooks) at exact versions: the ones the full suite passed on, 51 of 51 items with nothing skipped. `requirements-lock.txt` freezes the whole verified environment (Linux, Python 3.13). Or install only what you need:
+
+```bash
+pip install -e .
 ```
-pip install -e .            # core constraint, zero dependencies
-pip install -e ".[mlx]"     # + MLX logits-processor binding (Apple silicon)
-pip install -e ".[bench]"   # + benchmarks (needs a tokenizer)
-pip install -e ".[dev]"     # + pytest
+
+```bash
+pip install -e ".[mlx]"
 ```
+
+```bash
+pip install -e ".[hf,bench,baseline,dev]"
+```
+
+The first is the core constraint with zero dependencies; `mlx` adds the MLX binding (Metal on macOS, CPU on Linux); `hf` the `transformers` binding; `bench` the tokenizers and dataset loaders; `baseline` llguidance; `dev` pytest.
 
 The core constraint is pure Python over strings and has no dependencies, so it ports to any inference stack that exposes a logits hook (vLLM, HF `transformers`, llama.cpp). Only the binding in `decoder.py` is MLX-specific.
 
@@ -109,54 +121,73 @@ tests/
   test_constraint.py   8 tests:  trie matching, span state, abstention
   test_decoder.py      11 tests: masking, token replay, stop-token handling (skipped without mlx)
   test_decoder_hf.py   9 tests:  the same for the transformers binding (skipped without torch)
-  test_results.py      8 tests:  every number REPORT.md §4.3–4.6 quotes, pinned to results_*.json
+  test_results.py      9 tests:  every number REPORT.md §4.3–4.6 quotes, pinned to results_*.json
+  test_difficulty.py   3 tests:  the field-level split of §4.6 and PREREGISTRATION.md §1
+  test_llguidance_baseline.py  2 tests: §4.7, pinned and live (live skips without llguidance)
+  test_provenance.py   3 tests:  model revisions read from the HF cache, offline
+  test_builders.py     3 tests:  fixture-builder options, against a stand-in for the Hub
 benchmarks/
   bench_constraint.py  differential correctness + selectivity/latency
-  bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained (+ tuned arms)
+  bench_extraction.py  end-to-end accuracy: naive vs prompted vs constrained (+ tuned arms);
+                       --family qwen|llama|gemma|phi, records versions and model revisions
+  bench_llguidance.py  CopyGuard against llguidance substring_chars, mask for mask
   analyze_extraction.py  McNemar and per-model tables over a results file
   analyze_lenient.py   contains-gold scoring, what 'invented' outputs are, hallucination removals
+  analyze_difficulty.py  field-level difficulty split, Fisher and Holm, power simulations
+  provenance.py        package versions and model commit hashes from the local HF cache
   validate_fixture.py  gold-span invariants; run before trusting any number
-  build_cord_fixture.py / build_xfund_fixture.py   the two human-annotated fixtures
+  build_cord_fixture.py / build_xfund_fixture.py   human-annotated fixtures (XFUND: 7 languages)
   fixtures/            extraction_gold.json: 30 model-authored documents, 177 field extractions;
                        extraction_cord.json (239), extraction_xfund_de.json (265)
-  results_*.json       cached per-trial records: mlx ladder, cord, xfund_de, hf_1.5b
+  results_*.json       cached per-trial records: mlx ladder, cord, xfund_de, hf_1.5b, llguidance
 notebooks/
   01_how_it_works.ipynb  the mechanism, on a toy vocabulary
   02_at_scale.ipynb      the same at 151k vocabulary scale
-REPORT.md         technical report: method, evaluation, related work, limitations,
-                  research plan
-requirements.txt  pinned floors for tests, benchmarks and notebooks
+REPORT.md            the preprint: method, related work, evaluation, limitations, corrections
+PREREGISTRATION.md   the tests the current data cannot settle, fixed before their data exists
+DATA_LICENSES.md     which file carries which licence (XFUND-derived files are CC BY-NC-SA 4.0)
+requirements.txt     exact pins; requirements-lock.txt freezes the verified environment
 ```
 
 Run the tests:
 
+```bash
+python -m pytest
 ```
-python -m pytest              # 36 tests (39 pytest items; one is parametrised over the four results files); the 20 in test_decoder*.py skip without mlx / torch
-```
+
+48 tests, 51 pytest items (one is parametrised over the four results files). In the pinned environment none skips; without mlx, torch or llguidance the tests that need them skip.
 
 ## Prior work
 
-This mechanism is not novel, and the report says so ([`REPORT.md` §3](REPORT.md), written against primary sources).
+This mechanism is not novel, and neither is evaluating it. The report says so ([`REPORT.md` §3](REPORT.md), written against primary sources).
 
-Masking logits to the tokens that keep generation a contiguous substring of a per-request source document was published by DeepMind in 2022, in [GopherCite](https://arxiv.org/abs/2203.11147) Appendix J, and ships today as `guidance.substring()` and llguidance's `substring_chars`. The vocabulary-indexing machinery is standard: [Outlines](https://arxiv.org/abs/2307.09702) precomputes automaton-state to token-set indices, and [XGrammar](https://arxiv.org/abs/2411.15100) and llguidance both build tries over decoded vocabulary strings. llguidance's byte-level `TokTrie` plus pluggable recognizer is architecturally what `constraint.py` implements at character level, and byte-level is the better choice.
+Masking logits to the tokens that keep generation a contiguous substring of a per-request source document was published by DeepMind in 2022, in [GopherCite](https://arxiv.org/abs/2203.11147) Appendix J, and ships today as `guidance.substring()` and llguidance's `substring_chars`. The vocabulary-indexing machinery is standard: [Outlines](https://arxiv.org/abs/2307.09702) precomputes automaton-state to token-set indices, and [XGrammar](https://arxiv.org/abs/2411.15100) and llguidance both build tries over decoded vocabulary strings. llguidance's byte-level `TokTrie` plus pluggable recognizer is architecturally what `constraint.py` implements at character level, and byte-level is the better choice. Mask for mask, the two allow the same tokens except byte fragments ([`REPORT.md` §4.7](REPORT.md)).
 
-What is left is the application and the evaluation: the constraint applied per-field under an extraction schema, abstention as a first-class design element for absent fields, and the question of how the benefit scales with model size. That evaluation is what this repository contains. No published one for this constraint on structured extraction turned up in the survey. Its findings are below and in [`REPORT.md` §4.3](REPORT.md); its limits are in §4.5.
+Span-constrained decoding has also been evaluated. [Castel et al. (AKBC 2022)](https://arxiv.org/abs/2108.05857) compare exact span-constrained decoding with greedy decoding for extractive QA and find the gap closes from 11.3 F1 zero-shot to 0.3 with 1,024 training examples, the same shape as this repository's size cliff. [CHyD (Signé et al., 2026)](https://arxiv.org/abs/2609.10046) applies the same hard mask to Llama-3.1-8B, Mistral-Nemo and Qwen3-4B for document-grounded QA.
+
+What is left is narrower: schema-driven field extraction with absent fields, in three languages and on two human-annotated corpora; counting where the hallucinations the mask removes go; and how the mask interacts with an abstention prompt. That evaluation is what this repository contains, and its limits are in [`REPORT.md` §4.8](REPORT.md).
 
 ## Status and limitations
 
 This is a research prototype. What is and is not established:
 
-- Verified: the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above).
-- Measured end-to-end over 177 field extractions across the Qwen2.5 ladder (0.5B to 7B). Hallucination is 0% under constraint at every size. Exact-match benefit exists only at 0.5B (+5.4 points, 8 fixes / 0 breaks, p = 0.0078); at 1.5B, 3B and 7B there is not one discordant pair in 147 trials. See [`REPORT.md` §4.3](REPORT.md).
-- The value narrows to the guarantee. At 7B the constraint buys nothing on accuracy. It takes abstention from 0% to 36.7%, but a hardened abstention prompt reaches 60.0% unconstrained, so the constraint does not beat prompting on abstention, only the weak instruction it was first measured against. What survives the control: only the constraint reaches 0% invention, and only it does so at zero cost to present-field accuracy. The tuned prompt still answers 23.3% of absent fields with a placeholder (`---` on six of seven; none is a fabricated value) and pays 3.4 accuracy points. The constraint's abstention itself does not replicate on CORD receipts (2.0%, one trial in 50; [`REPORT.md` §4.5](REPORT.md)), and the tuned arms were not run there.
-- Known limitation, substring and not span-identity, and it dominates. The guarantee is that the output occurs somewhere in the source, not that it is the right occurrence. From 1.5B up, every hallucination the constraint removes becomes a misselection instead. It converts errors a downstream substring check would catch into errors it cannot.
+- Verified: the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above), and its equivalence to llguidance's `substring_chars` up to byte-fragment tokens, on a locally trained vocabulary ([`REPORT.md` §4.7](REPORT.md)).
+- The guarantee holds end to end. Across 2,901 masked generations (Qwen2.5 0.5B to 7B, three corpora) no output left its source; `tests/test_results.py` checks every record.
+- It relocates errors more than it removes them. At 0.5B, 28 of the 36 hallucinations it removes on the synthetic corpus and 79 of 86 on German XFUND become verbatim but wrong spans. From 1.5B up, on the synthetic corpus, every one does. Those are errors a downstream substring check would have caught before the mask and cannot catch after it.
+- It is not an accuracy intervention. Exact-match gains are significant only at 0.5B: +5.4 points on the synthetic corpus (8 fixes, 0 breaks, p = 0.0078) and +3.2 on XFUND (7 / 0, p = 0.016). The synthetic result does not replicate on CORD receipts: zero discordant pairs at 0.5B, 1.5B and 7B, two fixes at 3B (p = 0.50). Under exact match it has never broken a correct answer in twelve model-corpus cells; under a contains-gold scorer it does, on XFUND.
+- Abstention, on 30 absent fields at 7B: the mask alone abstains on 36.7%, a hardened prompt alone on 60.0% (9 against 2 discordant pairs, p = 0.065, so the prompt's lead is not established), both together on 80.0%, significantly above either. Only masked arms reach 0% invention. On CORD the mask alone abstains on 1 of 50, and the tuned arms were not run there.
+- Not established, and preregistered in [`PREREGISTRATION.md`](PREREGISTRATION.md): whether the benefit tracks how hard a field is to copy (the committed data point both ways), whether any of this holds outside the Qwen family, and the abstention comparisons on a sample large enough to decide them.
+- Known limitation, substring and not span-identity, and it dominates. The guarantee is that the output occurs somewhere in the source, not that it is the right occurrence.
 - Known limitation, no normalisation. Fields that legitimately require reformatting (dates to ISO, currency parsing) cannot be produced under a verbatim constraint and must be handled as a separate post-processing stage.
 - Known limitation, byte-fragment tokens are unreachable. Tokens holding part of a multi-byte UTF-8 character decode to U+FFFD in isolation and are permanently masked (0.96% of the Qwen2.5 vocabulary). This costs legal routes and never admits illegal ones, so the guarantee holds. Inert for Latin-script text; may bind for scripts relying on byte fallback.
-- Known limitation, single field per span. Structured multi-field output requires composing CopyGuard with a schema constraint, and the interaction is not yet implemented.
+- Known limitation, single field per span. Structured multi-field output requires composing CopyGuard with a schema constraint, and the interaction is not yet implemented here (llguidance does it).
 - The MLX binding assumes the 1-D token array that `mlx_lm.generate_step` passes to logits processors. Batched decoding would need the replay logic revisited.
-
-See `REPORT.md` for the full treatment.
+- The cached results predate version pinning; their package versions and model revisions were never recorded ([`REPORT.md` §7](REPORT.md)).
 
 ## License
 
-MIT
+Code: MIT (`LICENSE`). Data: not uniformly MIT. The CORD-derived fixture and results are CC BY 4.0; the XFUND-derived ones are CC BY-NC-SA 4.0, non-commercial and share-alike. See [`DATA_LICENSES.md`](DATA_LICENSES.md).
+
+## Citation
+
+`CITATION.cff` carries the metadata; GitHub renders it as "Cite this repository".

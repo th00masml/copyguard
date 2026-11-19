@@ -1,5 +1,5 @@
 # Exact pins. These are the versions the whole suite was run against on 2026-11-19
-# (44/44 tests, none skipped: Linux x86_64, Python 3.13, CPU only). requirements-lock.txt
+# (51/51 tests, none skipped: Linux x86_64, Python 3.13, CPU only). requirements-lock.txt
 # freezes every transitive dependency of that environment.
 #
 # The cached results_*.json committed up to 2026-10-27 were produced on Apple silicon with

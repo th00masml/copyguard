@@ -1,11 +1,23 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "CopyGuard: verbatim-constrained decoding for faithful information extraction"
+message: "If you use this software or its evaluation, please cite it as below."
+title: "Verbatim-Constrained Decoding for Field Extraction: A Structural Guarantee That Relocates Errors"
 type: software
 authors:
   - family-names: Nawara
     given-names: Bartłomiej
 license: MIT
 repository-code: "https://github.com/th00masml/copyguard"
-version: 0.1.0
-date-released: 2026-10-27
+version: 0.2.0
+date-released: 2026-11-19
+abstract: >-
+  A decoding-time constraint that keeps each extracted field a verbatim substring of its
+  source document, and an evaluation of what it does to structured field extraction on
+  Qwen2.5 0.5B to 7B over a synthetic trilingual corpus, CORD and German XFUND. The
+  guarantee holds; the constraint mostly relocates errors into verbatim but wrong spans;
+  exact-match gains are confined to 0.5B on two of three corpora. Code is MIT; the
+  XFUND-derived data is CC BY-NC-SA 4.0 (DATA_LICENSES.md).
+keywords:
+  - constrained decoding
+  - information extraction
+  - hallucination
+  - abstention

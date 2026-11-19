@@ -155,3 +155,15 @@ def test_analyze_lenient_agrees_with_the_report():
 
 def test_no_duplicate_results_file():
     assert not os.path.exists(os.path.join(BENCH, "results_extraction.json"))
+
+
+def test_masked_generation_count_quoted_in_the_introduction():
+    """REPORT.md §1 counts the masked generations whose verbatimness the first test checks."""
+    counts = {}
+    for name in ("results_mlx.json", "results_cord.json", "results_xfund_de.json", "results_hf_1.5b.json"):
+        data, _ = load(name)
+        masked = [r for r in data["records"] if r["arm"] in ("constrained", "constrained-tuned")]
+        counts[name] = (len(masked), sum(1 for r in masked if r["output"].strip()))
+    three = [counts[n] for n in ("results_mlx.json", "results_cord.json", "results_xfund_de.json")]
+    assert (sum(c[0] for c in three), sum(c[1] for c in three)) == (2901, 2857)
+    assert counts["results_hf_1.5b.json"] == (354, 354)
