@@ -1,0 +1,74 @@
+{
+ "what": "allowed-token sets of CopyGuard and llguidance substring_chars, compared at every step",
+ "seed": 0,
+ "walks_per_corpus": 200,
+ "max_steps": 10,
+ "tokenizer": {
+  "kind": "byte-level BPE trained on the 125 fixture documents",
+  "vocab_size": 8000,
+  "n_tokens": 8000,
+  "eos_id": 0,
+  "byte_fragment_tokens": 139,
+  "sha256": "46a057efe0266466"
+ },
+ "versions": {
+  "python": "3.13.18",
+  "llguidance": "llguidance@1.9.1 derivre@0.3.13",
+  "tokenizers": "0.23.3"
+ },
+ "per_corpus": {
+  "extraction_gold.json": {
+   "steps": 2035,
+   "equal_steps": 1806,
+   "ll_only_tokens": 379,
+   "ll_only_non_fragment": 0,
+   "cg_only_tokens": 0,
+   "cg_only_examples": [],
+   "gold_values": 147,
+   "gold_canonical_through_fragment": 0,
+   "gold_unreachable_for_copyguard": 0,
+   "random_walks": 200
+  },
+  "extraction_cord.json": {
+   "steps": 1847,
+   "equal_steps": 1847,
+   "ll_only_tokens": 0,
+   "ll_only_non_fragment": 0,
+   "cg_only_tokens": 0,
+   "cg_only_examples": [],
+   "gold_values": 189,
+   "gold_canonical_through_fragment": 0,
+   "gold_unreachable_for_copyguard": 0,
+   "random_walks": 200
+  },
+  "extraction_xfund_de.json": {
+   "steps": 2042,
+   "equal_steps": 1607,
+   "ll_only_tokens": 1243,
+   "ll_only_non_fragment": 0,
+   "cg_only_tokens": 0,
+   "cg_only_examples": [],
+   "gold_values": 220,
+   "gold_canonical_through_fragment": 0,
+   "gold_unreachable_for_copyguard": 0,
+   "random_walks": 200
+  }
+ },
+ "latency": {
+  "mask_llguidance": {
+   "mean_ms": 0.0574,
+   "p95_ms": 0.2042,
+   "n": 5924
+  },
+  "mask_copyguard": {
+   "mean_ms": 0.1208,
+   "p95_ms": 0.8902,
+   "n": 5924
+  },
+  "llguidance_matcher_build": {
+   "mean_ms": 3.465,
+   "p95_ms": 8.0501,
+   "n": 556
+  }
+ }
+}
