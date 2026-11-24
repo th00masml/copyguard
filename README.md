@@ -14,6 +14,8 @@ allowed: "ida"  "i"                     the only literal continuations
 blocked: "Almelda"  "q"  "da"  ...      unreachable, not just unlikely
 ```
 
+What this does and does not buy: the guarantee is structural, so the masked arm never emits a value absent from the source. It is not an accuracy method. Most errors it removes turn into misselections (a real substring, the wrong one), and the exact-match gain is confined to the smallest model on hard-to-copy text. Details in [`REPORT.md`](REPORT.md).
+
 ## Why character-level, not token-level
 
 The obvious implementation, a trie over the tokens of the source document, does not work. Tokenization is context-dependent: `Almeida` is segmented differently after a quotation mark than after a space, and byte-level BPE splits diacritics (`ś`, `ü`) across multiple tokens. A token-level trie built from one segmentation of the source will reject valid continuations that arise under another.
@@ -147,7 +149,7 @@ What is left is the application and the evaluation: the constraint applied per-f
 This is a research prototype. What is and is not established:
 
 - Verified: the constraint's correctness and cost, against a real 151k vocabulary, by differential testing (above).
-- Measured end-to-end over 177 field extractions across the Qwen2.5 ladder (0.5B to 7B). Hallucination is 0% under constraint at every size. Exact-match benefit exists only at 0.5B (+5.4 points, 8 fixes / 0 breaks, p = 0.0078); at 1.5B, 3B and 7B there is not one discordant pair in 147 trials. See [`REPORT.md` §4.3](REPORT.md).
+- Measured end-to-end over 177 field extractions across the Qwen2.5 ladder (0.5B to 7B). Hallucination is 0% under constraint at every size. Exact-match benefit exists only at 0.5B (+5.4 points, 8 fixes / 0 breaks, p = 0.0078); at 1.5B, 3B and 7B there is not one discordant pair in 147 trials. See [`REPORT.md` §4.3](REPORT.md). That 0.5B gain does not replicate on CORD receipts (0 fixes / 0 breaks, §4.5); it returns on XFUND German forms (+3.2 points, 7 / 0, p = 0.0156, §4.6).
 - The value narrows to the guarantee. At 7B the constraint buys nothing on accuracy. It takes abstention from 0% to 36.7%, but a hardened abstention prompt reaches 60.0% unconstrained, so the constraint does not beat prompting on abstention, only the weak instruction it was first measured against. What survives the control: only the constraint reaches 0% invention, and only it does so at zero cost to present-field accuracy. The tuned prompt still answers 23.3% of absent fields with a placeholder (`---` on six of seven; none is a fabricated value) and pays 3.4 accuracy points. The constraint's abstention itself does not replicate on CORD receipts (2.0%, one trial in 50; [`REPORT.md` §4.5](REPORT.md)), and the tuned arms were not run there.
 - Known limitation, substring and not span-identity, and it dominates. The guarantee is that the output occurs somewhere in the source, not that it is the right occurrence. From 1.5B up, every hallucination the constraint removes becomes a misselection instead. It converts errors a downstream substring check would catch into errors it cannot.
 - Known limitation, no normalisation. Fields that legitimately require reformatting (dates to ISO, currency parsing) cannot be produced under a verbatim constraint and must be handled as a separate post-processing stage.
